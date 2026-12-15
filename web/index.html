@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>VIDEOENGINE · 本地创作工作台</title>
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/ui/favicon.svg" />
+    <link rel="stylesheet" href="/ui/styles.css" />
+    <script src="/ui/app.js" defer></script>
+  </head>
+  <body>
+    <div id="shell">
+      <aside id="sidebar" aria-label="项目导航">
+        <div class="brand">
+          <i aria-hidden="true" class="brand-mark"></i>VIDEOENGINE
+        </div>
+        <button id="new-project" class="new-project">
+          <span aria-hidden="true">＋</span> 新建项目
+        </button>
+        <h2 class="side-heading">我的项目</h2>
+        <nav id="projects" aria-label="切换项目"></nav>
+        <details class="model-license">
+          <summary>MiniMax H3<br>MiniMax-H3-Image</summary>
+          <p>两份模型社区许可禁止在欧盟、英国、韩国和美国使用、复制、修改、分发或展示模型及其输出。请在分享前核对展示地区。</p>
+          <p>每位使用者须遵守相应协议第 V 节及附件 A 的使用限制。本版仅按社区许可范围启用。</p>
+          <p>安装包的 <code>installer/licenses</code> 目录提供两份完整协议和版权声明。</p>
+        </details>
+        <button id="terms-open" class="recovery-link">协议、地区变更与举报</button>
+        <a href="/recovery" class="recovery-link">工作区恢复</a>
+        <a id="selfcheck-link" class="recovery-link" hidden>播放安装自检片</a>
+        <button id="profile-button" class="profile-button">
+          <span class="avatar" id="avatar">本</span
+          ><span
+            ><small>本地用户</small
+            ><strong id="profile-name">本机创作者</strong></span
+          ><span class="chevron" aria-hidden="true">⌄</span>
+        </button>
+      </aside>
+      <button id="scrim" aria-label="关闭项目导航" hidden></button>
+      <main>
+        <header class="topbar">
+          <button
+            id="menu-button"
+            class="icon-button"
+            aria-label="打开项目导航"
+            aria-expanded="false"
+          >
+            ☰
+          </button>
+          <span id="title">新项目</span>
+          <select id="release-choice" aria-label="本次制作使用的版本" hidden></select>
+          <span class="local-status"><i aria-hidden="true"></i><span id="running-release">本地工作台</span></span>
+        </header>
+        <section id="terms-panel" aria-labelledby="terms-heading" hidden tabindex="-1">
+          <div class="terms-head">
+            <h1 id="terms-heading">模型使用协议</h1>
+            <button id="terms-user" class="reply-option">切换本地用户</button>
+          </div>
+          <p id="terms-identity"></p>
+          <p>请仅使用本人档案。确认记录保存在本机，不联网定位。更换使用者或地区时，请撤回后重新确认。进入限制地区请立即停用。</p>
+          <p>请阅读
+            <a href="/api/terms/h3" target="_blank" rel="noopener noreferrer">MiniMax H3 协议</a>
+            和 <a href="/api/terms/image" target="_blank" rel="noopener noreferrer">MiniMax-H3-Image 协议</a>（离线原文）。
+          </p>
+          <ul>
+            <li><strong>地域限制</strong>　欧盟、英国、韩国和美国不在许可范围内。不得在上述地区使用、复制、修改、分发或展示模型及其输出。</li>
+            <li><strong>创作责任</strong>　你须核实素材、肖像和传播授权并对输出负责。禁止侵权、冒充、造假伤人、侵害未成年人及绕过防护。不得用模型和输出改进该模型及其衍生模型以外的 AI 模型。商用和托管另有要求。</li>
+            <li><strong>公开前</strong>　检查作品及展示地区，显著标注「AI 生成」，按平台要求主动声明。导出不自动给原片加水印。</li>
+          </ul>
+          <form id="terms-form" autocomplete="off">
+            <label for="terms-region">使用与展示地区</label>
+            <select id="terms-region" required>
+              <option value="">请选择</option>
+              <option value="allowed">均在许可范围内</option>
+              <option value="excluded">涉及上述限制地区</option>
+              <option value="unknown">暂时无法确认</option>
+            </select>
+            <label class="terms-check"><input id="terms-rights" type="checkbox" required />
+              我会核实授权、审查输出，遵守地域限制和 AI 标识要求。</label>
+            <label class="terms-check"><input id="terms-agree" type="checkbox" required />
+              我已阅读并同意两份协议，包括第 V 节与附件 A 的全部使用限制。</label>
+            <button id="terms-accept" class="primary" disabled>同意并进入工作台</button>
+            <button id="terms-decline" type="button" class="reply-option">暂不同意</button>
+          </form>
+          <div id="terms-manage" hidden>
+            <p>撤回后停止访问项目和输出，保留本地文件，已开始的任务可安全收尾。</p>
+            <button id="terms-revoke" class="reply-option">撤回同意或更改地区</button>
+            <button id="terms-return" class="primary">返回工作台</button>
+          </div>
+          <button id="terms-reopen" class="reply-option" hidden>重新确认</button>
+          <p id="terms-notice" role="status"></p>
+          <details id="terms-report">
+            <summary>举报违规使用或侵权</summary>
+            <p>请提供必要线索，勿附私人素材、个人信息或本机路径。以下模板可离线复制，须自行提交。</p>
+            <textarea id="report-template" aria-label="举报模板" rows="4" readonly>疑似违规类型：
+发生时间及版本：
+公开链接或问题描述：
+希望采取的措施：</textarea>
+            <button id="report-copy" class="reply-option">复制举报模板</button>
+            <button id="report-open" class="reply-option">打开 GitHub Issues</button>
+            <p>打开 GitHub 需联网及仓库访问权限。无权限或涉及隐私时，请通过收到软件的原渠道私下联系提供者。不会自动上传或提交。</p>
+            <p id="report-note" role="status"></p>
+          </details>
+        </section>
+        <div id="scroll">
+          <section id="empty" class="empty">
+            <div class="finder" aria-hidden="true">
+              <i></i><i></i><i></i><i></i><b></b>
+            </div>
+            <h1>想拍什么？</h1>
+            <p>从一个故事、一段动作，或一张参考图开始。</p>
+            <figure id="selfcheck-preview" hidden>
+              <video controls muted playsinline preload="metadata" aria-label="本机安装自检片"></video>
+              <figcaption>本机安装自检片 · AI 生成</figcaption>
+            </figure>
+          </section>
+          <div id="messages" class="thread" aria-label="创作对话"></div>
+          <div class="thread" id="live" role="status" aria-live="polite"></div>
+        </div>
+        <div class="composer-area">
+          <div id="reminder" class="reminder" hidden></div>
+          <div id="sync-note" class="reminder" role="status" hidden></div>
+          <div id="error" class="error" role="alert" hidden></div>
+          <div id="release-handoff" class="reminder" role="status" hidden>
+            <p id="release-notice"></p>
+            <button type="button" id="open-release">用指定版本打开此项目</button>
+          </div>
+          <form id="composer">
+            <label class="sr-only" for="prompt">创作指令</label>
+            <textarea
+              id="prompt"
+              rows="2"
+              maxlength="8000"
+              placeholder="描述你的短片…"
+              autocomplete="off"
+            ></textarea>
+            <div class="composer-tools">
+              <button
+                type="button"
+                id="attach"
+                class="attach"
+                title="采用一张参考图"
+              >
+                <span aria-hidden="true">＋</span> 参考图
+              </button>
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                id="file"
+                hidden
+              />
+              <button
+                type="submit"
+                id="send"
+                aria-label="发送消息"
+                title="发送消息"
+              >
+                ↑
+              </button>
+            </div>
+          </form>
+        </div>
+      </main>
+    </div>
+    <dialog id="profiles">
+      <div class="dialog-head">
+        <h2>本地用户</h2>
+        <button id="close-profiles" class="icon-button" aria-label="关闭">
+          ×
+        </button>
+      </div>
+      <p>各用户的项目和个人习惯分别保存。</p>
+      <div id="profile-list"></div>
+      <form id="new-profile">
+        <input
+          maxlength="48"
+          aria-label="新用户名称"
+          placeholder="新用户名称"
+          required
+        /><button>添加</button>
+      </form>
+    </dialog>
+  </body>
+</html>

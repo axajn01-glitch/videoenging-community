@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "release": "https://github.com/GyanD/codexffmpeg/releases/tag/8.1.1",
+  "files": [
+    {
+      "path": "archives/ffmpeg-8.1.1-full_build.zip",
+      "bytes": 252194496,
+      "sha256": "49b28c5f16addd40239a66949973458769b7056fb7752c30ac0d53389d09a552",
+      "url": "https://github.com/GyanD/codexffmpeg/releases/download/8.1.1/ffmpeg-8.1.1-full_build.zip"
+    }
+  ],
+  "installed_bytes": 454672387,
+  "installed_files": [
+    {
+      "member": "ffmpeg-8.1.1-full_build/bin/ffmpeg.exe",
+      "path": "bin/ffmpeg.exe",
+      "bytes": 227398656,
+      "sha256": "09948d4cdd0650da6ff5a87577469f2a218dc2615ae379f8f734d24c49de0f73"
+    },
+    {
+      "member": "ffmpeg-8.1.1-full_build/bin/ffprobe.exe",
+      "path": "bin/ffprobe.exe",
+      "bytes": 227193344,
+      "sha256": "a6618e99bb58869ded3c6f37b53aa1a8d701c3591dbb7b5b317d47369c112be2"
+    },
+    {
+      "member": "ffmpeg-8.1.1-full_build/LICENSE",
+      "path": "bin/ffmpeg-docs/LICENSE",
+      "bytes": 35147,
+      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+    },
+    {
+      "member": "ffmpeg-8.1.1-full_build/README.txt",
+      "path": "bin/ffmpeg-docs/README.txt",
+      "bytes": 45240,
+      "sha256": "35ef02f329d062a1b49397a2869718264b5f12776517791c02126f0efd323528"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+[
+  {"folder":"diffusion_models","name":"minimax_h3_image_pruned_w4a8.safetensors","repo":"Comfy-Org/MiniMax-H3-Image","revision":"a70325ac34ca5c0c83df578bb5e02237460c1d8d","bytes":12549794530,"sha256":"517cc19b85348386f4df7c806dce80d839d0899e7cdaa3e1dbb09de964381dbb"},
+  {"folder":"vae","name":"minimax_h3_image_vae_fp16.safetensors","repo":"Comfy-Org/MiniMax-H3-Image","revision":"a70325ac34ca5c0c83df578bb5e02237460c1d8d","bytes":1168505312,"sha256":"d80e9c2e5cfc9844869961ff5a58c9a9e52182df6bfb30b26018dd7f348721af"}
+]

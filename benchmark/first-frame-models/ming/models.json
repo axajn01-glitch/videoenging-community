@@ -1,0 +1,29 @@
+[
+  {
+    "repo": "StudioYebisu-ship-it/Ming-Image-0.2-Design-FineQuant-ComfyUI",
+    "revision": "464ac77a8490ef559702173ff34e9cdc111f9ac8",
+    "file": "diffusion_models/ming_image_0.2_design_yebisu_w4a8_mix.safetensors",
+    "name": "ming_image_0.2_design_yebisu_w4a8_mix.safetensors",
+    "folder": "diffusion_models",
+    "size": 4448545043,
+    "sha256": "eb9a7752a8c5936880f38738b6c765a8fbf7001dcea6e65a28e596ea8eb741fb"
+  },
+  {
+    "repo": "StudioYebisu-ship-it/Ming-Image-0.2-Design-FineQuant-ComfyUI",
+    "revision": "464ac77a8490ef559702173ff34e9cdc111f9ac8",
+    "file": "text_encoders/ming_image_0.2_ling_mini_2.0_yebisu_w4a8_mix.safetensors",
+    "name": "ming_image_0.2_ling_mini_2.0_yebisu_w4a8_mix.safetensors",
+    "folder": "text_encoders",
+    "size": 10123422489,
+    "sha256": "4f5f349d290bf83816db7c2c42cbfb6b014927b5726b003d40c02be56838bfa1"
+  },
+  {
+    "repo": "StudioYebisu-ship-it/Ming-Image-0.2-Design-FineQuant-ComfyUI",
+    "revision": "464ac77a8490ef559702173ff34e9cdc111f9ac8",
+    "file": "vae/ming_image_vae_bf16.safetensors",
+    "name": "ming_image_vae_bf16.safetensors",
+    "folder": "vae",
+    "size": 253816696,
+    "sha256": "7f5bed402dc8c77dc2e0ab1929a85d4df433b7cf7b599dfa8c353da98db0b90a"
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "folder": "diffusion_models",
+    "repo": "starsfriday/MiniMax-H3-w4a8",
+    "revision": "2a5ad5871296af3506fda7c5edd571612253cedb",
+    "file": "minimax_h3_fl2va_pruned_w4a8_mixed.safetensors",
+    "name": "minimax_h3_fl2va_pruned_w4a8_mixed.safetensors",
+    "size": 12540858008,
+    "sha256": "29d0a0e4be82dacdc4a5849bf756c2b32d34131f7a18f9aac754e16a2e215eb5",
+    "gated": false
+  },
+  {
+    "folder": "text_encoders",
+    "repo": "Stick9190/qwen3vl_4b_int8_convrot",
+    "revision": "d9449494156acb47a84c68777d78bd8d9d5df97d",
+    "file": "qwen3vl_4b_int8_convrot.safetensors",
+    "name": "qwen3vl_4b_int8_convrot.safetensors",
+    "size": 5374169456,
+    "sha256": "ebbb3efdf4a6e1b766e32f6dc4fa92af9530edede0968c070b3e604aeca413aa",
+    "gated": false
+  },
+  {
+    "folder": "vae",
+    "repo": "Kijai/MiniMax-H3-experimental",
+    "revision": "43680538b2fc75274b1852b41b1e9cc7956b5dfb",
+    "file": "minimax_h3_video_vae_int8_convrot.safetensors",
+    "name": "minimax_h3_video_vae_int8_convrot.safetensors",
+    "size": 3171670912,
+    "sha256": "9bb2d96f218c76babd85e0611b85ca8fb330a90546c01a0005e8a58a59593410",
+    "gated": false
+  },
+  {
+    "folder": "clip_projections",
+    "repo": "NicoLab28/ClipProj-MiniMax-H3",
+    "revision": "2ebdbcdc27a29a9607efdb221a9afcb9a0cdd808",
+    "file": "mmh3-4b-ClipProj-v3-mlp.safetensors",
+    "name": "mmh3-4b-ClipProj-v3-mlp.safetensors",
+    "size": 503434368,
+    "sha256": "feef06ef3b9aede3b1f3331b71eebbc873e21a867d73bcf40ea2c0b007270693",
+    "gated": false
+  }
+]

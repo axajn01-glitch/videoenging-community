@@ -1,0 +1,2329 @@
+{
+  "format": 1,
+  "groups": {
+    "py311-cu128": {
+      "root": "h3-first-frame/runtime/venv/Scripts/Lib/site-packages",
+      "files": 44788,
+      "bytes": 5953727174,
+      "sha256": "d55505ef6bbe1df4014370fe78be93ffd0eafeed4f7e4379c490d680cb5833b1"
+    },
+    "cu130": {
+      "root": "h3-first-frame/runtime/cu130-packages",
+      "files": 12044,
+      "bytes": 2772949730,
+      "sha256": "b254cbf2c969d8feb990ccf04b29dd7aeb5d92b88e16fd14f4d6fc331dabf5ac",
+      "original": {
+        "files": 12046,
+        "bytes": 2773041890,
+        "sha256": "5ae435291eee488bc60c5befb90b5cf38f63310e1ca5b763dfc724f2978ccc24"
+      },
+      "excluded_generated": [
+        "bin/torchfrtrace.exe",
+        "bin/torchrun.exe"
+      ]
+    },
+    "ming-kitchen": {
+      "root": "ming-image-0.2/packages",
+      "files": 64,
+      "bytes": 220163787,
+      "sha256": "0ca9ec276ac7e85b85650e01447fc62d3b9b76771c39c1747d7d1ba18795f1e1"
+    }
+  },
+  "wheels": [
+    {
+      "name": "aiohappyeyeballs",
+      "version": "2.7.1",
+      "group": "py311-cu128",
+      "dist_info": "aiohappyeyeballs-2.7.1.dist-info",
+      "index": "https://pypi.org/project/aiohappyeyeballs/2.7.1/",
+      "url": "https://files.pythonhosted.org/packages/71/43/1947f06babed6b3f1d7f38b0c767f52df66bfb2bc10b468c4a7de9eceff2/aiohappyeyeballs-2.7.1-py3-none-any.whl",
+      "sha256": "9243213661e29250eb41368e5daa826fc017156c3b8a11440826b2e3ed376472",
+      "metadata_sha256": "e68d1bf48aec9dcc2767343dedec25e12860085cba180e10bc3d3bdd031602ba",
+      "record_sha256": "14263431f101aad85e690b74756640a356c3f311654f0db92305c7fd5fcfa75c",
+      "record_bytes": 1026,
+      "files": 10,
+      "bytes": 40198,
+      "backslash": false,
+      "references": [
+        [
+          "aiohappyeyeballs-2.7.1.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "aiohappyeyeballs-2.7.1.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "aiohttp",
+      "version": "3.14.5",
+      "group": "py311-cu128",
+      "dist_info": "aiohttp-3.14.5.dist-info",
+      "index": "https://pypi.org/project/aiohttp/3.14.5/",
+      "url": "https://files.pythonhosted.org/packages/0f/15/52b5e65f02b33686ae49f1518548ae4f5a7adaf31d9d3c54fa12a143137b/aiohttp-3.14.5-cp311-cp311-win_amd64.whl",
+      "sha256": "6f275c11d1aa6d4c458e05a68be084efe3c55a113d99e3f46a318098e52948fc",
+      "metadata_sha256": "063c418f586e6e668be019ff7b8cc98ee08e7f836ef205686275c7bd1a6099d7",
+      "record_sha256": "0a3cac4ef6ccb9ec58a48b36ceabd22b8868f14f8a2c050da2dc28614988cc61",
+      "record_bytes": 6134,
+      "files": 73,
+      "bytes": 1605338,
+      "backslash": false,
+      "references": [
+        [
+          "aiohttp-3.14.5.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "aiohttp-3.14.5.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "aiosignal",
+      "version": "1.4.0",
+      "group": "py311-cu128",
+      "dist_info": "aiosignal-1.4.0.dist-info",
+      "index": "https://pypi.org/project/aiosignal/1.4.0/",
+      "url": "https://files.pythonhosted.org/packages/fb/76/641ae371508676492379f16e2fa48f4e2c11741bd63c48be4b12a6b09cba/aiosignal-1.4.0-py3-none-any.whl",
+      "sha256": "053243f8b92b990551949e63930a839ff0cf0b0ebbe0597b0f3fb19e1a0fe82e",
+      "metadata_sha256": "09247ef1da8bc696728d47130e702e4307f6f7d101d6c485bff9f3a71ce7008d",
+      "record_sha256": "b9a6cd07dac78298d856613e8140b7da26b20506ed07747802bd513bf9b3ea35",
+      "record_bytes": 734,
+      "files": 7,
+      "bytes": 17366,
+      "backslash": false,
+      "references": [
+        [
+          "aiosignal-1.4.0.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "aiosignal-1.4.0.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "alembic",
+      "version": "1.20.1",
+      "group": "py311-cu128",
+      "dist_info": "alembic-1.20.1.dist-info",
+      "index": "https://pypi.org/project/alembic/1.20.1/",
+      "url": "https://files.pythonhosted.org/packages/11/3c/8740f5b4e1bd57333e4f84265b9b6363da4f7cf70f5622dd1e2fde7a0bd5/alembic-1.20.1-py3-none-any.whl",
+      "sha256": "9970712cfb81ea26c8658d378aaa5b8f6ff9146e5bb111d70497c164016cf598",
+      "metadata_sha256": "a7251d864147d4676f916be5888c1a2252a4f1db87a70cdf1d9b1dfa322cbe4e",
+      "record_sha256": "d4e23c4a84cbca582b549ad10944c9923e08cdc50b99e233a72049a0e215f16f",
+      "record_bytes": 9244,
+      "files": 103,
+      "bytes": 1096103,
+      "backslash": false,
+      "references": [
+        [
+          "../../Scripts/alembic.exe",
+          "sha256=DG3huprtyAL9rWDG7BJTQrTGelkvA541tpxPLO-4bn8",
+          "46080"
+        ],
+        [
+          "alembic-1.20.1.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "alembic-1.20.1.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "annotated-types",
+      "version": "0.8.0",
+      "group": "py311-cu128",
+      "dist_info": "annotated_types-0.8.0.dist-info",
+      "index": "https://pypi.org/project/annotated-types/0.8.0/",
+      "url": "https://files.pythonhosted.org/packages/99/91/8acff4f5e50511b911bbccb72b8628a49c68ce14148cd9f6431094859a90/annotated_types-0.8.0-py3-none-any.whl",
+      "sha256": "f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0",
+      "metadata_sha256": "614985b278f601b8ef863f82783b991cc3ada4b89f592eb71c7c48c5f2ef2298",
+      "record_sha256": "8191d3aa1ac93480688819b4db2385606219a3f7a453b85e086646134ded4f96",
+      "record_bytes": 775,
+      "files": 7,
+      "bytes": 36537,
+      "backslash": false,
+      "references": [
+        [
+          "annotated_types-0.8.0.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "annotated_types-0.8.0.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "attrs",
+      "version": "26.1.0",
+      "group": "py311-cu128",
+      "dist_info": "attrs-26.1.0.dist-info",
+      "index": "https://pypi.org/project/attrs/26.1.0/",
+      "url": "https://files.pythonhosted.org/packages/64/b4/17d4b0b2a2dc85a6df63d1157e028ed19f90d4cd97c36717afef2bc2f395/attrs-26.1.0-py3-none-any.whl",
+      "sha256": "c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309",
+      "metadata_sha256": "4cd40e690f23bf37cbcad34efd6758e062df1df07c86833f7e3ce95bf1fa38cc",
+      "record_sha256": "6b0b326d4b4ee0fac27909ac7cbb066fc4bdf8e93d87031e27e770db059e5a04",
+      "record_bytes": 2742,
+      "files": 35,
+      "bytes": 233863,
+      "backslash": false,
+      "references": [
+        [
+          "attrs-26.1.0.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "attrs-26.1.0.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "av",
+      "version": "18.1.1",
+      "group": "py311-cu128",
+      "dist_info": "av-18.1.1.dist-info",
+      "index": "https://pypi.org/project/av/18.1.1/",
+      "url": "https://files.pythonhosted.org/packages/a7/7a/0fbac30a189599d32a9cb8439b38b95521c091e041c3736d2a0c947c7f10/av-18.1.1-cp311-abi3-win_amd64.whl",
+      "sha256": "2f93f859e0705abe2958889ef08699db44a3ff11964e1bbe2a6beb95a680e248",
+      "metadata_sha256": "b5fc0dac689efb1e826e7db0c4e43c3b13c30541ce2cf72eccef7ce9c0e9e528",
+      "record_sha256": "a3cf87fce2fc00ec9f59504abc80b963fd7fbc3d10d006717550e3ba98e56a97",
+      "record_bytes": 20161,
+      "files": 251,
+      "bytes": 80864625,
+      "backslash": false,
+      "references": [
+        [
+          "../../Scripts/pyav.exe",
+          "sha256=Mm5ky3rNteyOoyAU93GHMXlIQtpQvwCzthTMLdg5AgM",
+          "46080"
+        ],
+        [
+          "av-18.1.1.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "av-18.1.1.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "blake3",
+      "version": "1.0.11",
+      "group": "py311-cu128",
+      "dist_info": "blake3-1.0.11.dist-info",
+      "index": "https://pypi.org/project/blake3/1.0.11/",
+      "url": "https://files.pythonhosted.org/packages/88/1f/c391bd9b645e92ca559545dfe2eb7194c492b27504b4ce5380ecfa8a8091/blake3-1.0.11-cp311-cp311-win_amd64.whl",
+      "sha256": "de3fbfeef38f68b32c23ae954a83bbfc0c69189c480b045f91ae55e0f0ef9007",
+      "metadata_sha256": "0368c4303bcd3d9493017c63401d0fcffd493d36fb9bcf64e5bb70c3600c2ebb",
+      "record_sha256": "04ed6a519bff5ec95a9f6f921f1a53116e76108436603e89c9284e576d004cd3",
+      "record_bytes": 897,
+      "files": 9,
+      "bytes": 555501,
+      "backslash": false,
+      "references": [
+        [
+          "blake3-1.0.11.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "blake3-1.0.11.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "certifi",
+      "version": "2026.11.20",
+      "group": "py311-cu128",
+      "dist_info": "certifi-2026.11.20.dist-info",
+      "index": "https://pypi.org/project/certifi/2026.11.20/",
+      "url": "https://files.pythonhosted.org/packages/6d/39/5eec3296860b94ac20bb8ed807725b88f6adfab3f343df592afd975f5f86/certifi-2026.11.20-py3-none-any.whl",
+      "sha256": "7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f",
+      "metadata_sha256": "940f90089b8c6f2bbd0fa6e93a66634289853a5bc1453e9f9b88ae53859a2553",
+      "record_sha256": "fbcdea6ad41d5b47929700292094404e208ffc707b7f59d318e9a1cdcfb0c0d0",
+      "record_bytes": 1134,
+      "files": 12,
+      "bytes": 232592,
+      "backslash": false,
+      "references": [
+        [
+          "certifi-2026.11.20.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "certifi-2026.11.20.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "charset-normalizer",
+      "version": "3.5.3",
+      "group": "py311-cu128",
+      "dist_info": "charset_normalizer-3.5.3.dist-info",
+      "index": "https://pypi.org/project/charset-normalizer/3.5.3/",
+      "url": "https://files.pythonhosted.org/packages/50/92/529dd4a3af41874d0cac3c495ec9622c1457cbe7b8276fa8b767235ab8d2/charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl",
+      "sha256": "cd5422fd4f8a7859846c9289e310dd95c0d1890c31819667942753e510f88f69",
+      "metadata_sha256": "9e9b0a56383dbb8f94d19b096d1971b6c50b8019c12dcbcd89069f34bcc799d5",
+      "record_sha256": "fb3deaa5ea82c635d0a8feabf54be10aa27036b2757e5c9edf6f70a73852d0a1",
+      "record_bytes": 2152,
+      "files": 21,
+      "bytes": 571443,
+      "backslash": false,
+      "references": [
+        [
+          "../../Scripts/normalizer.exe",
+          "sha256=4hLqty1mz71iE006EotQgCFBH3tuREw3r6xOfes1e1M",
+          "46080"
+        ],
+        [
+          "charset_normalizer-3.5.3.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "charset_normalizer-3.5.3.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "colorama",
+      "version": "0.4.6",
+      "group": "py311-cu128",
+      "dist_info": "colorama-0.4.6.dist-info",
+      "index": "https://pypi.org/project/colorama/0.4.6/",
+      "url": "https://files.pythonhosted.org/packages/d1/d6/3965ed04c63042e047cb6a3e6ed1a63a35087b6a609aa3a15ed8ac56c221/colorama-0.4.6-py2.py3-none-any.whl",
+      "sha256": "4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6",
+      "metadata_sha256": "7baed29eb50c3b29bdb33ff84e3177bf1bc05784f7685ecdcaa4471c7dd810cc",
+      "record_sha256": "88413e126edc8a81419b409279ef89424081f27bccd4aeec0140d6f03f1ade7f",
+      "record_bytes": 1548,
+      "files": 17,
+      "bytes": 77845,
+      "backslash": false,
+      "references": [
+        [
+          "colorama-0.4.6.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "colorama-0.4.6.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "comfy-aimdo",
+      "version": "0.6.0",
+      "group": "py311-cu128",
+      "dist_info": "comfy_aimdo-0.6.0.dist-info",
+      "index": "https://pypi.org/project/comfy-aimdo/0.6.0/",
+      "url": "https://files.pythonhosted.org/packages/9f/97/e97d1895618957c7fe684790cd3eaa4b9e74c8cc2237feea3b50eed1edce/comfy_aimdo-0.6.0-cp39-abi3-win_amd64.whl",
+      "sha256": "45f821b5828c4b38bcac6553f2250b56e6db87bd65334ed37eb938985d809a3c",
+      "metadata_sha256": "9348e168a3b0ffe08fd8247c2bd4779f106b9adde0182ee0d2edc2ef0576d438",
+      "record_sha256": "510de85811a9ea59deb7127074e71fd08d218bea4edbc4155a33b5ae3460fa29",
+      "record_bytes": 1490,
+      "files": 16,
+      "bytes": 612815,
+      "backslash": false,
+      "references": [
+        [
+          "comfy_aimdo-0.6.0.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "comfy_aimdo-0.6.0.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "comfy-angle",
+      "version": "0.1.1",
+      "group": "py311-cu128",
+      "dist_info": "comfy_angle-0.1.1.dist-info",
+      "index": "https://pypi.org/project/comfy-angle/0.1.1/",
+      "url": "https://files.pythonhosted.org/packages/69/f2/6cab25faec61e3713bc6dde1edf00a00ae750d2e75561e4b3bfd38eafd6b/comfy_angle-0.1.1-py3-none-win_amd64.whl",
+      "sha256": "beddd2e3b9a67e55f5afaef4da73e3ac704fd88f0cbe6a6f67ce5718d7c7edeb",
+      "metadata_sha256": "67845606f331ed0a9cb2befa3277f02a127835003a98abe5941b29513f28ac57",
+      "record_sha256": "6689bb1ad0184590d92ef3633a602be6d7d190a999b6ae015e753760f6e69881",
+      "record_bytes": 932,
+      "files": 9,
+      "bytes": 27609976,
+      "backslash": false,
+      "references": [
+        [
+          "comfy_angle-0.1.1.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "comfy_angle-0.1.1.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "comfy-kitchen",
+      "version": "0.2.41",
+      "group": "py311-cu128",
+      "dist_info": "comfy_kitchen-0.2.41.dist-info",
+      "index": "https://pypi.org/project/comfy-kitchen/0.2.41/",
+      "url": "https://files.pythonhosted.org/packages/af/6a/4a7ac7763c18693ad2677da60007d577954d0ac03f7c523d9e2aebe8db7a/comfy_kitchen-0.2.41-cp311-cp311-win_amd64.whl",
+      "sha256": "ada56f512fbc6c08b4f496a1fc4e1a6d842797e0ee6d3af4d90424a5162a0a63",
+      "metadata_sha256": "1bcefc7db4144fd7081141226c46f3f44135319c41148e052336b385d2169f56",
+      "record_sha256": "b897c0935f16e420dc01f8cd192db27728604fc832abe5eaa67581e30ddfa8a7",
+      "record_bytes": 6055,
+      "files": 63,
+      "bytes": 197326193,
+      "backslash": false,
+      "references": [
+        [
+          "comfy_kitchen-0.2.41.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "comfy_kitchen-0.2.41.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "comfyui-embedded-docs",
+      "version": "0.5.17",
+      "group": "py311-cu128",
+      "dist_info": "comfyui_embedded_docs-0.5.17.dist-info",
+      "index": "https://pypi.org/project/comfyui-embedded-docs/0.5.17/",
+      "url": "https://files.pythonhosted.org/packages/aa/40/2f7abe41d897d2457e39107038ccec5247f9860e027c7f07ae89832fd781/comfyui_embedded_docs-0.5.17-py3-none-any.whl",
+      "sha256": "2e8744f0c5c958b36c8af036a0c55425173ab1fde4fdd0b30b0b5a50d7e6f495",
+      "metadata_sha256": "20b1b5e0bec8ab471df143c611d11273cf7da75e1491206b3174b5f094e5f051",
+      "record_sha256": "a46164b573a8a20464fefd0afca51083d5ceae566af0fe86d3fbbaf54cbb5db9",
+      "record_bytes": 1762630,
+      "files": 16152,
+      "bytes": 49039772,
+      "backslash": false,
+      "references": [
+        [
+          "comfyui_embedded_docs-0.5.17.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "comfyui_embedded_docs-0.5.17.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "comfyui_frontend_package",
+      "version": "1.59.6",
+      "group": "py311-cu128",
+      "dist_info": "comfyui_frontend_package-1.59.6.dist-info",
+      "index": "https://pypi.org/project/comfyui-frontend-package/1.59.6/",
+      "url": "https://files.pythonhosted.org/packages/60/07/4f1733de4ebf6cb42083d4e5864addea90b411b678db4f38d6b55d601b92/comfyui_frontend_package-1.59.6-py3-none-any.whl",
+      "sha256": "7564e716da2d1e122612f067bcffda6c3b9bc766f3b9f8c85fc44cf1d9c54f85",
+      "metadata_sha256": "168cdc0356a83890fa141a8943872ec39171823fee93731992e53528649ad7e1",
+      "record_sha256": "8944e0a3302ec869abc6fb2bc45ca6a8e5f3b0fb6635e06b4265ca8f1be71e84",
+      "record_bytes": 258151,
+      "files": 2124,
+      "bytes": 126285567,
+      "backslash": false,
+      "references": [
+        [
+          "comfyui_frontend_package-1.59.6.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "comfyui_frontend_package-1.59.6.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "comfyui_workflow_templates",
+      "version": "0.11.111",
+      "group": "py311-cu128",
+      "dist_info": "comfyui_workflow_templates-0.11.111.dist-info",
+      "index": "https://pypi.org/project/comfyui-workflow-templates/0.11.111/",
+      "url": "https://files.pythonhosted.org/packages/9f/91/a7e31b98c985ae51921a5c4157d1b333ff7f30a12368612f3e6236304fc5/comfyui_workflow_templates-0.11.111-py3-none-any.whl",
+      "sha256": "770ca4bfe8a6a021024e58c7689715f58281d97d48dab92ec1faa258c35929c3",
+      "metadata_sha256": "c0f35c5b031552500b5f27f7af53853dd8e4584fe9227fe12f9ea05cab1b4409",
+      "record_sha256": "82587152a3239fa222f7d00eb7e9b123308a4e459e7f7f5f082f63322aceac4c",
+      "record_bytes": 1050,
+      "files": 6,
+      "bytes": 28444,
+      "backslash": false,
+      "references": [
+        [
+          "comfyui_workflow_templates-0.11.111.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "comfyui_workflow_templates-0.11.111.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ],
+        [
+          "comfyui_workflow_templates-0.11.111.dist-info/direct_url.json",
+          "sha256=dP9SWBNiQB0L4T-YmM4UYQQJbDWMOAz-yIuaD6d-vCs",
+          "143"
+        ],
+        [
+          "comfyui_workflow_templates-0.11.111.dist-info/uv_cache.json",
+          "sha256=JClEEWj0v-jZPlNyV7l7iCfPG3BzLHI2D6vY1Ph1mR8",
+          "127"
+        ]
+      ]
+    },
+    {
+      "name": "comfyui-workflow-templates-core",
+      "version": "0.3.402",
+      "group": "py311-cu128",
+      "dist_info": "comfyui_workflow_templates_core-0.3.402.dist-info",
+      "index": "https://pypi.org/project/comfyui-workflow-templates-core/0.3.402/",
+      "url": "https://files.pythonhosted.org/packages/3e/ca/4e189f6706fbd46fd8dde74a3b45dd1b15713079b63ab8813084ee3279ef/comfyui_workflow_templates_core-0.3.402-py3-none-any.whl",
+      "sha256": "722c47a3f4ab9ed4238c77c71971c370d6087c1cf15efc1e5d70013d66a0c05d",
+      "metadata_sha256": "3fa7b04e0b35a407e3f5a84174b14014ca37c839147a8f07c020e5cb90f5ab51",
+      "record_sha256": "35dc50208be3b16e4153e1f81c2620cac11086e7e8de61c39fbb20dd0c3b4877",
+      "record_bytes": 1168,
+      "files": 7,
+      "bytes": 440452,
+      "backslash": false,
+      "references": [
+        [
+          "comfyui_workflow_templates_core-0.3.402.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "comfyui_workflow_templates_core-0.3.402.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ],
+        [
+          "comfyui_workflow_templates_core-0.3.402.dist-info/direct_url.json",
+          "sha256=LL64Ibe31ieK86W0ZlEvF0OR6TZPKTTbzEZzJ1ltCko",
+          "147"
+        ],
+        [
+          "comfyui_workflow_templates_core-0.3.402.dist-info/uv_cache.json",
+          "sha256=VpiLwOX0TECSdN7DcA01MIptt16N5U6lcQlD0z-IW5A",
+          "127"
+        ]
+      ]
+    },
+    {
+      "name": "comfyui-workflow-templates-json",
+      "version": "0.1.137",
+      "group": "py311-cu128",
+      "dist_info": "comfyui_workflow_templates_json-0.1.137.dist-info",
+      "index": "https://pypi.org/project/comfyui-workflow-templates-json/0.1.137/",
+      "url": "https://files.pythonhosted.org/packages/cd/33/313389866a5060a32703b8c7d6df05f60bfd8890c231a7ede38cd515fe7c/comfyui_workflow_templates_json-0.1.137-py3-none-any.whl",
+      "sha256": "0ca5b17c14bfa9e654da3e9456a5b463d216fe0d3e6cb54c4314b32129a8ff82",
+      "metadata_sha256": "faf29e5b18654d638e4498314d40815e7f37d02248da787717812f396c61da65",
+      "record_sha256": "c2a76b5b3c27461be57ec67582379797c59b690413f1af80c75f709b6d2f4cac",
+      "record_bytes": 93378,
+      "files": 712,
+      "bytes": 34051924,
+      "backslash": false,
+      "references": [
+        [
+          "comfyui_workflow_templates_json-0.1.137.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "comfyui_workflow_templates_json-0.1.137.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ],
+        [
+          "comfyui_workflow_templates_json-0.1.137.dist-info/direct_url.json",
+          "sha256=f8N_fWesRFZ2_poyBAB0IVAie_bWpUHwKt2XimJejvY",
+          "147"
+        ],
+        [
+          "comfyui_workflow_templates_json-0.1.137.dist-info/uv_cache.json",
+          "sha256=Kh0qzH3wCeD7oiqYdoTsRYPh_kvh2wWW9XVA7N4q-c8",
+          "127"
+        ]
+      ]
+    },
+    {
+      "name": "comfyui-workflow-templates-media-api",
+      "version": "0.3.84",
+      "group": "py311-cu128",
+      "dist_info": "comfyui_workflow_templates_media_api-0.3.84.dist-info",
+      "index": "https://pypi.org/project/comfyui-workflow-templates-media-api/0.3.84/",
+      "url": "https://files.pythonhosted.org/packages/35/47/e4c723615b396f75893049af38a4b53bcb0e8944418819bb0e0d72f342e8/comfyui_workflow_templates_media_api-0.3.84-py3-none-any.whl",
+      "sha256": "c2d6a5999ac39e4f37f47ae231c92557defe5addb2cc6ab5c11410b4d5a2910a",
+      "metadata_sha256": "dd0d06a73bcbc7a8f5dffbe09d96aa9cce396624ff38f1856ca194bd437b89e9",
+      "record_sha256": "48e4a59da05c7634387a724f5dd9ed3878a86373d7422b9f2b9d31b8f10d5fb7",
+      "record_bytes": 21076,
+      "files": 151,
+      "bytes": 100254433,
+      "backslash": false,
+      "references": [
+        [
+          "comfyui_workflow_templates_media_api-0.3.84.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "comfyui_workflow_templates_media_api-0.3.84.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ],
+        [
+          "comfyui_workflow_templates_media_api-0.3.84.dist-info/direct_url.json",
+          "sha256=mkqPlOksR8McHFfU6gYOvTyE_8UVE9ZpwWz3YO1RP_E",
+          "151"
+        ],
+        [
+          "comfyui_workflow_templates_media_api-0.3.84.dist-info/uv_cache.json",
+          "sha256=fiHSHy_GwiBMw0tdQ21xkzAPCFj1RFsBChHO_gG2sOs",
+          "127"
+        ]
+      ]
+    },
+    {
+      "name": "comfyui-workflow-templates-media-assets-01",
+      "version": "0.1.48",
+      "group": "py311-cu128",
+      "dist_info": "comfyui_workflow_templates_media_assets_01-0.1.48.dist-info",
+      "index": "https://pypi.org/project/comfyui-workflow-templates-media-assets-01/0.1.48/",
+      "url": "https://files.pythonhosted.org/packages/7c/4c/39858b7dd6036fae44e15baf6eb5e55671291d25b9e0931bc0956ce12055/comfyui_workflow_templates_media_assets_01-0.1.48-py3-none-any.whl",
+      "sha256": "7733ed12867e95e6b8b39be20bcc73579c28e97e5a44086ffb977cc2c1c78c43",
+      "metadata_sha256": "1e99bc0a349adc6df28e3dd9e4ad158107c21a279fcda113fde3212d546b999a",
+      "record_sha256": "37972a1e24f20cc0002ce97bef729b81029ce22fc77cf49201c18946cf2b121b",
+      "record_bytes": 24679,
+      "files": 166,
+      "bytes": 94141262,
+      "backslash": false,
+      "references": [
+        [
+          "comfyui_workflow_templates_media_assets_01-0.1.48.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "comfyui_workflow_templates_media_assets_01-0.1.48.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ],
+        [
+          "comfyui_workflow_templates_media_assets_01-0.1.48.dist-info/direct_url.json",
+          "sha256=DycVau-SR90lTge2xMa_730dp3f1cq2xfemtZ_evAkc",
+          "157"
+        ],
+        [
+          "comfyui_workflow_templates_media_assets_01-0.1.48.dist-info/uv_cache.json",
+          "sha256=k1jcDAR-WSUTogLlr0mm4dPufOUE7crelOdEmMy4ASU",
+          "127"
+        ]
+      ]
+    },
+    {
+      "name": "comfyui-workflow-templates-media-assets-02",
+      "version": "0.1.34",
+      "group": "py311-cu128",
+      "dist_info": "comfyui_workflow_templates_media_assets_02-0.1.34.dist-info",
+      "index": "https://pypi.org/project/comfyui-workflow-templates-media-assets-02/0.1.34/",
+      "url": "https://files.pythonhosted.org/packages/39/65/c2a0bd6786ab66ac6f43eb80cdaa91966b32c7205e4ab38169462eecec47/comfyui_workflow_templates_media_assets_02-0.1.34-py3-none-any.whl",
+      "sha256": "355252ccac3295c4c39c2e8e920b944a842580e55f231cc406eeb697f77b19f6",
+      "metadata_sha256": "f9e471826629efe5d9682aaf89b35590d68cd8daa7e33648145021f53e32ff65",
+      "record_sha256": "47193d3c85e74c2af640423178639962bfde78a0a04d4a8ca3928f33e602aa61",
+      "record_bytes": 28268,
+      "files": 193,
+      "bytes": 90854444,
+      "backslash": false,
+      "references": [
+        [
+          "comfyui_workflow_templates_media_assets_02-0.1.34.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "comfyui_workflow_templates_media_assets_02-0.1.34.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ],
+        [
+          "comfyui_workflow_templates_media_assets_02-0.1.34.dist-info/direct_url.json",
+          "sha256=BIs7XKdX4CQ06ypAZB3KOF4mpyPdG2NqnVisyK601YQ",
+          "157"
+        ],
+        [
+          "comfyui_workflow_templates_media_assets_02-0.1.34.dist-info/uv_cache.json",
+          "sha256=oVRdviIR95o9p3v93yPCBP3kmsOKpoCucnpbrRC2LDo",
+          "127"
+        ]
+      ]
+    },
+    {
+      "name": "comfyui-workflow-templates-media-image",
+      "version": "0.3.160",
+      "group": "py311-cu128",
+      "dist_info": "comfyui_workflow_templates_media_image-0.3.160.dist-info",
+      "index": "https://pypi.org/project/comfyui-workflow-templates-media-image/0.3.160/",
+      "url": "https://files.pythonhosted.org/packages/bd/2e/aa57dc75cc2a73921d8472a398678e1ac40c011756ad0ab2dfe41eb0ba15/comfyui_workflow_templates_media_image-0.3.160-py3-none-any.whl",
+      "sha256": "d4a5c5541c7088f6adb1c7da41f5d7c1c14a037eda6a61cd8b4b76c251faaa93",
+      "metadata_sha256": "042daef6e310900e50194b49c4f7beb15a6ca6f418e86f7bb71aff4ab9fd6bd1",
+      "record_sha256": "9eb497c33f7638de472398fb955b287a348191c0d8b84defaea6781f8b78af07",
+      "record_bytes": 39696,
+      "files": 277,
+      "bytes": 89669555,
+      "backslash": false,
+      "references": [
+        [
+          "comfyui_workflow_templates_media_image-0.3.160.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "comfyui_workflow_templates_media_image-0.3.160.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ],
+        [
+          "comfyui_workflow_templates_media_image-0.3.160.dist-info/direct_url.json",
+          "sha256=hmmYjzchqvkupyVtFTSTVPpXoM_NeUN6UAkMXWiQDPI",
+          "154"
+        ],
+        [
+          "comfyui_workflow_templates_media_image-0.3.160.dist-info/uv_cache.json",
+          "sha256=Fg6BEeh6mMqwvMZ5XvJ6lnFBuA_KRwooAsZuF6w4QNI",
+          "127"
+        ]
+      ]
+    },
+    {
+      "name": "comfyui-workflow-templates-media-other",
+      "version": "0.3.229",
+      "group": "py311-cu128",
+      "dist_info": "comfyui_workflow_templates_media_other-0.3.229.dist-info",
+      "index": "https://pypi.org/project/comfyui-workflow-templates-media-other/0.3.229/",
+      "url": "https://files.pythonhosted.org/packages/a7/46/feed5492a2def46fee71a52fcbb3b7443a048e402c40bedfaaebcc6fa234/comfyui_workflow_templates_media_other-0.3.229-py3-none-any.whl",
+      "sha256": "ce3d98fa9d84b914c335fe5c9bc903cfefbe1932b1bc3cb6baef7f371b4bd435",
+      "metadata_sha256": "348fb4677ae8a3058b3c14a4de943aa5a5cce59f2ac02824b64cdc34619ba2c3",
+      "record_sha256": "5c066facb0ce9686b763b6fd5bdfae54b6cbfe6fa907a989de1c63759c6aef26",
+      "record_bytes": 23343,
+      "files": 166,
+      "bytes": 89946427,
+      "backslash": false,
+      "references": [
+        [
+          "comfyui_workflow_templates_media_other-0.3.229.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "comfyui_workflow_templates_media_other-0.3.229.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ],
+        [
+          "comfyui_workflow_templates_media_other-0.3.229.dist-info/direct_url.json",
+          "sha256=e6trnvVYprpTO195eZipnuifCmkgBlDP6iZbVAlUqhs",
+          "154"
+        ],
+        [
+          "comfyui_workflow_templates_media_other-0.3.229.dist-info/uv_cache.json",
+          "sha256=DsClpeA2szg9OWHWccVBu8u3d4ZX-xMnVnTi5hzsw3k",
+          "127"
+        ]
+      ]
+    },
+    {
+      "name": "comfyui-workflow-templates-media-video",
+      "version": "0.3.101",
+      "group": "py311-cu128",
+      "dist_info": "comfyui_workflow_templates_media_video-0.3.101.dist-info",
+      "index": "https://pypi.org/project/comfyui-workflow-templates-media-video/0.3.101/",
+      "url": "https://files.pythonhosted.org/packages/e5/9e/49e1fbe9f05df7e4410a8d485af2a2d6fe80b247d44b3bfa7166c54012ef/comfyui_workflow_templates_media_video-0.3.101-py3-none-any.whl",
+      "sha256": "6270fd61c8c3931b6f0031abac7d4c90ced624de6c7918bff85b89e6c3d7493c",
+      "metadata_sha256": "5e3bf503651b6f85834318d845faf6eeba8ac6413fdc3f6f0a44a85c77fb78f9",
+      "record_sha256": "1c1b06e4c8a3bb28d70772fcc1e405909c3833439d851deff781b67cf9c5d287",
+      "record_bytes": 12317,
+      "files": 86,
+      "bytes": 104379451,
+      "backslash": false,
+      "references": [
+        [
+          "comfyui_workflow_templates_media_video-0.3.101.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "comfyui_workflow_templates_media_video-0.3.101.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ],
+        [
+          "comfyui_workflow_templates_media_video-0.3.101.dist-info/direct_url.json",
+          "sha256=mjP4kLFeUeumzmE4jzn0bijvwQSjPIrC_n3noN7OpCE",
+          "154"
+        ],
+        [
+          "comfyui_workflow_templates_media_video-0.3.101.dist-info/uv_cache.json",
+          "sha256=aoSueqidlw_kCnHrB2yQG0oSaRcX5mgyFF23MqvFExU",
+          "127"
+        ]
+      ]
+    },
+    {
+      "name": "einops",
+      "version": "0.8.2",
+      "group": "py311-cu128",
+      "dist_info": "einops-0.8.2.dist-info",
+      "index": "https://pypi.org/project/einops/0.8.2/",
+      "url": "https://files.pythonhosted.org/packages/2a/09/f8d8f8f31e4483c10a906437b4ce31bdf3d6d417b73fe33f1a8b59e34228/einops-0.8.2-py3-none-any.whl",
+      "sha256": "54058201ac7087911181bfec4af6091bb59380360f069276601256a76af08193",
+      "metadata_sha256": "0bd65db043688a44f4a29608c1cba521c932f7ff76f238bbd869441e15012653",
+      "record_sha256": "f5ab2503eead94b7dbb3c722415260439feee273c0b91019e1f0788f041400bc",
+      "record_bytes": 2645,
+      "files": 31,
+      "bytes": 232742,
+      "backslash": false,
+      "references": [
+        [
+          "einops-0.8.2.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "einops-0.8.2.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "filelock",
+      "version": "4.3.0",
+      "group": "py311-cu128",
+      "dist_info": "filelock-4.3.0.dist-info",
+      "index": "https://pypi.org/project/filelock/4.3.0/",
+      "url": "https://files.pythonhosted.org/packages/68/66/870b527908a06c7ec0e91239bd2c4d0bb22921efd4f915428b4e47d461a6/filelock-4.3.0-py3-none-any.whl",
+      "sha256": "f933f39f7e01249a4a49b9abab30edc6d4b874624c3de5dd0b0d137aa8adb979",
+      "metadata_sha256": "2c065c60af9331d77ce8ba03ec443eea00a2b6d93cf69fc92f17fbf587cdbf9f",
+      "record_sha256": "8d48ee35d82c7ceee462b3cdc1115897ac2e35c0bb505f21c722b0cbcad7b7bd",
+      "record_bytes": 6876,
+      "files": 76,
+      "bytes": 1127244,
+      "backslash": false,
+      "references": [
+        [
+          "filelock-4.3.0.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "filelock-4.3.0.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "frozenlist",
+      "version": "1.8.0",
+      "group": "py311-cu128",
+      "dist_info": "frozenlist-1.8.0.dist-info",
+      "index": "https://pypi.org/project/frozenlist/1.8.0/",
+      "url": "https://files.pythonhosted.org/packages/0a/f5/603d0d6a02cfd4c8f2a095a54672b3cf967ad688a60fb9faf04fc4887f65/frozenlist-1.8.0-cp311-cp311-win_amd64.whl",
+      "sha256": "ac913f8403b36a2c8610bbfd25b8013488533e71e62b4b4adce9c86c8cea905b",
+      "metadata_sha256": "4278aeb3d18f1f8b7e6af5b6771ba9a8f327012a42d64509f9d4087b55f71a94",
+      "record_sha256": "2b57a59d4f2f7e8991a240a750e96b128b2668abc69ef9f086eaef63e3de1e66",
+      "record_bytes": 1008,
+      "files": 10,
+      "bytes": 108846,
+      "backslash": false,
+      "references": [
+        [
+          "frozenlist-1.8.0.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "frozenlist-1.8.0.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "fsspec",
+      "version": "2026.9.0",
+      "group": "py311-cu128",
+      "dist_info": "fsspec-2026.9.0.dist-info",
+      "index": "https://pypi.org/project/fsspec/2026.9.0/",
+      "url": "https://files.pythonhosted.org/packages/6c/c0/a98505f18594f1bce828bb159cec0fcf9860562f1a2c85913409fc8f3d9e/fsspec-2026.9.0-py3-none-any.whl",
+      "sha256": "8dd6e646e99ea382bd85f97a45e6b526a442d79423a7dc673f1e2756d05fcb5f",
+      "metadata_sha256": "68f5a262767510638e9b1933b1493f2baadc9616fe1e696f62aedd59c8c0a37c",
+      "record_sha256": "f7b3713c1750221155b0601147f3b68a24f11e342dca818b5fd551f5ef88a74b",
+      "record_bytes": 5308,
+      "files": 62,
+      "bytes": 810760,
+      "backslash": false,
+      "references": [
+        [
+          "fsspec-2026.9.0.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "fsspec-2026.9.0.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "huggingface_hub",
+      "version": "0.36.2",
+      "group": "py311-cu128",
+      "dist_info": "huggingface_hub-0.36.2.dist-info",
+      "index": "https://pypi.org/project/huggingface-hub/0.36.2/",
+      "url": "https://files.pythonhosted.org/packages/a8/af/48ac8483240de756d2438c380746e7130d1c6f75802ef22f3c6d49982787/huggingface_hub-0.36.2-py3-none-any.whl",
+      "sha256": "48f0c8eac16145dfce371e9d2d7772854a4f591bcb56c9cf548accf531d54270",
+      "metadata_sha256": "4dc2b0a3fb27bcba8b091f98bccff4b94369d269c9768aeaecd0b99d970665d9",
+      "record_sha256": "bf2d911c81189f38762e52a867a7512d2fb76d9471fac71611f03e0b627b9855",
+      "record_bytes": 17302,
+      "files": 170,
+      "bytes": 2256239,
+      "backslash": false,
+      "references": [
+        [
+          "../../Scripts/hf.exe",
+          "sha256=8i05BLOcZVcEekgzgJ45ooZtfzG1w9HXHWelxPVlxFQ",
+          "46080"
+        ],
+        [
+          "../../Scripts/huggingface-cli.exe",
+          "sha256=HeKHaZPRKzrIn6d-OIe4moNVMyahxE2AaJWLrh-kCW0",
+          "46080"
+        ],
+        [
+          "../../Scripts/tiny-agents.exe",
+          "sha256=9Qvb_P3lH79YanhZcq0KxobIzNZrOxw-nSw7K-w1Wi8",
+          "46080"
+        ],
+        [
+          "huggingface_hub-0.36.2.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "huggingface_hub-0.36.2.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "idna",
+      "version": "3.20",
+      "group": "py311-cu128",
+      "dist_info": "idna-3.20.dist-info",
+      "index": "https://pypi.org/project/idna/3.20/",
+      "url": "https://files.pythonhosted.org/packages/58/a2/bb081bab032533a855d44de1d56f8e8426114ff1ba5d1f07a438a0a654f8/idna-3.20-py3-none-any.whl",
+      "sha256": "ab7ae7122974553370f0bdb919e1a960b2cd1bc1ef0276416d896db81c14582c",
+      "metadata_sha256": "dbd8c14c1e4ca1e0c9824a6dbc7cbbf78884f38eb52d91148cd3025f671e4b85",
+      "record_sha256": "75f5c2013a44b6bd8936868a947e6fff30b547159d6a9eb2deecd2b3e90470c0",
+      "record_bytes": 1415,
+      "files": 16,
+      "bytes": 342321,
+      "backslash": false,
+      "references": [
+        [
+          "../../Scripts/idna.exe",
+          "sha256=USyWZrur8QLU-4aAPY9i-CQ6DBPIBp1uBM1DWKuQjDI",
+          "46080"
+        ],
+        [
+          "idna-3.20.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "idna-3.20.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "Jinja2",
+      "version": "3.1.6",
+      "group": "py311-cu128",
+      "dist_info": "jinja2-3.1.6.dist-info",
+      "index": "https://pypi.org/project/jinja2/3.1.6/",
+      "url": "https://files.pythonhosted.org/packages/62/a1/3d680cbfd5f4b8f15abc1d571870c5fc3e594bb582bc3b64ea099db13e56/jinja2-3.1.6-py3-none-any.whl",
+      "sha256": "85ece4451f492d0c13c5dd7c13a64681a86afae63a5f347908daf103ce6d2f67",
+      "metadata_sha256": "68c5548fb67c4132a13898d9b31ec50c6bea2abdd915d921f214355c3a6499c8",
+      "record_sha256": "4551b3fb657b85a9f01e961c0f8a235da65d758149b619400211964b3ac02bdc",
+      "record_bytes": 2512,
+      "files": 31,
+      "bytes": 497064,
+      "backslash": false,
+      "references": [
+        [
+          "jinja2-3.1.6.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "jinja2-3.1.6.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "kornia",
+      "version": "0.9.2",
+      "group": "py311-cu128",
+      "dist_info": "kornia-0.9.2.dist-info",
+      "index": "https://pypi.org/project/kornia/0.9.2/",
+      "url": "https://files.pythonhosted.org/packages/b9/07/274fef1f0d8e230ef1049a1a1fe89651d090bf5de52a40e4d5e402738290/kornia-0.9.2-py3-none-any.whl",
+      "sha256": "3b0340c196106fbdd4cbcd2186abe02e4f16c76c2b5e1a3c5e219c849fdd18db",
+      "metadata_sha256": "bdbe3af20ac6bb249053b72ea10436f49372636723a98e584799c19774c4629e",
+      "record_sha256": "602e0927f53860c90e862f7751ff6602e38bd3605093d8217c328b4411407921",
+      "record_bytes": 47873,
+      "files": 512,
+      "bytes": 7343351,
+      "backslash": false,
+      "references": [
+        [
+          "kornia-0.9.2.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "kornia-0.9.2.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "kornia_rs",
+      "version": "0.2.0",
+      "group": "py311-cu128",
+      "dist_info": "kornia_rs-0.2.0.dist-info",
+      "index": "https://pypi.org/project/kornia-rs/0.2.0/",
+      "url": "https://files.pythonhosted.org/packages/81/a4/98232e22fc27360bd98aef6a56bc8ad7073734170ff564d3cef6f314e94d/kornia_rs-0.2.0-cp311-cp311-win_amd64.whl",
+      "sha256": "f85141d602f4e27cb07e2adaa03827a6533a45ea70956e6688073544018887bb",
+      "metadata_sha256": "0b6e940b063628c7e8ebe149c9b1fe303d153d2b2762fd14c03437e17b7bc45c",
+      "record_sha256": "bc560b3908f9ccce3af8d161cbfdea23d75aeaf2298c69390cc40de80cadacaf",
+      "record_bytes": 1859,
+      "files": 21,
+      "bytes": 11536479,
+      "backslash": false,
+      "references": [
+        [
+          "kornia_rs-0.2.0.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "kornia_rs-0.2.0.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "Mako",
+      "version": "1.4.3",
+      "group": "py311-cu128",
+      "dist_info": "mako-1.4.3.dist-info",
+      "index": "https://pypi.org/project/mako/1.4.3/",
+      "url": "https://files.pythonhosted.org/packages/6d/a0/053d6af3e8f871e0073b4a36732d9e65be77a72e5434c31b94f6af78a6bb/mako-1.4.3-py3-none-any.whl",
+      "sha256": "723296007c870bfd6b3f0c3230dba7198096e5269297ebf5e4eff9e7ffa39d4f",
+      "metadata_sha256": "39ea65f21e706265428ea6f2925520f419a10f0113a59318192ed38175d8838b",
+      "record_sha256": "d64e0dd22abff4bbf9da09a098876b3f1ef280f8f60f44d01cc5538b67e508a9",
+      "record_bytes": 3227,
+      "files": 39,
+      "bytes": 280791,
+      "backslash": false,
+      "references": [
+        [
+          "../../Scripts/mako-render.exe",
+          "sha256=7ArsSnFYpOHmIgY7bvGrLvArbFDkTmAjnFGWOaqkqQg",
+          "46080"
+        ],
+        [
+          "mako-1.4.3.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "mako-1.4.3.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "MarkupSafe",
+      "version": "3.0.4",
+      "group": "py311-cu128",
+      "dist_info": "markupsafe-3.0.4.dist-info",
+      "index": "https://pypi.org/project/markupsafe/3.0.4/",
+      "url": "https://files.pythonhosted.org/packages/91/89/f2b509f7bf79352e40117824c1070dbeafd4df67031d3fa98165a3134228/markupsafe-3.0.4-cp311-cp311-win_amd64.whl",
+      "sha256": "fdb4ca07ab75ffadab4a8b135ad59cdbb3156b99310f3d565370da74a15d6bd3",
+      "metadata_sha256": "08fa79954ab288d778b0fee4f0e6c7dbc869e545a415747d1324622465d3b08d",
+      "record_sha256": "cee150ecb173599f8341e6ecccc5b28b46a81b782e9cafe3156a37e1d128c8a9",
+      "record_bytes": 1081,
+      "files": 11,
+      "bytes": 35783,
+      "backslash": false,
+      "references": [
+        [
+          "markupsafe-3.0.4.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "markupsafe-3.0.4.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "mpmath",
+      "version": "1.3.0",
+      "group": "py311-cu128",
+      "dist_info": "mpmath-1.3.0.dist-info",
+      "index": "https://pypi.org/project/mpmath/1.3.0/",
+      "url": "https://files.pythonhosted.org/packages/43/e3/7d92a15f894aa0c9c4b49b8ee9ac9850d6e63b03c9c32c0367a13ae62209/mpmath-1.3.0-py3-none-any.whl",
+      "sha256": "a0b2b9fe80bbcd81a6647ff13108738cfb482d481d826cc0e02f5b35e5c88d2c",
+      "metadata_sha256": "44b66ea444b9c0d19ae94815d356bf047ae6b680c19268b5c265687cd6a81406",
+      "record_sha256": "09cbd04e87d0c5ab64aab08291b31883e4ea27e8d2c640710e0beb1995e86b9b",
+      "record_bytes": 7849,
+      "files": 92,
+      "bytes": 1950369,
+      "backslash": false,
+      "references": [
+        [
+          "mpmath-1.3.0.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "mpmath-1.3.0.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "multidict",
+      "version": "7.2.1",
+      "group": "py311-cu128",
+      "dist_info": "multidict-7.2.1.dist-info",
+      "index": "https://pypi.org/project/multidict/7.2.1/",
+      "url": "https://files.pythonhosted.org/packages/1f/02/41d769148f32c9bd535fd0ddd946c4e42f38acaddf7899f3bf49d9e67703/multidict-7.2.1-cp311-cp311-win_amd64.whl",
+      "sha256": "a789e3d27fc5665cc0477f10a35a89383313e4c9cf8b5e6af7ea71f039cdcc0e",
+      "metadata_sha256": "c72121750d4ac09c77356e3f96a0b43305d103441169c02dd29c2b222c727a97",
+      "record_sha256": "5b1e197f818eb43b5548a67f5bb031a709be9eb8fcd42d20a474682897655db1",
+      "record_bytes": 1419,
+      "files": 15,
+      "bytes": 260444,
+      "backslash": false,
+      "references": [
+        [
+          "multidict-7.2.1.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "multidict-7.2.1.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "networkx",
+      "version": "3.6.1",
+      "group": "py311-cu128",
+      "dist_info": "networkx-3.6.1.dist-info",
+      "index": "https://pypi.org/project/networkx/3.6.1/",
+      "url": "https://files.pythonhosted.org/packages/9e/c9/b2622292ea83fbb4ec318f5b9ab867d0a28ab43c5717bb85b0a5f6b3b0a4/networkx-3.6.1-py3-none-any.whl",
+      "sha256": "d47fbf302e7d9cbbb9e2555a0d267983d2aa476bac30e90dfbe5669bd57f3762",
+      "metadata_sha256": "aca5d94a97d1f70f301d033addb635f6e66be8973a00aba4127637eed2ef316a",
+      "record_sha256": "f6833bb525b720a7809dd6280817601af3dbd78efef02d9e55d4b887ec1f52da",
+      "record_bytes": 60311,
+      "files": 601,
+      "bytes": 7038795,
+      "backslash": false,
+      "references": [
+        [
+          "networkx-3.6.1.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "networkx-3.6.1.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "numpy",
+      "version": "2.4.6",
+      "group": "py311-cu128",
+      "dist_info": "numpy-2.4.6.dist-info",
+      "index": "https://pypi.org/project/numpy/2.4.6/",
+      "url": "https://files.pythonhosted.org/packages/c5/31/7fc6239c12bce7e931463251cca4426c465e1876ba3cc785402ef4dd8f4e/numpy-2.4.6-cp311-cp311-win_amd64.whl",
+      "sha256": "1e254a00cdf42b1e4d5b3d68d33af63268d41340d8885df2ab6470f2e1500147",
+      "metadata_sha256": "b082c52ccbe3b880bae177c35171b52ed6c947f3ad71e3762f2723f60a411de0",
+      "record_sha256": "e3ea194fbb7329ef4f272ff9e92bc73e5f06bf7562b9f2d2b484721375c45259",
+      "record_bytes": 98556,
+      "files": 1061,
+      "bytes": 41811667,
+      "backslash": false,
+      "references": [
+        [
+          "../../Scripts/f2py.exe",
+          "sha256=uX492e-38lbTswcX1Rwu4P38CVFZtLgdGgE7xRPR-6k",
+          "46080"
+        ],
+        [
+          "../../Scripts/numpy-config.exe",
+          "sha256=QAtA8ZoR9m6rYrqqIHPiEahTv005oMDOzyYE-z9Bu80",
+          "46080"
+        ],
+        [
+          "numpy-2.4.6.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "numpy-2.4.6.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "packaging",
+      "version": "26.3",
+      "group": "py311-cu128",
+      "dist_info": "packaging-26.3.dist-info",
+      "index": "https://pypi.org/project/packaging/26.3/",
+      "url": "https://files.pythonhosted.org/packages/63/34/ba1c580383c9eada3711951fef0795c80b829a078d72188184bcab9dd527/packaging-26.3-py3-none-any.whl",
+      "sha256": "d7193f7c8e4e93f444fde0262bf90af30e16fa0ad0ad44cb553c87339b23cd1c",
+      "metadata_sha256": "70fdb89fc4d4a9a043bf7372b8972bcc883fddff34ab55e9cf80d73875384763",
+      "record_sha256": "1b8655965b0d83e9a067fd7f84b977bd1e117e0fb9f2874b2572781bdc9e2147",
+      "record_bytes": 2515,
+      "files": 29,
+      "bytes": 499355,
+      "backslash": false,
+      "references": [
+        [
+          "packaging-26.3.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "packaging-26.3.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "pillow",
+      "version": "13.0.0",
+      "group": "py311-cu128",
+      "dist_info": "pillow-13.0.0.dist-info",
+      "index": "https://pypi.org/project/pillow/13.0.0/",
+      "url": "https://files.pythonhosted.org/packages/7d/f6/6e2d96413e4c9dbec12ea584d9e646d602877d4cce3ea669099f959deac6/pillow-13.0.0-cp311-cp311-win_amd64.whl",
+      "sha256": "d7710eb676e9bb68965cb045be0d333b4c0d7f9dfbaa7fbf121385b1588683d3",
+      "metadata_sha256": "140f39cb31ec9b46109828a6286f034a4848621263d6aab38d2f142083dd06c5",
+      "record_sha256": "d9a679267b32ea2ad9c30a90ff41c7ae8e4a3fae540102649e63a357afa1664a",
+      "record_bytes": 9468,
+      "files": 120,
+      "bytes": 14880343,
+      "backslash": false,
+      "references": [
+        [
+          "pillow-13.0.0.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "pillow-13.0.0.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "propcache",
+      "version": "0.5.4",
+      "group": "py311-cu128",
+      "dist_info": "propcache-0.5.4.dist-info",
+      "index": "https://pypi.org/project/propcache/0.5.4/",
+      "url": "https://files.pythonhosted.org/packages/0a/8a/3db6a3543d8101263b4c52978b6276a04ead2caff2c5ab880d934f47bd89/propcache-0.5.4-cp311-cp311-win_amd64.whl",
+      "sha256": "e904d4d01f36bd6e197590be1533c44e06058771e0746dd073a8ebb3ef880858",
+      "metadata_sha256": "30f8056d018d2771659b9389094ab2fbee28840e8ccf67ba2179effd2f588383",
+      "record_sha256": "d4e95c15ecdf3dac75bfa93c062d2903760cceecd7d8a87f1a354b62166df3da",
+      "record_bytes": 1243,
+      "files": 13,
+      "bytes": 113184,
+      "backslash": false,
+      "references": [
+        [
+          "propcache-0.5.4.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "propcache-0.5.4.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "psutil",
+      "version": "7.2.2",
+      "group": "py311-cu128",
+      "dist_info": "psutil-7.2.2.dist-info",
+      "index": "https://pypi.org/project/psutil/7.2.2/",
+      "url": "https://files.pythonhosted.org/packages/b4/90/e2159492b5426be0c1fef7acba807a03511f97c5f86b3caeda6ad92351a7/psutil-7.2.2-cp37-abi3-win_amd64.whl",
+      "sha256": "eb7e81434c8d223ec4a219b5fc1c47d0417b12be7ea866e24fb5ad6e84b3d988",
+      "metadata_sha256": "a263a40220d921d9cb963fc636d34f817aa2eb72c2696e3e3465d088cdb1976b",
+      "record_sha256": "0d4c336a396000d4cae7c9225ae020e4ec471be9873d2e3b92fb516fc9d6fff4",
+      "record_bytes": 1392,
+      "files": 16,
+      "bytes": 451226,
+      "backslash": false,
+      "references": [
+        [
+          "psutil-7.2.2.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "psutil-7.2.2.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "pydantic",
+      "version": "2.14.4",
+      "group": "py311-cu128",
+      "dist_info": "pydantic-2.14.4.dist-info",
+      "index": "https://pypi.org/project/pydantic/2.14.4/",
+      "url": "https://files.pythonhosted.org/packages/8a/8c/824a686c4ba815ddb0722f9e66272088bccd4e1ae1d2f7015375e4a4fc7f/pydantic-2.14.4-py3-none-any.whl",
+      "sha256": "653a2ad9f6d8858529c77c72717d0ea991d6c6837fe683246b2f4b2bbfc3fadc",
+      "metadata_sha256": "8f5e54d1880bfcdd9a002ae23f584484f73347b8e67b9c0697fd2a450dc2baae",
+      "record_sha256": "2895cd5a7abc4cef227f8f4b4a0463638f3b38933070dd22f965d95f14ad2d8b",
+      "record_bytes": 9599,
+      "files": 112,
+      "bytes": 1991076,
+      "backslash": false,
+      "references": [
+        [
+          "pydantic-2.14.4.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "pydantic-2.14.4.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "pydantic_core",
+      "version": "2.50.5",
+      "group": "py311-cu128",
+      "dist_info": "pydantic_core-2.50.5.dist-info",
+      "index": "https://pypi.org/project/pydantic-core/2.50.5/",
+      "url": "https://files.pythonhosted.org/packages/ac/61/5948dca31a355a03bbc4284cfb6f93e9d8add875ebcb38c90b848c28b522/pydantic_core-2.50.5-cp311-cp311-win_amd64.whl",
+      "sha256": "d4ebf349b1b60049e80df5d9ea6725b1b7e434a7d006474b0f664fa72a6b3c75",
+      "metadata_sha256": "c8f389fc4f222a4eafa68f1c82b9c21cf522a80a26dc6bb4d49f05632a3f9abe",
+      "record_sha256": "e65190896a4a20a30080f75f3034535e96c0dc3e34a9951af831ac599e4290c3",
+      "record_bytes": 1199,
+      "files": 11,
+      "bytes": 6140663,
+      "backslash": false,
+      "references": [
+        [
+          "pydantic_core-2.50.5.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "pydantic_core-2.50.5.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "pydantic-settings",
+      "version": "2.16.3",
+      "group": "py311-cu128",
+      "dist_info": "pydantic_settings-2.16.3.dist-info",
+      "index": "https://pypi.org/project/pydantic-settings/2.16.3/",
+      "url": "https://files.pythonhosted.org/packages/4c/26/3e68379ca313b6aa58e11fbd8b28d5c6f1b9f4428d70222ba021a76797ec/pydantic_settings-2.16.3-py3-none-any.whl",
+      "sha256": "d1db16a2d34006323a1b42c0640898da58adfbad7ec30baaa9e2b18aafc08999",
+      "metadata_sha256": "d35cd62ac68ac300f233b9c523286768516ce126c4e23bc5102144bbb6f8b202",
+      "record_sha256": "37908aed9ea0a73931404993082784517ca607a29015d364626a8a1c3761ff6d",
+      "record_bytes": 2738,
+      "files": 27,
+      "bytes": 309186,
+      "backslash": false,
+      "references": [
+        [
+          "pydantic_settings-2.16.3.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "pydantic_settings-2.16.3.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "PyOpenGL",
+      "version": "3.1.10",
+      "group": "py311-cu128",
+      "dist_info": "pyopengl-3.1.10.dist-info",
+      "index": "https://pypi.org/project/pyopengl/3.1.10/",
+      "url": "https://files.pythonhosted.org/packages/de/e4/1ba6f44e491c4eece978685230dde56b14d51a0365bc1b774ddaa94d14cd/pyopengl-3.1.10-py3-none-any.whl",
+      "sha256": "794a943daced39300879e4e47bd94525280685f42dbb5a998d336cfff151d74f",
+      "metadata_sha256": "d31bac2f803d3d353d37999423520dc7c208530e6d1cc452169b100aa900ea14",
+      "record_sha256": "272d2da2b0e48fc99572459d394b1731c210dd956f3e39a934f3bc289f8794df",
+      "record_bytes": 268717,
+      "files": 2899,
+      "bytes": 7835348,
+      "backslash": false,
+      "references": [
+        [
+          "pyopengl-3.1.10.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "pyopengl-3.1.10.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "python-dotenv",
+      "version": "1.2.4",
+      "group": "py311-cu128",
+      "dist_info": "python_dotenv-1.2.4.dist-info",
+      "index": "https://pypi.org/project/python-dotenv/1.2.4/",
+      "url": "https://files.pythonhosted.org/packages/60/d1/38f3a3405989a89ac18390803e70c6ad7c7760da4f9b83cbeca0c44a0c72/python_dotenv-1.2.4-py3-none-any.whl",
+      "sha256": "42269a8a5b3fd54ffa6f3d84b18abed50064717576b4ecf03dc4a55d8aa04fdc",
+      "metadata_sha256": "87cfee6042412d48df1100ea7822684988c3f2b79de7a250f4717f4df3026d6f",
+      "record_sha256": "a6757263845d4b0d68f04758f7ea216bb71dab3870f822c3b7e3e9f44e6ec2ed",
+      "record_bytes": 1450,
+      "files": 15,
+      "bytes": 66165,
+      "backslash": false,
+      "references": [
+        [
+          "../../Scripts/dotenv.exe",
+          "sha256=FY1KWQS3Oq6Gq3IexhquDHCPOEt1XGlIMdLBi0pWa8c",
+          "46080"
+        ],
+        [
+          "python_dotenv-1.2.4.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "python_dotenv-1.2.4.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "PyYAML",
+      "version": "6.0.4",
+      "group": "py311-cu128",
+      "dist_info": "pyyaml-6.0.4.dist-info",
+      "index": "https://pypi.org/project/pyyaml/6.0.4/",
+      "url": "https://files.pythonhosted.org/packages/7f/c6/ffe94f3159f3543b1ea1702519e1e0a74a67f3a255c286c1f00d51780b82/pyyaml-6.0.4-cp311-cp311-win_amd64.whl",
+      "sha256": "0db75f402e99c25239003a499c214a61947b4ef5312af34711d4c63e5c179318",
+      "metadata_sha256": "585dbe99cc34d718ad3bf7ac539e8f5624b427d4f2e69a2a3943fdee53881aa5",
+      "record_sha256": "92e62b968e39b0a53d69933ffc234208f2e69a8bc3a2c0032efbd0175edaba18",
+      "record_bytes": 1958,
+      "files": 24,
+      "bytes": 488425,
+      "backslash": false,
+      "references": [
+        [
+          "pyyaml-6.0.4.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "pyyaml-6.0.4.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "regex",
+      "version": "2026.11.19",
+      "group": "py311-cu128",
+      "dist_info": "regex-2026.11.19.dist-info",
+      "index": "https://pypi.org/project/regex/2026.11.19/",
+      "url": "https://files.pythonhosted.org/packages/b6/a4/eb591dc9c7846d88ebf3b9c770a856cce7b4241292238f1a49455fe3a1f7/regex-2026.11.19-cp311-cp311-win_amd64.whl",
+      "sha256": "a45335075dd7fe5ea3127a6e0ee7beb95e719a9e0f6a64f5159e270c064b33c2",
+      "metadata_sha256": "b4f93a073f5b129d55bf9c2d9d09dd06fc55908d255e65d442035bd1a6dd1444",
+      "record_sha256": "b906cd664e0b98ea5a9936eac68636f16b8328d302c3c2622b390a1817a48df7",
+      "record_bytes": 994,
+      "files": 10,
+      "bytes": 1211531,
+      "backslash": false,
+      "references": [
+        [
+          "regex-2026.11.19.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "regex-2026.11.19.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "requests",
+      "version": "2.34.2",
+      "group": "py311-cu128",
+      "dist_info": "requests-2.34.2.dist-info",
+      "index": "https://pypi.org/project/requests/2.34.2/",
+      "url": "https://files.pythonhosted.org/packages/a0/f4/c67b0b3f1b9245e8d266f0f112c500d50e5b4e83cb6f3b71b6528104182a/requests-2.34.2-py3-none-any.whl",
+      "sha256": "2a0d60c172f83ac6ab31e4554906c0f3b3588d37b5cb939b1c061f4907e278e0",
+      "metadata_sha256": "8c384ba3e979480faae2859d3c5e6c1276dd2c3616e322e124d52c8cfc556f27",
+      "record_sha256": "fc8c5216d0e865d815bd04cc240b5adc5d56f6c3dbe9aef3b4ea3b83d735bdfe",
+      "record_bytes": 2205,
+      "files": 26,
+      "bytes": 234575,
+      "backslash": false,
+      "references": [
+        [
+          "requests-2.34.2.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "requests-2.34.2.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "safetensors",
+      "version": "0.8.0",
+      "group": "py311-cu128",
+      "dist_info": "safetensors-0.8.0.dist-info",
+      "index": "https://pypi.org/project/safetensors/0.8.0/",
+      "url": "https://files.pythonhosted.org/packages/1b/6d/3fba214c1e5e0f69991677ec3bc17023f0421776975e1de0c682dca475e2/safetensors-0.8.0-cp310-abi3-win_amd64.whl",
+      "sha256": "096ec1a98435df7beb08853bb5aa9081a84f23d0adc67ed1a0a10550f608373f",
+      "metadata_sha256": "597731d1baf7a94219753fa0a74abd1a8a18562d50d98b2e25d91e11e3224d36",
+      "record_sha256": "5104da9df47c2cfd517218e0450554a9045addf1f97b31cc83fda17f1e556625",
+      "record_bytes": 1419,
+      "files": 15,
+      "bytes": 848505,
+      "backslash": false,
+      "references": [
+        [
+          "safetensors-0.8.0.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "safetensors-0.8.0.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "scipy",
+      "version": "1.17.1",
+      "group": "py311-cu128",
+      "dist_info": "scipy-1.17.1.dist-info",
+      "index": "https://pypi.org/project/scipy/1.17.1/",
+      "url": "https://files.pythonhosted.org/packages/95/da/0d1df507cf574b3f224ccc3d45244c9a1d732c81dcb26b1e8a766ae271a8/scipy-1.17.1-cp311-cp311-win_amd64.whl",
+      "sha256": "d30e57c72013c2a4fe441c2fcb8e77b14e152ad48b5464858e07e2ad9fbfceff",
+      "metadata_sha256": "3a61ac02d145c9ca53f53d3f6f58d09017727a317731d0af02909730d4403e32",
+      "record_sha256": "b0b4de9043045734b6c5582ced9729b6c30c3c8cec7d12a5ad5f9912214c0aea",
+      "record_bytes": 146132,
+      "files": 1532,
+      "bytes": 110123270,
+      "backslash": false,
+      "references": [
+        [
+          "scipy-1.17.1.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "scipy-1.17.1.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "sentencepiece",
+      "version": "0.2.3",
+      "group": "py311-cu128",
+      "dist_info": "sentencepiece-0.2.3.dist-info",
+      "index": "https://pypi.org/project/sentencepiece/0.2.3/",
+      "url": "https://files.pythonhosted.org/packages/c1/ed/8c25ed68a0e9380813f880b0bc3d986f232191e0989d035253c8deb8cfbf/sentencepiece-0.2.3-cp311-cp311-win_amd64.whl",
+      "sha256": "a01e76cf49a0c1abc527c4e5fd6d3a87a3139a1d3ad2d5761567179a70805cce",
+      "metadata_sha256": "b8a761fa6ea1a4ad8067627390a6a3a12066fd7a67d757a4eb5320441a26600e",
+      "record_sha256": "b4f094dce890c83ef841680809f03c2884ff105391d42e9c7c1489f0b4f2600a",
+      "record_bytes": 1959,
+      "files": 19,
+      "bytes": 3653091,
+      "backslash": false,
+      "references": [
+        [
+          "sentencepiece-0.2.3.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "sentencepiece-0.2.3.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "simpleeval",
+      "version": "1.0.8",
+      "group": "py311-cu128",
+      "dist_info": "simpleeval-1.0.8.dist-info",
+      "index": "https://pypi.org/project/simpleeval/1.0.8/",
+      "url": "https://files.pythonhosted.org/packages/12/33/d1ecd9f4f5f272b36ad7b268e307ba0a59c109d8ad134a231cda780baac9/simpleeval-1.0.8-py3-none-any.whl",
+      "sha256": "c9c4ff42879ebf0c05f6562cb81031869948916be343bcc950b81fcc081fe9ce",
+      "metadata_sha256": "e0c99dbbaeadd08c1f847896ff4fb78f54b7cb38f456e329551b08209cae588d",
+      "record_sha256": "f4d2f6ded8e48f54b59d6bdfa723ede431418ce90869437379b7215db356f7aa",
+      "record_bytes": 567,
+      "files": 5,
+      "bytes": 55121,
+      "backslash": false,
+      "references": [
+        [
+          "simpleeval-1.0.8.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "simpleeval-1.0.8.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "spandrel",
+      "version": "0.4.2",
+      "group": "py311-cu128",
+      "dist_info": "spandrel-0.4.2.dist-info",
+      "index": "https://pypi.org/project/spandrel/0.4.2/",
+      "url": "https://files.pythonhosted.org/packages/74/31/411ea965835534c43d4b98d451968354876e0e867ea1fd42669e4cca0732/spandrel-0.4.2-py3-none-any.whl",
+      "sha256": "6c93e3ecbeb0e548fd2df45a605472b34c1614287c56b51bb33cdef7ae5235b5",
+      "metadata_sha256": "6706bbfde6ae90fb90a0c48d3cb7130d30e6ef8a0df7da24468de24c9d4b457e",
+      "record_sha256": "39c2494a442deddebef7e7b90a63bf75f8959d0140a3ed0b01e1dd0d42a66be6",
+      "record_bytes": 17877,
+      "files": 175,
+      "bytes": 1263724,
+      "backslash": false,
+      "references": [
+        [
+          "spandrel-0.4.2.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "spandrel-0.4.2.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "SQLAlchemy",
+      "version": "2.1.9",
+      "group": "py311-cu128",
+      "dist_info": "sqlalchemy-2.1.9.dist-info",
+      "index": "https://pypi.org/project/sqlalchemy/2.1.9/",
+      "url": "https://files.pythonhosted.org/packages/2f/e6/374b4cac312e7165511e21b387de4fa728e7e5db540175df74f62196de7c/sqlalchemy-2.1.9-cp311-cp311-win_amd64.whl",
+      "sha256": "a5e474bbfdf98c01e17e625954759f6237f0394af18bae7c0bc742151aca507a",
+      "metadata_sha256": "6c9d0108652410310f39d255ac9b6461032a5fa9b5eff9c52be5b9984a0cebbf",
+      "record_sha256": "82e39d6cd2eb94ca6e0e225f79d45aeebf49dbaa1f9526f2fc94f3ba4f403211",
+      "record_bytes": 24960,
+      "files": 276,
+      "bytes": 9740896,
+      "backslash": false,
+      "references": [
+        [
+          "sqlalchemy-2.1.9.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "sqlalchemy-2.1.9.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "sympy",
+      "version": "1.14.0",
+      "group": "py311-cu128",
+      "dist_info": "sympy-1.14.0.dist-info",
+      "index": "https://pypi.org/project/sympy/1.14.0/",
+      "url": "https://files.pythonhosted.org/packages/a2/09/77d55d46fd61b4a135c444fc97158ef34a095e5681d0a6c10b75bf356191/sympy-1.14.0-py3-none-any.whl",
+      "sha256": "e091cc3e99d2141a0ba2847328f5479b05d94a6635cb96148ccb3f34671bd8f5",
+      "metadata_sha256": "b756c2fbfd5be05ac5bdb0ebca61f55618f30f633ed92d88a5687429313a7595",
+      "record_sha256": "5eca865398cf31b4d01841f3fdf45e3624ad6c51a5012bb861e503cf7abc126e",
+      "record_bytes": 145616,
+      "files": 1569,
+      "bytes": 26835439,
+      "backslash": false,
+      "references": [
+        [
+          "../../Scripts/isympy.exe",
+          "sha256=cTuyEk3LPsh6LEZe_CpOJqNOIi9ufHXJegphH4KXjoQ",
+          "46080"
+        ],
+        [
+          "../../share/man/man1/isympy.1",
+          "sha256=9DZdSOIQLikrATHlbkdDZ04LBQigZDUE0_oCXBDvdBs",
+          "6659"
+        ],
+        [
+          "sympy-1.14.0.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "sympy-1.14.0.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "tokenizers",
+      "version": "0.22.2",
+      "group": "py311-cu128",
+      "dist_info": "tokenizers-0.22.2.dist-info",
+      "index": "https://pypi.org/project/tokenizers/0.22.2/",
+      "url": "https://files.pythonhosted.org/packages/65/71/0670843133a43d43070abeb1949abfdef12a86d490bea9cd9e18e37c5ff7/tokenizers-0.22.2-cp39-abi3-win_amd64.whl",
+      "sha256": "c9ea31edff2968b44a88f97d784c2f16dc0729b8b143ed004699ebca91f05c48",
+      "metadata_sha256": "5ad9bccf21ae53d45f812703c80c7c03ecea300823655a2968f9e6778779bdb3",
+      "record_sha256": "d943687f4a80a55035b20111b22b042511fcd31cedc244ff7b3b8c8e0521254d",
+      "record_bytes": 2783,
+      "files": 29,
+      "bytes": 7651521,
+      "backslash": false,
+      "references": [
+        [
+          "tokenizers-0.22.2.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "tokenizers-0.22.2.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "torch",
+      "version": "2.10.0+cu128",
+      "group": "py311-cu128",
+      "dist_info": "torch-2.10.0+cu128.dist-info",
+      "index": "https://download.pytorch.org/whl/cu128/torch/",
+      "url": "https://download-r2.pytorch.org/whl/cu128/torch-2.10.0%2Bcu128-cp311-cp311-win_amd64.whl",
+      "sha256": "3523fda6e2cfab2b04ae09b1424681358e508bb3faa11ceb67004113d5e7acad",
+      "metadata_sha256": "d969f0ff6611d019b9d8cc883fc15a4b78c8818b069a0b7bd413b777bc6b4106",
+      "record_sha256": "d34b558e2271858050bd91a802fd723820538a6a643ee1e4229c4d6ca458cdcc",
+      "record_bytes": 1242113,
+      "files": 11755,
+      "bytes": 4504498781,
+      "backslash": false,
+      "references": [
+        [
+          "../../Scripts/torchfrtrace.exe",
+          "sha256=TvqkPXE73xxDzJnCr7qpLHO-UG6U1Bi0jUkFG0YWVNE",
+          "46080"
+        ],
+        [
+          "../../Scripts/torchrun.exe",
+          "sha256=qRfsBGI6yfGKg4Em8hYogAXZcY9qRonIScX4OrigrHM",
+          "46080"
+        ],
+        [
+          "torch-2.10.0+cu128.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "torch-2.10.0+cu128.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ],
+        [
+          "torch-2.10.0+cu128.dist-info/direct_url.json",
+          "sha256=Vdpp8-udx2k6VqhiIIhBF4Cg97hBXIf4e2wlm0BlnJU",
+          "135"
+        ],
+        [
+          "torch-2.10.0+cu128.dist-info/uv_cache.json",
+          "sha256=hVqRxkPgo5REgg67KAUBN3KAypvSnLIJ4ylvgxhAHe0",
+          "127"
+        ],
+        [
+          "torch/lib/nvperf_host.dll",
+          "sha256=RzsUJSopJ2BwkMuk8S8GQ2hCMQJF6On1dHVIgT6v8hU",
+          "21641792"
+        ]
+      ]
+    },
+    {
+      "name": "torchaudio",
+      "version": "2.10.0+cu128",
+      "group": "py311-cu128",
+      "dist_info": "torchaudio-2.10.0+cu128.dist-info",
+      "index": "https://download.pytorch.org/whl/cu128/torchaudio/",
+      "url": "https://download-r2.pytorch.org/whl/cu128/torchaudio-2.10.0%2Bcu128-cp311-cp311-win_amd64.whl",
+      "sha256": "680fb8dd4e682ecb67c9465ffb3c08cf87926a08b2431eddfc527cc5facefdab",
+      "metadata_sha256": "3b5ba5dda3244355b416bca0008729072b5957fd72dae75fc8a4d694a3d0b238",
+      "record_sha256": "fe33855eec29fa32cb4f955bc89f02fc4caeedcce52bce30d7b0b34896e9ef5f",
+      "record_bytes": 8328,
+      "files": 87,
+      "bytes": 10685568,
+      "backslash": false,
+      "references": [
+        [
+          "torchaudio-2.10.0+cu128.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "torchaudio-2.10.0+cu128.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ],
+        [
+          "torchaudio-2.10.0+cu128.dist-info/direct_url.json",
+          "sha256=_Kr1eKFmLmNmHNI0596cT3tz3shGNnEnCujLhBc4uwk",
+          "140"
+        ],
+        [
+          "torchaudio-2.10.0+cu128.dist-info/uv_cache.json",
+          "sha256=wJAGBprZ_z6vHh4AxnDylIalpnvvapJw0MUXgl2QjG0",
+          "126"
+        ]
+      ]
+    },
+    {
+      "name": "torchsde",
+      "version": "0.2.6",
+      "group": "py311-cu128",
+      "dist_info": "torchsde-0.2.6.dist-info",
+      "index": "https://pypi.org/project/torchsde/0.2.6/",
+      "url": "https://files.pythonhosted.org/packages/dd/1f/b67ebd7e19ffe259f05d3cf4547326725c3113d640c277030be3e9998d6f/torchsde-0.2.6-py3-none-any.whl",
+      "sha256": "19bf7ff02eec7e8e46ba1cdb4aa0f9db1c51d492524a16975234b467f7fc463b",
+      "metadata_sha256": "07c6420d208308af6ca8c02d36d6143c8966d49c521f58f320f93a1e0e7a7b8d",
+      "record_sha256": "4a8fbe2af1f9ef5ae6dae2e5f4ef09a13fe1fd22ec4a8c62e9395709983d8b81",
+      "record_bytes": 3389,
+      "files": 37,
+      "bytes": 169703,
+      "backslash": false,
+      "references": [
+        [
+          "torchsde-0.2.6.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "torchsde-0.2.6.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "torchvision",
+      "version": "0.25.0+cu128",
+      "group": "py311-cu128",
+      "dist_info": "torchvision-0.25.0+cu128.dist-info",
+      "index": "https://download.pytorch.org/whl/cu128/torchvision/",
+      "url": "https://download-r2.pytorch.org/whl/cu128/torchvision-0.25.0%2Bcu128-cp311-cp311-win_amd64.whl",
+      "sha256": "af00b4e0cdb3f490f4393e9a335b622fe1b92fd5afb181033256ccba03b9637c",
+      "metadata_sha256": "5382da695e2c85aab07c0f60613169c3ac5995840ac87fe4837a7ed74a74062d",
+      "record_sha256": "a8e8bbedf274b1bfb7cafa13e03b7088d0beeba5d856bd010d35da1b4376ffa6",
+      "record_bytes": 19004,
+      "files": 203,
+      "bytes": 24695679,
+      "backslash": true,
+      "references": [
+        [
+          "torchvision-0.25.0+cu128.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "torchvision-0.25.0+cu128.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ],
+        [
+          "torchvision-0.25.0+cu128.dist-info/direct_url.json",
+          "sha256=przqmhgeVRrz6ei5bF1z-o2aNFABRhH5K-ncgo8aq_8",
+          "141"
+        ],
+        [
+          "torchvision-0.25.0+cu128.dist-info/uv_cache.json",
+          "sha256=lR5izPvCTUNL5iTZ6dKatyUo6rz3SlDa_TgNwmZFdJs",
+          "127"
+        ]
+      ]
+    },
+    {
+      "name": "tqdm",
+      "version": "4.70.1",
+      "group": "py311-cu128",
+      "dist_info": "tqdm-4.70.1.dist-info",
+      "index": "https://pypi.org/project/tqdm/4.70.1/",
+      "url": "https://files.pythonhosted.org/packages/a7/03/921a3d3c75785aca9ebfbfcabfbc3a1be12e2ab5265deb026d55a5a3f83e/tqdm-4.70.1-py3-none-any.whl",
+      "sha256": "c293e525e6fef9c20e8728fd4612df02a0aa31bb5fe91ecd93e123b1b7bffa73",
+      "metadata_sha256": "a5da70b966afea3a759716041bad7187f2ece02c22348cf9e7c0a512bbf15f57",
+      "record_sha256": "5539e23bf53da40a6ad21af843730848d9accf125afade10f25583bdb934f1fa",
+      "record_bytes": 3162,
+      "files": 39,
+      "bytes": 233729,
+      "backslash": false,
+      "references": [
+        [
+          "../../Scripts/tqdm.exe",
+          "sha256=pB7JuToJj1I-uXDUzCfUlu6YktgY_B4O4H-2IPuxg_4",
+          "46080"
+        ],
+        [
+          "tqdm-4.70.1.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "tqdm-4.70.1.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "trampoline",
+      "version": "0.1.2",
+      "group": "py311-cu128",
+      "dist_info": "trampoline-0.1.2.dist-info",
+      "index": "https://pypi.org/project/trampoline/0.1.2/",
+      "url": "https://files.pythonhosted.org/packages/73/54/d2805324fb746d8da86d3844bee4f55c0cfd6c136de61b713772d44c5bea/trampoline-0.1.2-py3-none-any.whl",
+      "sha256": "36cc9a4ff9811843d177fc0e0740efbd7da39eadfe6e50c9e2937cbc06d899d9",
+      "metadata_sha256": "50538036430f2de46e94fa5aed3d8b1c4c5876483b9e5576accd558053972865",
+      "record_sha256": "51b9fad24243bea0fe0af800beb51f0f73670cfab3f7158dd1894c1f52fc9aae",
+      "record_bytes": 570,
+      "files": 5,
+      "bytes": 11927,
+      "backslash": false,
+      "references": [
+        [
+          "trampoline-0.1.2.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "trampoline-0.1.2.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "transformers",
+      "version": "4.57.6",
+      "group": "py311-cu128",
+      "dist_info": "transformers-4.57.6.dist-info",
+      "index": "https://pypi.org/project/transformers/4.57.6/",
+      "url": "https://files.pythonhosted.org/packages/03/b8/e484ef633af3887baeeb4b6ad12743363af7cce68ae51e938e00aaa0529d/transformers-4.57.6-py3-none-any.whl",
+      "sha256": "4c9e9de11333ddfe5114bc872c9f370509198acf0b87a832a0ab9458e2bd0550",
+      "metadata_sha256": "91601044a74fe02571a825356754dbbaa9e1d3e3dd3c2237254c15e903e421e3",
+      "record_sha256": "0b963923435df6532a4fbb596c533075a8e1bf8c7b1688b6b8017a8ec6b683aa",
+      "record_bytes": 240424,
+      "files": 2246,
+      "bytes": 52420306,
+      "backslash": false,
+      "references": [
+        [
+          "../../Scripts/transformers-cli.exe",
+          "sha256=-X7G8rd03vsiEpjlwAP4O2d7e5rpyK7AaxxZoUlkuDo",
+          "46080"
+        ],
+        [
+          "../../Scripts/transformers.exe",
+          "sha256=Ieb-MEMFwW1164rBozHBHG3Chew4OYjb9OUczgwGhDo",
+          "46080"
+        ],
+        [
+          "transformers-4.57.6.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "transformers-4.57.6.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "typing_extensions",
+      "version": "4.16.0",
+      "group": "py311-cu128",
+      "dist_info": "typing_extensions-4.16.0.dist-info",
+      "index": "https://pypi.org/project/typing-extensions/4.16.0/",
+      "url": "https://files.pythonhosted.org/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl",
+      "sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8",
+      "metadata_sha256": "b05084ca1d50879865178d9fff9fabeab61bdfb1f361bfbde95421ffc8f9be46",
+      "record_sha256": "9e07fea845cac76293d927afa7157a14ecba39b318bc8af236b8de530b7656c1",
+      "record_bytes": 623,
+      "files": 5,
+      "bytes": 182963,
+      "backslash": false,
+      "references": [
+        [
+          "typing_extensions-4.16.0.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "typing_extensions-4.16.0.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "typing-inspection",
+      "version": "0.4.5",
+      "group": "py311-cu128",
+      "dist_info": "typing_inspection-0.4.5.dist-info",
+      "index": "https://pypi.org/project/typing-inspection/0.4.5/",
+      "url": "https://files.pythonhosted.org/packages/de/0c/ea2544850a7c135e15033a5c7a8e7211136184b7ae63e2239d557c2b3019/typing_inspection-0.4.5-py3-none-any.whl",
+      "sha256": "bc210535442b39e1bf2805e0c7a17dfd6a4ace760c84c7f7d16245d23a6b1c39",
+      "metadata_sha256": "7306933907768b0098784e56dfd678242f52383ff3e35c10a4c150539393d6ec",
+      "record_sha256": "8fdad294a7b5fa8c5e09bf85e4f22f9b3e140611b46e8a4d71d551cffde6e0fb",
+      "record_bytes": 978,
+      "files": 9,
+      "bytes": 55460,
+      "backslash": false,
+      "references": [
+        [
+          "typing_inspection-0.4.5.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "typing_inspection-0.4.5.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "urllib3",
+      "version": "2.8.0",
+      "group": "py311-cu128",
+      "dist_info": "urllib3-2.8.0.dist-info",
+      "index": "https://pypi.org/project/urllib3/2.8.0/",
+      "url": "https://files.pythonhosted.org/packages/92/9d/c4e665119135114480843e7ab388fa94d8480650450e6f8e26b70d323a4c/urllib3-2.8.0-py3-none-any.whl",
+      "sha256": "0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3",
+      "metadata_sha256": "10898c620e8007c030e07fa5622b68358a43010025dfbd78a1cb797699de2bb4",
+      "record_sha256": "1753d325c8936a612ecdc947e686ade56b21f591fbb7518330cb0f2f7619c330",
+      "record_bytes": 3625,
+      "files": 42,
+      "bytes": 450635,
+      "backslash": false,
+      "references": [
+        [
+          "urllib3-2.8.0.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "urllib3-2.8.0.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "yarl",
+      "version": "1.25.1",
+      "group": "py311-cu128",
+      "dist_info": "yarl-1.25.1.dist-info",
+      "index": "https://pypi.org/project/yarl/1.25.1/",
+      "url": "https://files.pythonhosted.org/packages/aa/9d/8cdceec66a9b940700cb45931741403f045b162afd79bcb93c41cadd0972/yarl-1.25.1-cp311-cp311-win_amd64.whl",
+      "sha256": "d7306dee25b8a0e737363f347362b875094b4dc4e367311470656ae420fdbf8e",
+      "metadata_sha256": "a6e8eb9810e93ee04f3159904ccec9d0780f4a9ed5181a59859b47d1b1e7afeb",
+      "record_sha256": "d68e3c8a7bbf71a3cce691f720e9aa7e21fb88a9b1ba3fe2e2fb863087d3269d",
+      "record_bytes": 1465,
+      "files": 17,
+      "bytes": 324758,
+      "backslash": false,
+      "references": [
+        [
+          "yarl-1.25.1.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "yarl-1.25.1.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ]
+      ]
+    },
+    {
+      "name": "torch",
+      "version": "2.10.0+cu130",
+      "group": "cu130",
+      "dist_info": "torch-2.10.0+cu130.dist-info",
+      "index": "https://download.pytorch.org/whl/cu130/torch/",
+      "url": "https://download-r2.pytorch.org/whl/cu130/torch-2.10.0%2Bcu130-cp311-cp311-win_amd64.whl",
+      "sha256": "218ae0f323d5ebe8f2770e46cbfb7bbff9af2c8d192d5187878d0964d43c8b71",
+      "metadata_sha256": "b019104fa502911a0b6d9f884afae2717c52b32d2dbb0312d9e9aabb92d5bbc6",
+      "record_sha256": "215eb98235a4451152828f93a6d71622253fb3f0b404a1a753379fc689bd79b6",
+      "record_bytes": 1242089,
+      "files": 11755,
+      "bytes": 2741208345,
+      "backslash": false,
+      "references": [
+        [
+          "bin/torchfrtrace.exe",
+          "sha256=N7M1dDw0uKYSTq_GMMLAC8WcLOGgwHxXuhwEir9sxFk",
+          "46080"
+        ],
+        [
+          "bin/torchrun.exe",
+          "sha256=gjYFZFKAzMhTbjNR4TY1AvXY2gzdkmcW4V2L4kL8UZY",
+          "46080"
+        ],
+        [
+          "torch-2.10.0+cu130.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "torch-2.10.0+cu130.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ],
+        [
+          "torch-2.10.0+cu130.dist-info/direct_url.json",
+          "sha256=2vWnnX5DRImSSfNfzT4c-k3c2PXu2IBrWxu6oDkOmSQ",
+          "141"
+        ],
+        [
+          "torch-2.10.0+cu130.dist-info/uv_cache.json",
+          "sha256=61c8hedG3cKvP47B0Ll_rZi8r3nAnxldg9CjKAzNnyw",
+          "127"
+        ],
+        [
+          "torch/lib/nvperf_host.dll",
+          "sha256=hTDMUrZzoM7o6E3tKMBBsWYirlZtS50V_7wnW8hpWvw",
+          "27764256"
+        ]
+      ]
+    },
+    {
+      "name": "torchaudio",
+      "version": "2.10.0+cu130",
+      "group": "cu130",
+      "dist_info": "torchaudio-2.10.0+cu130.dist-info",
+      "index": "https://download.pytorch.org/whl/cu130/torchaudio/",
+      "url": "https://download-r2.pytorch.org/whl/cu130/torchaudio-2.10.0%2Bcu130-cp311-cp311-win_amd64.whl",
+      "sha256": "549154d72be471fe505d6055b5031772f68785c9ac162345a24366d24a67c232",
+      "metadata_sha256": "f02bee5c012e99abf23befebb84af178b62e5916308f232d386a9921ced01d26",
+      "record_sha256": "77e9426e5db7122c00ceeb516e2608e32a497ad201d549be312c4c1a8be88714",
+      "record_bytes": 8328,
+      "files": 87,
+      "bytes": 9955968,
+      "backslash": false,
+      "references": [
+        [
+          "torchaudio-2.10.0+cu130.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "torchaudio-2.10.0+cu130.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ],
+        [
+          "torchaudio-2.10.0+cu130.dist-info/direct_url.json",
+          "sha256=xPqYTukQjN-pBn2iQe3ksAeIpxIVo_NfbR1FTtTKA3M",
+          "146"
+        ],
+        [
+          "torchaudio-2.10.0+cu130.dist-info/uv_cache.json",
+          "sha256=4wsSPZrr-amhw69NcmyMVZdG-ZeFID0aDb1NLoqNfmM",
+          "127"
+        ]
+      ]
+    },
+    {
+      "name": "torchvision",
+      "version": "0.25.0+cu130",
+      "group": "cu130",
+      "dist_info": "torchvision-0.25.0+cu130.dist-info",
+      "index": "https://download.pytorch.org/whl/cu130/torchvision/",
+      "url": "https://download-r2.pytorch.org/whl/cu130/torchvision-0.25.0%2Bcu130-cp311-cp311-win_amd64.whl",
+      "sha256": "ce5c80ade0b6cdf398e86978ab72d41737da64599d22d36f67eebe536c039552",
+      "metadata_sha256": "2732857edc1c27fa0b7ff033b7b7e5e6a46cfd6d67470048b1c99adf8d52b0f2",
+      "record_sha256": "f8324525d801c902fce938a3bf0db88a8135a91c7ee860fcb12ee0efc6fc7809",
+      "record_bytes": 18918,
+      "files": 202,
+      "bytes": 21785417,
+      "backslash": true,
+      "references": [
+        [
+          "torchvision-0.25.0+cu130.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "torchvision-0.25.0+cu130.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ],
+        [
+          "torchvision-0.25.0+cu130.dist-info/direct_url.json",
+          "sha256=C8kHuIl7Di8Tvr_2uxU1Gpbe3BcLMd70jZxL0pWb04w",
+          "147"
+        ],
+        [
+          "torchvision-0.25.0+cu130.dist-info/uv_cache.json",
+          "sha256=eS1quIMYpxalE-rWrZalmfYKbv4QSsD2QvcBifaSQmk",
+          "127"
+        ]
+      ]
+    },
+    {
+      "name": "comfy-kitchen",
+      "version": "0.2.42",
+      "group": "ming-kitchen",
+      "dist_info": "comfy_kitchen-0.2.42.dist-info",
+      "index": "https://pypi.org/project/comfy-kitchen/0.2.42/",
+      "url": "https://files.pythonhosted.org/packages/27/a2/473e319d80b0bf7c0e8d750e0628ef4138ebd9a4274214e419be02424d10/comfy_kitchen-0.2.42-cp311-cp311-win_amd64.whl",
+      "sha256": "ce583c920dffa8aeb977290f056d533a23c92a4db3188f96d9692299ca252242",
+      "metadata_sha256": "81470f6878edafea1a877bbb23828ab2d11031693dd24874eeb91f7d806a3128",
+      "record_sha256": "6ad3a32e2b4499140b98f7fc1e96b12c61d1fdd17b5fbe6c9f98572b73ca32a0",
+      "record_bytes": 6360,
+      "files": 64,
+      "bytes": 220163787,
+      "backslash": false,
+      "references": [
+        [
+          "comfy_kitchen-0.2.42.dist-info/INSTALLER",
+          "sha256=5hhM4Q4mYTT9z6QB6PGpUAW81PGNFrYrdXMj4oM_6ak",
+          "2"
+        ],
+        [
+          "comfy_kitchen-0.2.42.dist-info/REQUESTED",
+          "sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+          "0"
+        ],
+        [
+          "comfy_kitchen-0.2.42.dist-info/direct_url.json",
+          "sha256=A_ieY24wVCBVxeWnaH8LRRvBcDnZ1oO0RA_4n_hOAcI",
+          "131"
+        ],
+        [
+          "comfy_kitchen-0.2.42.dist-info/uv_cache.json",
+          "sha256=s4Qs7eY-Cttw3pojqgf6jfegVu7hWL47Rn9HAgk3zmc",
+          "127"
+        ]
+      ]
+    }
+  ]
+}

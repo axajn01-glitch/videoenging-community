@@ -1,0 +1,161 @@
+{
+  "schema": 1,
+  "files": [
+    {
+      "path": "step3/text/Qwen3-4B-Q4_K_M.gguf",
+      "bytes": 2497280256,
+      "sha256": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
+      "source": "Qwen/Qwen3-4B-GGUF",
+      "revision": "bc640142c66e1fdd12af0bd68f40445458f3869b",
+      "url": "https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/bc640142c66e1fdd12af0bd68f40445458f3869b/Qwen3-4B-Q4_K_M.gguf",
+    "mirrors": ["https://hf-mirror.com/Qwen/Qwen3-4B-GGUF/resolve/bc640142c66e1fdd12af0bd68f40445458f3869b/Qwen3-4B-Q4_K_M.gguf"],
+      "role": "Qwen3 对话和写作",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/Qwen/Qwen3-4B-GGUF/blob/bc640142c66e1fdd12af0bd68f40445458f3869b/README.md"
+    },
+    {
+      "path": "ming-image-0.2/models/diffusion_models/ming_image_0.2_design_yebisu_w4a8_mix.safetensors",
+      "bytes": 4448545043,
+      "sha256": "eb9a7752a8c5936880f38738b6c765a8fbf7001dcea6e65a28e596ea8eb741fb",
+      "source": "StudioYebisu-ship-it/Ming-Image-0.2-Design-FineQuant-ComfyUI",
+      "revision": "464ac77a8490ef559702173ff34e9cdc111f9ac8",
+      "url": "https://huggingface.co/StudioYebisu-ship-it/Ming-Image-0.2-Design-FineQuant-ComfyUI/resolve/464ac77a8490ef559702173ff34e9cdc111f9ac8/diffusion_models/ming_image_0.2_design_yebisu_w4a8_mix.safetensors",
+    "mirrors": ["https://hf-mirror.com/StudioYebisu-ship-it/Ming-Image-0.2-Design-FineQuant-ComfyUI/resolve/464ac77a8490ef559702173ff34e9cdc111f9ac8/diffusion_models/ming_image_0.2_design_yebisu_w4a8_mix.safetensors"],
+      "role": "Ming 文生图",
+      "license": "MIT",
+      "license_url": "https://huggingface.co/StudioYebisu-ship-it/Ming-Image-0.2-Design-FineQuant-ComfyUI/blob/464ac77a8490ef559702173ff34e9cdc111f9ac8/README.md"
+    },
+    {
+      "path": "ming-image-0.2/models/text_encoders/ming_image_0.2_ling_mini_2.0_yebisu_w4a8_mix.safetensors",
+      "bytes": 10123422489,
+      "sha256": "4f5f349d290bf83816db7c2c42cbfb6b014927b5726b003d40c02be56838bfa1",
+      "source": "StudioYebisu-ship-it/Ming-Image-0.2-Design-FineQuant-ComfyUI",
+      "revision": "464ac77a8490ef559702173ff34e9cdc111f9ac8",
+      "url": "https://huggingface.co/StudioYebisu-ship-it/Ming-Image-0.2-Design-FineQuant-ComfyUI/resolve/464ac77a8490ef559702173ff34e9cdc111f9ac8/text_encoders/ming_image_0.2_ling_mini_2.0_yebisu_w4a8_mix.safetensors",
+    "mirrors": ["https://hf-mirror.com/StudioYebisu-ship-it/Ming-Image-0.2-Design-FineQuant-ComfyUI/resolve/464ac77a8490ef559702173ff34e9cdc111f9ac8/text_encoders/ming_image_0.2_ling_mini_2.0_yebisu_w4a8_mix.safetensors"],
+      "role": "Ming 文生图",
+      "license": "MIT",
+      "license_url": "https://huggingface.co/StudioYebisu-ship-it/Ming-Image-0.2-Design-FineQuant-ComfyUI/blob/464ac77a8490ef559702173ff34e9cdc111f9ac8/README.md"
+    },
+    {
+      "path": "ming-image-0.2/models/vae/ming_image_vae_bf16.safetensors",
+      "bytes": 253816696,
+      "sha256": "7f5bed402dc8c77dc2e0ab1929a85d4df433b7cf7b599dfa8c353da98db0b90a",
+      "source": "StudioYebisu-ship-it/Ming-Image-0.2-Design-FineQuant-ComfyUI",
+      "revision": "464ac77a8490ef559702173ff34e9cdc111f9ac8",
+      "url": "https://huggingface.co/StudioYebisu-ship-it/Ming-Image-0.2-Design-FineQuant-ComfyUI/resolve/464ac77a8490ef559702173ff34e9cdc111f9ac8/vae/ming_image_vae_bf16.safetensors",
+    "mirrors": ["https://hf-mirror.com/StudioYebisu-ship-it/Ming-Image-0.2-Design-FineQuant-ComfyUI/resolve/464ac77a8490ef559702173ff34e9cdc111f9ac8/vae/ming_image_vae_bf16.safetensors"],
+      "role": "Ming 文生图",
+      "license": "MIT",
+      "license_url": "https://huggingface.co/StudioYebisu-ship-it/Ming-Image-0.2-Design-FineQuant-ComfyUI/blob/464ac77a8490ef559702173ff34e9cdc111f9ac8/README.md"
+    },
+    {
+      "path": "h3-first-frame/models/diffusion_models/minimax_h3_fl2va_pruned_w4a8_mixed.safetensors",
+      "bytes": 12540858008,
+      "sha256": "29d0a0e4be82dacdc4a5849bf756c2b32d34131f7a18f9aac754e16a2e215eb5",
+      "source": "starsfriday/MiniMax-H3-w4a8",
+      "revision": "2a5ad5871296af3506fda7c5edd571612253cedb",
+      "url": "https://huggingface.co/starsfriday/MiniMax-H3-w4a8/resolve/2a5ad5871296af3506fda7c5edd571612253cedb/minimax_h3_fl2va_pruned_w4a8_mixed.safetensors",
+    "mirrors": ["https://hf-mirror.com/starsfriday/MiniMax-H3-w4a8/resolve/2a5ad5871296af3506fda7c5edd571612253cedb/minimax_h3_fl2va_pruned_w4a8_mixed.safetensors"],
+      "role": "H3 视频",
+      "license": "MiniMax H3 Community License Agreement",
+      "license_url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE"
+    },
+    {
+      "path": "h3-first-frame/models/text_encoders/qwen3vl_4b_int8_convrot.safetensors",
+      "bytes": 5374169456,
+      "sha256": "ebbb3efdf4a6e1b766e32f6dc4fa92af9530edede0968c070b3e604aeca413aa",
+      "source": "Stick9190/qwen3vl_4b_int8_convrot",
+      "revision": "d9449494156acb47a84c68777d78bd8d9d5df97d",
+      "url": "https://huggingface.co/Stick9190/qwen3vl_4b_int8_convrot/resolve/d9449494156acb47a84c68777d78bd8d9d5df97d/qwen3vl_4b_int8_convrot.safetensors",
+    "mirrors": ["https://hf-mirror.com/Stick9190/qwen3vl_4b_int8_convrot/resolve/d9449494156acb47a84c68777d78bd8d9d5df97d/qwen3vl_4b_int8_convrot.safetensors"],
+      "role": "H3 视频和图像共用编码器 / 投影",
+      "license": "量化发布者未列独立许可，原始 Qwen3-VL 权重使用 Apache-2.0",
+      "license_url": "https://huggingface.co/Stick9190/qwen3vl_4b_int8_convrot/blob/d9449494156acb47a84c68777d78bd8d9d5df97d/README.md"
+    },
+    {
+      "path": "h3-first-frame/models/vae/minimax_h3_video_vae_int8_convrot.safetensors",
+      "bytes": 3171670912,
+      "sha256": "9bb2d96f218c76babd85e0611b85ca8fb330a90546c01a0005e8a58a59593410",
+      "source": "Kijai/MiniMax-H3-experimental",
+      "revision": "43680538b2fc75274b1852b41b1e9cc7956b5dfb",
+      "url": "https://huggingface.co/Kijai/MiniMax-H3-experimental/resolve/43680538b2fc75274b1852b41b1e9cc7956b5dfb/minimax_h3_video_vae_int8_convrot.safetensors",
+    "mirrors": ["https://hf-mirror.com/Kijai/MiniMax-H3-experimental/resolve/43680538b2fc75274b1852b41b1e9cc7956b5dfb/minimax_h3_video_vae_int8_convrot.safetensors"],
+      "role": "H3 视频",
+      "license": "量化发布者未列独立许可，原始 MiniMax H3 权重受 H3 Community License Agreement 约束",
+      "license_url": "https://huggingface.co/Kijai/MiniMax-H3-experimental/blob/43680538b2fc75274b1852b41b1e9cc7956b5dfb/README.md"
+    },
+    {
+      "path": "h3-first-frame/models/clip_projections/mmh3-4b-ClipProj-v3-mlp.safetensors",
+      "bytes": 503434368,
+      "sha256": "feef06ef3b9aede3b1f3331b71eebbc873e21a867d73bcf40ea2c0b007270693",
+      "source": "NicoLab28/ClipProj-MiniMax-H3",
+      "revision": "2ebdbcdc27a29a9607efdb221a9afcb9a0cdd808",
+      "url": "https://huggingface.co/NicoLab28/ClipProj-MiniMax-H3/resolve/2ebdbcdc27a29a9607efdb221a9afcb9a0cdd808/mmh3-4b-ClipProj-v3-mlp.safetensors",
+    "mirrors": ["https://hf-mirror.com/NicoLab28/ClipProj-MiniMax-H3/resolve/2ebdbcdc27a29a9607efdb221a9afcb9a0cdd808/mmh3-4b-ClipProj-v3-mlp.safetensors"],
+      "role": "H3 视频和图像共用编码器 / 投影",
+      "license": "MIT，发布者另有关于底层模型的说明",
+      "license_url": "https://huggingface.co/NicoLab28/ClipProj-MiniMax-H3/blob/2ebdbcdc27a29a9607efdb221a9afcb9a0cdd808/README.md"
+    },
+    {
+      "path": "h3-image/models/diffusion_models/minimax_h3_image_pruned_w4a8.safetensors",
+      "bytes": 12549794530,
+      "sha256": "517cc19b85348386f4df7c806dce80d839d0899e7cdaa3e1dbb09de964381dbb",
+      "source": "Comfy-Org/MiniMax-H3-Image",
+      "revision": "a70325ac34ca5c0c83df578bb5e02237460c1d8d",
+      "url": "https://huggingface.co/Comfy-Org/MiniMax-H3-Image/resolve/a70325ac34ca5c0c83df578bb5e02237460c1d8d/diffusion_models/minimax_h3_image_pruned_w4a8.safetensors",
+    "mirrors": ["https://hf-mirror.com/Comfy-Org/MiniMax-H3-Image/resolve/a70325ac34ca5c0c83df578bb5e02237460c1d8d/diffusion_models/minimax_h3_image_pruned_w4a8.safetensors"],
+      "role": "H3-Image 首帧编辑",
+      "license": "MiniMax H3 Image Community License Agreement",
+      "license_url": "https://huggingface.co/MiniMaxAI/MiniMax-H3-Image/blob/main/LICENSE"
+    },
+    {
+      "path": "h3-image/models/vae/minimax_h3_image_vae_fp16.safetensors",
+      "bytes": 1168505312,
+      "sha256": "d80e9c2e5cfc9844869961ff5a58c9a9e52182df6bfb30b26018dd7f348721af",
+      "source": "Comfy-Org/MiniMax-H3-Image",
+      "revision": "a70325ac34ca5c0c83df578bb5e02237460c1d8d",
+      "url": "https://huggingface.co/Comfy-Org/MiniMax-H3-Image/resolve/a70325ac34ca5c0c83df578bb5e02237460c1d8d/vae/minimax_h3_image_vae_fp16.safetensors",
+    "mirrors": ["https://hf-mirror.com/Comfy-Org/MiniMax-H3-Image/resolve/a70325ac34ca5c0c83df578bb5e02237460c1d8d/vae/minimax_h3_image_vae_fp16.safetensors"],
+      "role": "H3-Image 首帧编辑",
+      "license": "MiniMax H3 Image Community License Agreement",
+      "license_url": "https://huggingface.co/MiniMaxAI/MiniMax-H3-Image/blob/main/LICENSE"
+    },
+    {
+      "path": "step2/models/diffusion_models/wan2.2_ti2v_5B_fp16.safetensors",
+      "bytes": 9999658848,
+      "sha256": "456f901338bd9eadbded3828b819109a9b68e8a525ca5cf8d0049a69fcfeca1e",
+      "source": "Comfy-Org/Wan_2.2_ComfyUI_Repackaged",
+      "revision": "5df3a4a3ed0628002308022198249dbbbd045d09",
+      "url": "https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/5df3a4a3ed0628002308022198249dbbbd045d09/split_files/diffusion_models/wan2.2_ti2v_5B_fp16.safetensors",
+    "mirrors": ["https://hf-mirror.com/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/5df3a4a3ed0628002308022198249dbbbd045d09/split_files/diffusion_models/wan2.2_ti2v_5B_fp16.safetensors"],
+      "role": "Wan 2.2 回退与既有项目",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/blob/5df3a4a3ed0628002308022198249dbbbd045d09/README.md"
+    },
+    {
+      "path": "step2/models/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+      "bytes": 6735906897,
+      "sha256": "c3355d30191f1f066b26d93fba017ae9809dce6c627dda5f6a66eaa651204f68",
+      "source": "Comfy-Org/Wan_2.2_ComfyUI_Repackaged",
+      "revision": "5df3a4a3ed0628002308022198249dbbbd045d09",
+      "url": "https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/5df3a4a3ed0628002308022198249dbbbd045d09/split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+    "mirrors": ["https://hf-mirror.com/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/5df3a4a3ed0628002308022198249dbbbd045d09/split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors"],
+      "role": "Wan 2.2 回退与既有项目",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/blob/5df3a4a3ed0628002308022198249dbbbd045d09/README.md"
+    },
+    {
+      "path": "step2/models/vae/wan2.2_vae.safetensors",
+      "bytes": 1409400960,
+      "sha256": "e40321bd36b9709991dae2530eb4ac303dd168276980d3e9bc4b6e2b75fed156",
+      "source": "Comfy-Org/Wan_2.2_ComfyUI_Repackaged",
+      "revision": "5df3a4a3ed0628002308022198249dbbbd045d09",
+      "url": "https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/5df3a4a3ed0628002308022198249dbbbd045d09/split_files/vae/wan2.2_vae.safetensors",
+    "mirrors": ["https://hf-mirror.com/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/5df3a4a3ed0628002308022198249dbbbd045d09/split_files/vae/wan2.2_vae.safetensors"],
+      "role": "Wan 2.2 回退与既有项目",
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/blob/5df3a4a3ed0628002308022198249dbbbd045d09/README.md"
+    }
+  ]
+}

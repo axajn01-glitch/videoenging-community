@@ -1,0 +1,313 @@
+编号,组件或文件,版本或识别依据,许可依据,转发时的声明与源码规则,新应用介质,索引
+A001,videoenging 工作台及启动器,1.6.6-rc.1 系列，精确构建见 manifest.json,MIT,保留声明,随应用,LICENSE
+A002,ViMax,1.2.0 fd4b72e7,MIT,保留声明,随应用,third_party/vimax/
+A003,pico facefinder,7d550c78,MIT,保留声明,随应用,third_party/pico/
+A004,H3 工作流,ea4ff39a,MIT,保留声明,随应用,H3-workflow.txt
+A005,Comfy 工作流,da38c7a2,MIT,保留声明,随应用,Comfy-workflow-templates.txt
+A006,MediaPipe Face Landmarker,v2 Comfy-Org f787efc1,Apache-2.0,声明及变更,随应用,third_party/facepose/
+P001,aiohappyeyeballs,2.7.1,PSF-2.0,PSF 及变更,不附·复用或原站,python-distributions.csv
+P002,aiohttp,3.14.5,Apache-2.0 AND MIT,声明及变更,不附·复用或原站,python-distributions.csv
+P003,aiosignal,1.4.0,Apache-2.0,声明及变更,不附·复用或原站,python-distributions.csv
+P004,alembic,1.20.1,MIT,保留声明,不附·复用或原站,python-distributions.csv
+P005,annotated-types,0.8.0,MIT,保留声明,不附·复用或原站,python-distributions.csv
+P006,attrs,26.1.0,MIT,保留声明,不附·复用或原站,python-distributions.csv
+P007,av,18.1.1,BSD-3-Clause,绑定声明、组合源码,不附·组合待核,含 M001–023
+P008,blake3,1.0.11,CC0-1.0 OR Apache-2.0,声明及变更,不附·复用或原站,python-distributions.csv
+P009,certifi,2026.11.20,MPL-2.0,受辖文件源码,不附·复用或原站,python-distributions.csv
+P010,charset-normalizer,3.5.3,MIT,保留声明,不附·复用或原站,python-distributions.csv
+P011,colorama,0.4.6,BSD-3-Clause,保留声明,不附·复用或原站,python-distributions.csv
+P012,comfy-aimdo,0.6.0,GPL-3.0,源码及构建,不附·复用或原站,python-distributions.csv
+P013,comfy-angle,0.1.1,BSD-3-Clause,声明、Chromium 另核,不附·复用或原站,python-distributions.csv
+P014,comfy-kitchen,0.2.41,Apache-2.0,声明及变更,不附·复用或原站,python-distributions.csv
+P015,comfyui-embedded-docs,0.5.17,GPL-3.0,源码及构建,不附·复用或原站,python-distributions.csv
+P016,comfyui_frontend_package,1.59.6,GPL-3.0-only,源码及构建,不附·复用或原站,c62d747f 及字体
+P017,comfyui_workflow_templates,0.11.111,MIT,保留声明,不附·复用或原站,python-distributions.csv
+P018,comfyui-workflow-templates-core,0.3.402,MIT,声明、媒体另核,不附·复用或原站,python-distributions.csv
+P019,comfyui-workflow-templates-json,0.1.137,MIT,声明、媒体另核,不附·复用或原站,python-distributions.csv
+P020,comfyui-workflow-templates-media-api,0.3.84,MIT,声明、媒体另核,不附·复用或原站,python-distributions.csv
+P021,comfyui-workflow-templates-media-assets-01,0.1.48,MIT,声明、媒体另核,不附·复用或原站,python-distributions.csv
+P022,comfyui-workflow-templates-media-assets-02,0.1.34,MIT,声明、媒体另核,不附·复用或原站,python-distributions.csv
+P023,comfyui-workflow-templates-media-image,0.3.160,MIT,声明、媒体另核,不附·复用或原站,python-distributions.csv
+P024,comfyui-workflow-templates-media-other,0.3.229,MIT,声明、媒体另核,不附·复用或原站,python-distributions.csv
+P025,comfyui-workflow-templates-media-video,0.3.101,MIT,声明、媒体另核,不附·复用或原站,python-distributions.csv
+P026,einops,0.8.2,MIT,保留声明,不附·复用或原站,python-distributions.csv
+P027,filelock,4.3.0,MIT,保留声明,不附·复用或原站,python-distributions.csv
+P028,frozenlist,1.8.0,Apache-2.0,声明及变更,不附·复用或原站,python-distributions.csv
+P029,fsspec,2026.9.0,BSD-3-Clause,保留声明,不附·复用或原站,python-distributions.csv
+P030,huggingface_hub,0.36.2,Apache-2.0,声明及变更,不附·复用或原站,python-distributions.csv
+P031,idna,3.20,BSD-3-Clause,保留声明,不附·复用或原站,python-distributions.csv
+P032,Jinja2,3.1.6,BSD-3-Clause,保留声明,不附·复用或原站,python-distributions.csv
+P033,kornia,0.9.2,Apache-2.0,声明及变更,不附·复用或原站,python-distributions.csv
+P034,kornia_rs,0.2.0,Apache-2.0,声明及变更,不附·复用或原站,python-distributions.csv
+P035,Mako,1.4.3,MIT,保留声明,不附·复用或原站,python-distributions.csv
+P036,MarkupSafe,3.0.4,BSD-3-Clause,保留声明,不附·复用或原站,python-distributions.csv
+P037,mpmath,1.3.0,BSD-3-Clause,保留声明,不附·复用或原站,python-distributions.csv
+P038,multidict,7.2.1,Apache-2.0,声明及变更,不附·复用或原站,python-distributions.csv
+P039,networkx,3.6.1,BSD-3-Clause,保留声明,不附·复用或原站,python-distributions.csv
+P040,numpy,2.4.6,BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0,保留声明、GCC 例外,不附·复用或原站,python-distributions.csv
+P041,packaging,26.3,Apache-2.0 OR BSD-2-Clause,声明及变更,不附·复用或原站,python-distributions.csv
+P042,pillow,13.0.0,MIT-CMU,保留声明,不附·复用或原站,python-distributions.csv
+P043,propcache,0.5.4,Apache-2.0,声明及变更,不附·复用或原站,python-distributions.csv
+P044,psutil,7.2.2,BSD-3-Clause,保留声明,不附·复用或原站,python-distributions.csv
+P045,pydantic,2.14.4,MIT,保留声明,不附·复用或原站,python-distributions.csv
+P046,pydantic_core,2.50.5,MIT,保留声明,不附·复用或原站,python-distributions.csv
+P047,pydantic-settings,2.16.3,MIT,保留声明,不附·复用或原站,python-distributions.csv
+P048,PyOpenGL,3.1.10,BSD-3-Clause 等，见附文,保留声明、GLE 待核,不附·复用或原站,python-distributions.csv
+P049,python-dotenv,1.2.4,BSD-3-Clause,保留声明,不附·复用或原站,python-distributions.csv
+P050,PyYAML,6.0.4,MIT,保留声明,不附·复用或原站,python-distributions.csv
+P051,regex,2026.11.19,Apache-2.0 AND CNRI-Python,声明及变更,不附·复用或原站,python-distributions.csv
+P052,requests,2.34.2,Apache-2.0,声明及变更,不附·复用或原站,python-distributions.csv
+P053,safetensors,0.8.0,Apache-2.0,声明及变更,不附·复用或原站,python-distributions.csv
+P054,scipy,1.17.1,BSD-3-Clause 及 OpenBLAS、GCC 例外等,保留声明、GCC 例外,不附·复用或原站,python-distributions.csv
+P055,sentencepiece,0.2.3,Apache-2.0,声明及变更,不附·复用或原站,python-distributions.csv
+P056,simpleeval,1.0.8,MIT,保留声明,不附·复用或原站,python-distributions.csv
+P057,spandrel,0.4.2,MIT,保留声明,不附·复用或原站,python-distributions.csv
+P058,SQLAlchemy,2.1.9,MIT,保留声明,不附·复用或原站,python-distributions.csv
+P059,sympy,1.14.0,BSD-3-Clause,保留声明,不附·复用或原站,python-distributions.csv
+P060,tokenizers,0.22.2,Apache-2.0,声明及变更,不附·复用或原站,python-distributions.csv
+P061,torch,2.10.0+cu128,BSD-3-Clause,保留声明,不附·复用或原站,见 V 表及 NATIVE.csv
+P062,torchaudio,2.10.0+cu128,BSD-2-Clause,保留声明,不附·复用或原站,见 V 表及 NATIVE.csv
+P063,torchsde,0.2.6,Apache-2.0,声明及变更,不附·复用或原站,见 V 表及 NATIVE.csv
+P064,torchvision,0.25.0+cu128,BSD-3-Clause,保留声明,不附·复用或原站,见 V 表及 NATIVE.csv
+P065,tqdm,4.70.1,MPL-2.0 AND MIT,受辖文件源码,不附·复用或原站,python-distributions.csv
+P066,trampoline,0.1.2,MIT,保留声明,不附·复用或原站,python-distributions.csv
+P067,transformers,4.57.6,Apache-2.0,声明及变更,不附·复用或原站,python-distributions.csv
+P068,typing_extensions,4.16.0,PSF-2.0,PSF 及变更,不附·复用或原站,python-distributions.csv
+P069,typing-inspection,0.4.5,MIT,保留声明,不附·复用或原站,python-distributions.csv
+P070,urllib3,2.8.0,MIT,保留声明,不附·复用或原站,python-distributions.csv
+P071,yarl,1.25.1,Apache-2.0,声明及变更,不附·复用或原站,python-distributions.csv
+P072,torch,2.10.0+cu130,BSD-3-Clause,保留声明,不附·复用或原站,见 V 表及 NATIVE.csv
+P073,torchaudio,2.10.0+cu130,BSD-2-Clause,保留声明,不附·复用或原站,见 V 表及 NATIVE.csv
+P074,torchvision,0.25.0+cu130,BSD-3-Clause,保留声明,不附·复用或原站,见 V 表及 NATIVE.csv
+P075,comfy-kitchen,0.2.42,Apache-2.0,声明及变更,不附·复用或原站,python-distributions.csv
+E001,pip,24.0,MIT,保留声明,不附·随解释器,pip-24.0
+E002,CacheControl,0.13.1,Apache-2.0,声明及变更,不附·随解释器,pip-24.0
+E003,colorama,0.4.6,BSD-3-Clause,保留声明,不附·随解释器,pip-24.0
+E004,distlib,0.3.8,PSF-2.0（该版 PyPI 标签）,PSF 及变更,不附·随解释器,pip-24.0
+E005,distro,1.8.0,Apache-2.0（该版 PyPI 标签）,声明及变更,不附·随解释器,pip-24.0
+E006,msgpack,1.0.5,Apache-2.0（该版 PyPI 标签）,声明及变更,不附·随解释器,pip-24.0
+E007,packaging,21.3,Apache-2.0 OR BSD,声明及变更,不附·随解释器,pip-24.0
+E008,platformdirs,3.8.1,MIT（该版 PyPI 标签）,保留声明,不附·随解释器,pip-24.0
+E009,pyparsing,3.1.0,MIT,保留声明,不附·随解释器,pip-24.0
+E010,pyproject-hooks,1.0.0,MIT（该版 PyPI 标签）,保留声明,不附·随解释器,pip-24.0
+E011,requests,2.31.0,Apache-2.0,声明及变更,不附·随解释器,pip-24.0
+E012,certifi,2023.7.22,MPL-2.0（该版 PyPI 标签）,受辖文件源码,不附·随解释器,pip-24.0
+E013,chardet,5.1.0,LGPL-2.1-or-later（包内源码头）,库源码及重链接,不附·随解释器,pip-24.0
+E014,idna,3.4,BSD（该版 PyPI 标签）,保留声明,不附·随解释器,pip-24.0
+E015,urllib3,1.26.17,MIT,保留声明,不附·随解释器,pip-24.0
+E016,rich,13.4.2,MIT（该版 PyPI 标签）,保留声明,不附·随解释器,pip-24.0
+E017,pygments,2.15.1,BSD,保留声明,不附·随解释器,pip-24.0
+E018,typing_extensions,4.7.1,PSF（该版 PyPI 标签）,PSF 及变更,不附·随解释器,pip-24.0
+E019,resolvelib,1.0.1,ISC（该版 PyPI 标签）,保留声明,不附·随解释器,pip-24.0
+E020,setuptools,68.0.0,MIT（该版 PyPI 标签）,保留声明,不附·随解释器,pip-24.0
+E021,six,1.16.0,MIT,保留声明,不附·随解释器,pip-24.0
+E022,tenacity,8.2.2,Apache-2.0（该版 PyPI 标签）,声明及变更,不附·随解释器,pip-24.0
+E023,tomli,2.0.1,MIT,保留声明,不附·随解释器,pip-24.0
+E024,truststore,0.8.0,MIT（该版 PyPI 标签）,保留声明,不附·随解释器,pip-24.0
+E025,webencodings,0.5.1,BSD（该版 PyPI 标签）,保留声明,不附·随解释器,pip-24.0
+E026,setuptools,79.0.1,MIT,保留声明,不附·随解释器,setuptools-79.0.1
+E027,autocommand,2.2.2,LGPL-3.0,库源码及重链接,不附·随解释器,setuptools-79.0.1
+E028,backports.tarfile,1.2.0,MIT,保留声明,不附·随解释器,setuptools-79.0.1
+E029,importlib_metadata,8.0.0,Apache-2.0,声明及变更,不附·随解释器,setuptools-79.0.1
+E030,inflect,7.3.1,MIT,保留声明,不附·随解释器,setuptools-79.0.1
+E031,jaraco.collections,5.1.0,MIT,保留声明,不附·随解释器,setuptools-79.0.1
+E032,jaraco.context,5.3.0,MIT,保留声明,不附·随解释器,setuptools-79.0.1
+E033,jaraco.functools,4.0.1,MIT,保留声明,不附·随解释器,setuptools-79.0.1
+E034,jaraco.text,3.12.1,MIT,保留声明,不附·随解释器,setuptools-79.0.1
+E035,more-itertools,10.3.0,MIT,保留声明,不附·随解释器,setuptools-79.0.1
+E036,packaging,24.2,Apache-2.0 OR BSD-2-Clause,声明及变更,不附·随解释器,setuptools-79.0.1
+E037,platformdirs,4.2.2,MIT,保留声明,不附·随解释器,setuptools-79.0.1
+E038,tomli,2.0.1,MIT,保留声明,不附·随解释器,setuptools-79.0.1
+E039,typeguard,4.3.0,MIT,保留声明,不附·随解释器,setuptools-79.0.1
+E040,typing_extensions,4.12.2,PSF-2.0,PSF 及变更,不附·随解释器,setuptools-79.0.1
+E041,wheel,0.45.1,MIT,保留声明,不附·随解释器,setuptools-79.0.1
+E042,zipp,3.19.2,MIT,保留声明,不附·随解释器,setuptools-79.0.1
+E043,packaging,24.0,Apache-2.0 OR BSD-2-Clause,声明及变更,不附·随解释器,setuptools-79.0.1
+V001,vcruntime140.dll,14.44.35211.0,Microsoft VC++ / VS 2022,VS 资质及清单,不附·单独取得,VC143
+V002,vcruntime140_1.dll,14.44.35211.0,Microsoft VC++ / VS 2022,VS 资质及清单,不附·单独取得,VC143
+V003,msvcp140-a4c2229bdc2a2a630acdc095b4d86008.dll,14.40.33810.0,Microsoft VC++ / VS 2022,VS 版本及改名待核,不附·单独取得,VC-wheel-review
+V004,msvcp140-a4c2229bdc2a2a630acdc095b4d86008.dll,14.40.33810.0,Microsoft VC++ / VS 2022,VS 版本及改名待核,不附·单独取得,VC-wheel-review
+V005,vcomp140-f96f3a14d88d8846f31f3ab38a490304.dll,14.51.36231.0,Microsoft VC++ / VS 2026 线索,VS 版本及改名待核,不附·单独取得,VC-wheel-review
+V006,cublas64_12.dll,"cu128 PE 6,14,11,1284",CUDA 12.8.1 §1/§2 附件 A,SDK 条件,不附·单独取得,CUDA-A
+V007,cublasLt64_12.dll,"cu128 PE 6,14,11,1284",CUDA 12.8.1 §1/§2 附件 A,SDK 条件,不附·单独取得,CUDA-A
+V008,cudart64_12.dll,"cu128 PE 6,14,11,12080 / 12.8.90",CUDA 12.8.1 §1/§2 附件 A,SDK 条件,不附·单独取得,CUDA-A
+V009,cudnn64_9.dll,9.10.2.21,cuDNN 后端补充条款 §2,SDK 条件,不附·单独取得,cuDNN-runtime
+V010,cudnn_adv64_9.dll,9.10.2.21,cuDNN 后端补充条款 §2,SDK 条件,不附·单独取得,cuDNN-runtime
+V011,cudnn_cnn64_9.dll,9.10.2.21,cuDNN 后端补充条款 §2,SDK 条件,不附·单独取得,cuDNN-runtime
+V012,cudnn_engines_precompiled64_9.dll,9.10.2.21,cuDNN 后端补充条款 §2,SDK 条件,不附·单独取得,cuDNN-runtime
+V013,cudnn_engines_runtime_compiled64_9.dll,9.10.2.21,cuDNN 后端补充条款 §2,SDK 条件,不附·单独取得,cuDNN-runtime
+V014,cudnn_graph64_9.dll,9.10.2.21 同套,cuDNN 后端补充条款 §2,SDK 条件,不附·单独取得,cuDNN-runtime
+V015,cudnn_heuristic64_9.dll,9.10.2.21 同套,cuDNN 后端补充条款 §2,SDK 条件,不附·单独取得,cuDNN-runtime
+V016,cudnn_ops64_9.dll,9.10.2.21,cuDNN 后端补充条款 §2,SDK 条件,不附·单独取得,cuDNN-runtime
+V017,cufft64_11.dll,"cu128 PE 6,14,11,1133",CUDA 12.8.1 §1/§2 附件 A,SDK 条件,不附·单独取得,CUDA-A
+V018,cufftw64_11.dll,"cu128 PE 6,14,11,1133",CUDA 12.8.1 §1/§2 附件 A,SDK 条件,不附·单独取得,CUDA-A
+V019,cupti64_2025.1.1.dll,cu128 PE 2025.1.1.0,CUDA 12.8.1 §1/§2 附件 A,SDK 条件,不附·单独取得,CUDA-A
+V020,curand64_10.dll,"cu128 PE 6,14,11,1039",CUDA 12.8.1 §1/§2 附件 A,SDK 条件,不附·单独取得,CUDA-A
+V021,cusolver64_11.dll,"cu128 PE 6,14,11,1173",CUDA 12.8.1 §1/§2 附件 A,SDK 条件,不附·单独取得,CUDA-A
+V022,cusolverMg64_11.dll,"cu128 PE 6,14,11,1173",CUDA 12.8.1 §1/§2 附件 A,SDK 名称待核,不附·单独取得,CUDA-review-Mg
+V023,cusparse64_12.dll,"cu128 PE 6,14,11,1258",CUDA 12.8.1 §1/§2 附件 A,SDK 条件,不附·单独取得,CUDA-A
+V024,libiomp5md.dll,5.0.20250910 cu128,Intel OpenMP 条款待核,Intel redist 待核,不附·单独取得,Intel-review-list
+V025,libiompstubs5md.dll,5.0.20250910 cu128,Intel OpenMP 条款待核,Intel redist 待核,不附·单独取得,Intel-review-list
+V026,nvJitLink_120_0.dll,cu128 PE 6.14.11.9000,CUDA 12.8.1 §1/§2 附件 A,SDK 名称待核,不附·单独取得,CUDA-review-prefix
+V027,nvToolsExt64_1.dll,cu128 PE 无版本,CUDA 12.8.1 §1/§2 附件 A,SDK 条件,不附·单独取得,CUDA-A
+V028,nvrtc-builtins64_128.dll,cu128 PE 无版本,CUDA 12.8.1 §1/§2 附件 A,SDK 条件,不附·单独取得,CUDA-A
+V029,nvrtc64_120_0.alt.dll,cu128 PE 6.14.11.9000,CUDA 12.8.1 §1/§2 附件 A,SDK 名称待核,不附·单独取得,CUDA-review-alt
+V030,nvrtc64_120_0.dll,cu128 PE 6.14.11.9000,CUDA 12.8.1 §1/§2 附件 A,SDK 条件,不附·单独取得,CUDA-A
+V031,cudart64_12.dll,"cu128 vision PE 6,14,11,12080 / 12.8.90",CUDA 12.8.1 §1/§2 附件 A,SDK 条件,不附·单独取得,CUDA-A
+V032,nvjpeg64_12.dll,"cu128 vision PE 6,14,11,1235 / 12.3.5.92",CUDA 12.8.1 §1/§2 附件 A,SDK 条件,不附·单独取得,CUDA-A
+V033,cublas64_13.dll,"cu130 PE 6,14,11,1300",CUDA 13.0.0 §1/§2 附件 A,SDK 条件,不附·单独取得,CUDA-A
+V034,cublasLt64_13.dll,"cu130 PE 6,14,11,1300",CUDA 13.0.0 §1/§2 附件 A,SDK 条件,不附·单独取得,CUDA-A
+V035,cudart64_13.dll,"cu130 PE 6,14,11,13000 / 13.0.48",CUDA 13.0.0 §1/§2 附件 A,SDK 条件,不附·单独取得,CUDA-A
+V036,cudnn64_9.dll,9.12.0.46,cuDNN 后端补充条款 §2,SDK 条件,不附·单独取得,cuDNN-runtime
+V037,cudnn_adv64_9.dll,9.12.0.46,cuDNN 后端补充条款 §2,SDK 条件,不附·单独取得,cuDNN-runtime
+V038,cudnn_cnn64_9.dll,9.12.0.46,cuDNN 后端补充条款 §2,SDK 条件,不附·单独取得,cuDNN-runtime
+V039,cudnn_engines_precompiled64_9.dll,9.12.0.46,cuDNN 后端补充条款 §2,SDK 条件,不附·单独取得,cuDNN-runtime
+V040,cudnn_engines_runtime_compiled64_9.dll,9.12.0.46,cuDNN 后端补充条款 §2,SDK 条件,不附·单独取得,cuDNN-runtime
+V041,cudnn_graph64_9.dll,9.12.0.46 同套,cuDNN 后端补充条款 §2,SDK 条件,不附·单独取得,cuDNN-runtime
+V042,cudnn_heuristic64_9.dll,9.12.0.46 同套,cuDNN 后端补充条款 §2,SDK 条件,不附·单独取得,cuDNN-runtime
+V043,cudnn_ops64_9.dll,9.12.0.46,cuDNN 后端补充条款 §2,SDK 条件,不附·单独取得,cuDNN-runtime
+V044,cufft64_12.dll,"cu130 PE 6,14,11,1200",CUDA 13.0.0 §1/§2 附件 A,SDK 条件,不附·单独取得,CUDA-A
+V045,cufftw64_12.dll,"cu130 PE 6,14,11,1200",CUDA 13.0.0 §1/§2 附件 A,SDK 条件,不附·单独取得,CUDA-A
+V046,cupti64_2025.3.0.dll,cu130 PE 2025.3.0.0,CUDA 13.0.0 §1/§2 附件 A,SDK 条件,不附·单独取得,CUDA-A
+V047,curand64_10.dll,"cu130 PE 6,14,11,1040",CUDA 13.0.0 §1/§2 附件 A,SDK 条件,不附·单独取得,CUDA-A
+V048,cusolver64_12.dll,"cu130 PE 6,14,11,1203",CUDA 13.0.0 §1/§2 附件 A,SDK 条件,不附·单独取得,CUDA-A
+V049,cusolverMg64_12.dll,"cu130 PE 6,14,11,1203",CUDA 13.0.0 §1/§2 附件 A,SDK 名称待核,不附·单独取得,CUDA-review-Mg
+V050,cusparse64_12.dll,"cu130 PE 6,14,11,1262",CUDA 13.0.0 §1/§2 附件 A,SDK 条件,不附·单独取得,CUDA-A
+V051,libiomp5md.dll,5.0.20250910 cu130,Intel OpenMP 条款待核,Intel redist 待核,不附·单独取得,Intel-review-list
+V052,libiompstubs5md.dll,5.0.20250910 cu130,Intel OpenMP 条款待核,Intel redist 待核,不附·单独取得,Intel-review-list
+V053,nvJitLink_130_0.dll,cu130 PE 6.14.11.9000,CUDA 13.0.0 §1/§2 附件 A,SDK 名称待核,不附·单独取得,CUDA-review-prefix
+V054,nvToolsExt64_1.dll,cu130 PE 无版本,CUDA 13.0.0 §1/§2 附件 A,SDK 条件,不附·单独取得,CUDA-A
+V055,nvrtc-builtins64_130.dll,cu130 PE 无版本,CUDA 13.0.0 §1/§2 附件 A,SDK 条件,不附·单独取得,CUDA-A
+V056,nvrtc64_130_0.alt.dll,cu130 PE 6.14.11.9000,CUDA 13.0.0 §1/§2 附件 A,SDK 名称待核,不附·单独取得,CUDA-review-alt
+V057,nvrtc64_130_0.dll,cu130 PE 6.14.11.9000,CUDA 13.0.0 §1/§2 附件 A,SDK 条件,不附·单独取得,CUDA-A
+V058,nvjpeg64_13.dll,"cu130 vision PE 6,14,11,1300 / 13.0.0.40",CUDA 13.0.0 §1/§2 附件 A,SDK 条件,不附·单独取得,CUDA-A
+V059,libomp.dll,构建指向 22.1.8 / PE 20140926,Apache-2.0 WITH LLVM-exception 等,声明及例外,不附·单独取得,LLVM-independent
+V060,concrt140.dll,14.44.35211.0,Microsoft VC++ / VS 2022,VS 资质及清单,不附·单独取得,VC143
+V061,msvcp140.dll,14.44.35211.0,Microsoft VC++ / VS 2022,VS 资质及清单,不附·单独取得,VC143
+V062,msvcp140_1.dll,14.44.35211.0,Microsoft VC++ / VS 2022,VS 资质及清单,不附·单独取得,VC143
+V063,msvcp140_2.dll,14.44.35211.0,Microsoft VC++ / VS 2022,VS 资质及清单,不附·单独取得,VC143
+V064,msvcp140_atomic_wait.dll,14.44.35211.0,Microsoft VC++ / VS 2022,VS 资质及清单,不附·单独取得,VC143
+V065,msvcp140_codecvt_ids.dll,14.44.35211.0,Microsoft VC++ / VS 2022,VS 资质及清单,不附·单独取得,VC143
+V066,vccorlib140.dll,14.44.35211.0,Microsoft VC++ / VS 2022,VS 资质及清单,不附·单独取得,VC143
+V067,vcruntime140_threads.dll,14.44.35211.0,Microsoft VC++ / VS 2022,VS 资质及清单,不附·单独取得,VC143
+V068,concrt140.dll,14.44.35211.0,Microsoft VC++ / VS 2022,VS 资质及清单,不附·单独取得,VC143
+V069,msvcp140.dll,14.44.35211.0,Microsoft VC++ / VS 2022,VS 资质及清单,不附·单独取得,VC143
+V070,msvcp140_1.dll,14.44.35211.0,Microsoft VC++ / VS 2022,VS 资质及清单,不附·单独取得,VC143
+V071,msvcp140_2.dll,14.44.35211.0,Microsoft VC++ / VS 2022,VS 资质及清单,不附·单独取得,VC143
+V072,msvcp140_atomic_wait.dll,14.44.35211.0,Microsoft VC++ / VS 2022,VS 资质及清单,不附·单独取得,VC143
+V073,msvcp140_codecvt_ids.dll,14.44.35211.0,Microsoft VC++ / VS 2022,VS 资质及清单,不附·单独取得,VC143
+V074,vccorlib140.dll,14.44.35211.0,Microsoft VC++ / VS 2022,VS 资质及清单,不附·单独取得,VC143
+V075,vcruntime140.dll,14.44.35211.0,Microsoft VC++ / VS 2022,VS 资质及清单,不附·单独取得,VC143
+V076,vcruntime140_1.dll,14.44.35211.0,Microsoft VC++ / VS 2022,VS 资质及清单,不附·单独取得,VC143
+V077,vcruntime140_threads.dll,14.44.35211.0,Microsoft VC++ / VS 2022,VS 资质及清单,不附·单独取得,VC143
+M001,avcodec-62.dll,8.1.3,文件自报 LGPL-3.0+，整组按 GPL 复核,组合源码及构建,不附·组合待核,av-libraries.csv
+M002,avdevice-62.dll,8.1.3,文件自报 LGPL-3.0+，整组按 GPL 复核,组合源码及构建,不附·组合待核,av-libraries.csv
+M003,avfilter-11.dll,8.1.3,文件自报 LGPL-3.0+，整组按 GPL 复核,组合源码及构建,不附·组合待核,av-libraries.csv
+M004,avformat-62.dll,8.1.3,文件自报 LGPL-3.0+，整组按 GPL 复核,组合源码及构建,不附·组合待核,av-libraries.csv
+M005,avutil-60.dll,8.1.3,文件自报 LGPL-3.0+，整组按 GPL 复核,组合源码及构建,不附·组合待核,av-libraries.csv
+M006,libSvtAv1Enc.dll,4.3.0,BSD-3-Clause-Clear，核附加专利条款,保留声明,不附·组合待核,av-libraries.csv
+M007,libdav1d.dll,1.5.4,BSD-2-Clause,保留声明,不附·组合待核,av-libraries.csv
+M008,libgcc_s_seh-1.dll,编译标识 MSYS2 Rev3 GCC 16.2.0，包修订待证,GPL-3.0+ 和 GCC Runtime Library Exception 3.1,GCC 例外,不附·组合待核,av-libraries.csv
+M009,libiconv-2.dll,ABI 2，具体版本待证,通常 LGPL-2.1+，以对应源文件为准,库源码及重链接,不附·组合待核,av-libraries.csv
+M010,libopus-0.dll,1.6.1,BSD-3-Clause 及专利声明,保留声明,不附·组合待核,av-libraries.csv
+M011,libsharpyuv.dll,1.6.0,BSD-3-Clause 和 PATENTS,保留声明,不附·组合待核,av-libraries.csv
+M012,libstdc++-6.dll,ABI 6，构建版本待证,GPL-3.0+ 和 GCC Runtime Library Exception 3.1,GCC 例外,不附·组合待核,av-libraries.csv
+M013,libvmaf.dll,3.2.1，库内为 3.2.0,BSD-2-Clause-Patent,保留声明,不附·组合待核,av-libraries.csv
+M014,libvpl.dll,2.17.0,MIT,保留声明,不附·组合待核,av-libraries.csv
+M015,libvpx-1.dll,1.17.0,BSD-3-Clause 和 PATENTS,保留声明,不附·组合待核,av-libraries.csv
+M016,libwebp.dll,1.6.0,BSD-3-Clause 和 PATENTS,保留声明,不附·组合待核,av-libraries.csv
+M017,libwebpmux.dll,1.6.0,BSD-3-Clause 和 PATENTS,保留声明,不附·组合待核,av-libraries.csv
+M018,libwinpthread-1.dll,ABI 1，确切版本待证,MIT 及 BSD 风格补充,保留声明,不附·组合待核,av-libraries.csv
+M019,libx264-165.dll,b35605ace3ddf7c1a5d67a2eb553f034aef41d55，ABI 165,GPL-2.0-or-later 或另行商用授权,源码及构建,不附·组合待核,av-libraries.csv
+M020,libx265.dll,4.3，库内 4.3+1-e9b8812,GPL-2.0-or-later 或另行商用授权,源码及构建,不附·组合待核,av-libraries.csv
+M021,swresample-6.dll,8.1.3,文件自报 LGPL-3.0+，整组按 GPL 复核,组合源码及构建,不附·组合待核,av-libraries.csv
+M022,swscale-9.dll,8.1.3,文件自报 LGPL-3.0+，整组按 GPL 复核,组合源码及构建,不附·组合待核,av-libraries.csv
+M023,zlib1.dll,1.3.2,Zlib,保留声明,不附·组合待核,av-libraries.csv
+B001,GLE DLL,3.1.0 构建路径线索,IBM 源码协议或 GPL-2.0 路径待核,GPL 路径须交源码,不附·随母包查验,NATIVE.csv
+B002,FreeGLUT DLL,版本待核，PyOpenGL 3.1.10,MIT 风格及单文件另核,保留声明,不附·随母包查验,NATIVE.csv
+B003,ANGLE,2.1.27037 1d3190bf5633,BSD-3-Clause 等，含 Chromium 声明,保留声明,不附·随母包查验,NATIVE.csv
+B004,EGL,随 comfy-angle 0.1.1,BSD-3-Clause 等，含 Chromium 声明,保留声明,不附·随母包查验,NATIVE.csv
+B005,OpenBLAS NumPy,0.3.31 标记,BSD-3-Clause / GCC 例外另核,GCC 例外,不附·随母包查验,NATIVE.csv
+B006,OpenBLAS SciPy,0.3.30 标记,BSD-3-Clause / GCC 例外另核,GCC 例外,不附·随母包查验,NATIVE.csv
+B007,protobuf protoc,3.13.0.0,BSD-3-Clause,保留声明,不附·随母包查验,NATIVE.csv
+B008,libuv,1.40.0,MIT 及第三方条款,保留声明,不附·随母包查验,NATIVE.csv
+B009,zlibwapi,1.2.3,Zlib,保留声明,不附·随母包查验,NATIVE.csv
+B010,libjpeg-turbo,2.0.0 build 20211104,IJG / BSD-3-Clause / Zlib,保留声明,不附·随母包查验,NATIVE.csv
+B011,libpng16,1.6.50,libpng-2.0,保留声明,不附·随母包查验,NATIVE.csv
+B012,CPython torchvision,3.11.14,PSF-2.0 等,PSF 及变更,不附·随母包查验,NATIVE.csv
+B013,zlib torchvision,1.3.1,Zlib,保留声明,不附·随母包查验,NATIVE.csv
+B014,libjpeg,随 torchvision 0.25.0，修订待核,IJG 等待核,须核原授权,不附·随母包查验,NATIVE.csv
+B015,libwebp,随 torchvision 0.25.0，修订待核,BSD-3-Clause 及专利声明待核,须核原授权,不附·随母包查验,NATIVE.csv
+B016,libsharpyuv,随 torchvision 0.25.0，修订待核,BSD-3-Clause 及专利声明待核,须核原授权,不附·随母包查验,NATIVE.csv
+B017,uv 生成的 torchfrtrace,随 cu130，生成器版本待核,uv 启动器条款待核,含构建路径，禁转发,不附·随母包查验,NATIVE.csv
+B018,uv 生成的 torchrun,随 cu130，生成器版本待核,uv 启动器条款待核,含构建路径，禁转发,不附·随母包查验,NATIVE.csv
+B019,PrimeIcons,7.0.0（WOFF2 核定）,MIT,保留声明,不附·随母包查验,NATIVE.csv
+B020,Inter,4.001 66647c0bb,OFL-1.1,字体声明,不附·随母包查验,NATIVE.csv
+B021,MDI Webfont,7.4.47,Apache-2.0（字体）,声明及变更,不附·随母包查验,NATIVE.csv
+C001,CPython 64位,3.11.15,PSF-2.0 及历史声明,PSF 及变更,不附·单独取得,python-runtime-notices
+C002,python-build-standalone,20260602,构建器与载荷条款分开，见 Scripts/LICENSE.txt,按载荷分别处理,不附·单独取得,python-runtime-notices
+C003,Tcl/Tk,8.6.12,Tcl/Tk 声明,保留声明,不附·单独取得,python-runtime-notices
+C004,Tix,8.4.3,Tix 声明,保留声明,不附·单独取得,python-runtime-notices
+C005,bzip2,1.0.8,bzip2-1.0.6 风格,保留声明,不附·单独取得,python-runtime-notices
+C006,OpenSSL,3.5.6,Apache-2.0,声明及变更,不附·单独取得,python-runtime-notices
+C007,SQLite,3.53.1,公共领域,保留声明,不附·单独取得,python-runtime-notices
+C008,Expat,2.7.4,MIT,保留声明,不附·单独取得,python-runtime-notices
+C009,libmpdec,2.5.1,BSD-2-Clause,保留声明,不附·单独取得,python-runtime-notices
+C010,zlib,1.3.1,Zlib,保留声明,不附·单独取得,python-runtime-notices
+C011,libffi,3.4.2 构建锁,MIT,保留声明,不附·单独取得,python-runtime-notices
+C012,XZ/liblzma,5.8.1 构建锁,0BSD,保留声明,不附·单独取得,python-runtime-notices
+L001,llama.cpp CPU x64,b12669 30ec35ae,MIT,保留声明,不附·单独取得,llama-*
+L002,cpp-httplib,b12669,MIT,保留声明,不附·单独取得,llama-*
+L003,nlohmann json,b12669,MIT,保留声明,不附·单独取得,llama-*
+L004,BoringSSL,0.20261105.0 构建锁,Apache-2.0 及附文,声明及变更,不附·单独取得,llama-*
+L005,rotate-bits,b12669,MIT,保留声明,不附·单独取得,llama-*
+L006,SHA-256 Igor Pavlov,b12669,公共领域,保留声明,不附·单独取得,llama-*
+L007,SHA-1 Steve Reid,b12669,公共领域,保留声明,不附·单独取得,llama-*
+L008,xxHash,b12669,BSD-2-Clause,保留声明,不附·单独取得,llama-*
+L009,sheredom subprocess.h,b12669,公共领域声明,保留声明,不附·单独取得,llama-*
+L010,stb_image,2.32,MIT 或公共领域声明,保留声明,不附·单独取得,llama-*
+L011,miniaudio,0.11.26,公共领域声明或 MIT-0,保留声明,不附·单独取得,llama-*
+L012,Llama Chat,b12669,MIT,保留声明,不附·单独取得,llama-*
+L013,Big Integer,b12669,公共领域声明,保留声明,不附·单独取得,llama-*
+L014,Nerdamer Prime,b12669,MIT,保留声明,不附·单独取得,llama-*
+L015,Tailwind,4.3.5,MIT,保留声明,不附·单独取得,llama-*
+L016,Llama Mono,0.600,OFL-1.1,字体声明,不附·单独取得,llama-*
+L017,Llama Sans,0.600,OFL-1.1,字体声明,不附·单独取得,llama-*
+L018,Svelte,5.57.3,MIT,保留声明,不附·单独取得,llama-*
+L019,Lucide,1.46.0,ISC 及 MIT,保留声明,不附·单独取得,llama-*
+L020,fflate,0.8.3,MIT,保留声明,不附·单独取得,llama-*
+L021,Highlight.js,11.11.1,BSD-3-Clause,保留声明,不附·单独取得,llama-*
+L022,KaTeX,0.19.0,MIT,保留声明,不附·单独取得,llama-*
+L023,DOMPurify,3.4.17,Apache-2.0 路径,声明及变更,不附·单独取得,llama-*
+T001,bwlame,4.1.0,LGPL-2.1,库源码及重链接,不附·单独取得,source-lock.json
+T002,nv-codec-headers,13.0.19.1,宽松头文件条款，逐文件待核,须核原授权,不附·单独取得,source-lock.json
+T003,AMF headers,1.5.3,MIT 及媒体提示,保留声明,不附·单独取得,source-lock.json
+T004,NASM,3.02,构建工具，未附；转发须另核,构建工具另核,不附·单独取得,source-lock.json
+U001,H3 ComfyUI,0.46.0 a277b5bf,GPL-3.0,源码及构建,不附·原站源码,evidence.json
+U002,Wan ComfyUI,0.46.0 a277b5bf,GPL-3.0,源码及构建,不附·原站源码,evidence.json
+U003,Ming ComfyUI,0.46.0 026ed501,GPL-3.0,源码及构建,不附·原站源码,evidence.json
+U004,ClipProj 节点,0.1.13 c01ba8fb,MIT,保留声明,不附·原站源码,evidence.json
+U005,Spectrum,0.2.30 7df883bb,GPL-3.0-or-later,源码及构建,不附·原站源码,evidence.json
+K001,ace_lyrics_tokenizer,ComfyUI 0.46.0 × 3,独立数据许可待核,须核原授权,不附·不单独转发,evidence.json
+K002,byt5_tokenizer,ComfyUI 0.46.0 × 3,独立数据许可待核,须核原授权,不附·不单独转发,evidence.json
+K003,hydit_clip_tokenizer,ComfyUI 0.46.0 × 3,独立数据许可待核,须核原授权,不附·不单独转发,evidence.json
+K004,llama_tokenizer,ComfyUI 0.46.0 × 3,独立数据许可待核,须核原授权,不附·不单独转发,evidence.json
+K005,qwen25_tokenizer,ComfyUI 0.46.0 × 3,独立数据许可待核,须核原授权,不附·不单独转发,evidence.json
+K006,qwen35_tokenizer,ComfyUI 0.46.0 × 3,独立数据许可待核,须核原授权,不附·不单独转发,evidence.json
+K007,sd1_tokenizer,ComfyUI 0.46.0 × 3,独立数据许可待核,须核原授权,不附·不单独转发,evidence.json
+K008,t5_pile_tokenizer,ComfyUI 0.46.0 × 3,独立数据许可待核,须核原授权,不附·不单独转发,evidence.json
+K009,t5_tokenizer,ComfyUI 0.46.0 × 3,独立数据许可待核,须核原授权,不附·不单独转发,evidence.json
+F001,FFmpeg 与 ffprobe,Gyan 8.1.1 full,GPL，version3 配置,源码及构建,不附·用户直取,ffmpeg-upstream.json
+W001,Qwen3-4B-Q4_K_M.gguf,Qwen/Qwen3-4B-GGUF@bc640142,Apache-2.0,声明及变更,不附·用户另取,models.json
+W002,ming_image_0.2_design_yebisu_w4a8_mix.safetensors,StudioYebisu-ship-it/Ming-Image-0.2-Design-FineQuant-ComfyUI@464ac77a,MIT,保留声明,不附·用户另取,models.json
+W003,ming_image_0.2_ling_mini_2.0_yebisu_w4a8_mix.safetensors,StudioYebisu-ship-it/Ming-Image-0.2-Design-FineQuant-ComfyUI@464ac77a,MIT,保留声明,不附·用户另取,models.json
+W004,ming_image_vae_bf16.safetensors,StudioYebisu-ship-it/Ming-Image-0.2-Design-FineQuant-ComfyUI@464ac77a,MIT,保留声明,不附·用户另取,models.json
+W005,minimax_h3_fl2va_pruned_w4a8_mixed.safetensors,starsfriday/MiniMax-H3-w4a8@2a5ad587,MiniMax H3 Community License Agreement,地域及用途限制,不附·用户另取,models.json
+W006,qwen3vl_4b_int8_convrot.safetensors,Stick9190/qwen3vl_4b_int8_convrot@d9449494,量化发布者未列独立许可，原始 Qwen3-VL 权重使用 Apache-2.0,转换授权待核,不附·用户另取,models.json
+W007,minimax_h3_video_vae_int8_convrot.safetensors,Kijai/MiniMax-H3-experimental@43680538,量化发布者未列独立许可，原始 MiniMax H3 权重受 H3 Community License Agreement 约束,转换授权待核,不附·用户另取,models.json
+W008,mmh3-4b-ClipProj-v3-mlp.safetensors,NicoLab28/ClipProj-MiniMax-H3@2ebdbcdc,MIT，发布者另有关于底层模型的说明,保留声明及上游限制,不附·用户另取,models.json
+W009,minimax_h3_image_pruned_w4a8.safetensors,Comfy-Org/MiniMax-H3-Image@a70325ac,MiniMax H3 Image Community License Agreement,地域及用途限制,不附·用户另取,models.json
+W010,minimax_h3_image_vae_fp16.safetensors,Comfy-Org/MiniMax-H3-Image@a70325ac,MiniMax H3 Image Community License Agreement,地域及用途限制,不附·用户另取,models.json
+W011,wan2.2_ti2v_5B_fp16.safetensors,Comfy-Org/Wan_2.2_ComfyUI_Repackaged@5df3a4a3,Apache-2.0,声明及变更,不附·用户另取,models.json
+W012,umt5_xxl_fp8_e4m3fn_scaled.safetensors,Comfy-Org/Wan_2.2_ComfyUI_Repackaged@5df3a4a3,Apache-2.0,声明及变更,不附·用户另取,models.json
+W013,wan2.2_vae.safetensors,Comfy-Org/Wan_2.2_ComfyUI_Repackaged@5df3a4a3,Apache-2.0,声明及变更,不附·用户另取,models.json

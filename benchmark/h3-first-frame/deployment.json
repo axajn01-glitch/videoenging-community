@@ -1,0 +1,16 @@
+{
+  "node_repos": [
+    {
+      "name": "ComfyUI-ClipProj",
+      "version": "0.1.13",
+      "repo": "https://github.com/nicolab28/ComfyUI-ClipProj",
+      "commit": "c01ba8fb8f41b4f2094dbd0b185cdc238fb6134c"
+    },
+    {
+      "name": "ComfyUI-Spectrum-MiniMax-H3",
+      "version": "0.2.30",
+      "repo": "https://github.com/xmarre/ComfyUI-Spectrum-MiniMax-H3",
+      "commit": "7df883bb2361b7884ad789e97effd1dc37c8963a"
+    }
+  ]
+}

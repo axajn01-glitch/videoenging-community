@@ -1,0 +1,65 @@
+{
+  "format": 1,
+  "groups": {
+    "cpython": {
+      "files": 2316,
+      "bytes": 49094348,
+      "sha256": "43aaa9c7c1aeb5fd4d6063a341b02543a3220b402b59136ba61da3ec2cb211f6"
+    },
+    "py311-cu128": {
+      "files": 44788,
+      "bytes": 5953727174,
+      "sha256": "d55505ef6bbe1df4014370fe78be93ffd0eafeed4f7e4379c490d680cb5833b1"
+    },
+    "cu130": {
+      "files": 12046,
+      "bytes": 2773041890,
+      "sha256": "5ae435291eee488bc60c5befb90b5cf38f63310e1ca5b763dfc724f2978ccc24"
+    },
+    "ming-kitchen": {
+      "files": 64,
+      "bytes": 220163787,
+      "sha256": "0ca9ec276ac7e85b85650e01447fc62d3b9b76771c39c1747d7d1ba18795f1e1"
+    },
+    "h3-comfy": {
+      "files": 1270,
+      "bytes": 51902578,
+      "sha256": "adeb6bba2a309ded4530f8ce95c09e3bfaa50602f6718ad80201fb70dfdc5b93"
+    },
+    "wan-comfy": {
+      "files": 1270,
+      "bytes": 51902578,
+      "sha256": "71680ee23b2e9ee01016c10e91a53f43b3445fae73d4715d37321b4247884e0c"
+    },
+    "ming-comfy": {
+      "files": 1282,
+      "bytes": 50169399,
+      "sha256": "462979a55503195513be953aa2311260ad967f187a6c11108dc2a0781b48ea7f"
+    },
+    "ComfyUI-ClipProj": {
+      "files": 22,
+      "bytes": 1837646,
+      "sha256": "3c64a1bb93f2c54e7ba190e7302b484d628cd79c2c2f7a51f1e91960266f478e"
+    },
+    "ComfyUI-Spectrum-MiniMax-H3": {
+      "files": 150,
+      "bytes": 2553562,
+      "sha256": "614661527dffe72fd4d1f49daf09cdc855973c6e6bac25a7b7a42ac994eb97e0"
+    },
+    "llama-b12669": {
+      "files": 26,
+      "bytes": 49351453,
+      "sha256": "508d5f221cd9795752ae4fa7b3b1459ec26575c63d0ab025823db1f889881c58"
+    },
+    "msvc-x64-14.44.35211": {
+      "files": 18,
+      "bytes": 3516688,
+      "sha256": "3b0f6fc464eb5a3957a6f5a31a1355d239355219a0bd2a1d71ee20cbb1ecc6f0"
+    }
+  },
+  "archive": {
+    "size": 5934057930,
+    "expanded_bytes": 9207261103,
+    "sha256": "4a464053e0af5c03bce4ba8c8a23ad402fff74027c7155c7ec70f0b7a7d21b86"
+  }
+}

@@ -1,0 +1,50 @@
+﻿videoenging 第三方许可与联网获取说明
+
+选择「安装并自检」后，安装器将联网取得本机缺少的运行组件和模型。检查界面不会下载组件。
+请先阅读本目录的 MiniMax-H3.txt 和 MiniMax-H3-Image.txt，核对使用地区、用途和适用授权。
+两份社区许可第 V 节及附件 A 约束每位使用者。欧盟、英国、韩国和美国不在社区许可的适用范围内。
+限制覆盖模型和输出的使用、复制、修改、分发与展示，分享影片前也须确认展示地域。独立书面授权按其范围执行。
+取得第三方转换权重前请核对相应来源和用途，尤其是组件表 W006、W007。不确认有权取得和使用时请停止安装。
+本项目的 MIT 许可仅适用于项目自身代码。上游软件、模型和数据分别适用各自条款。
+如无权取得、安装或使用某一项，请取消安装。遇到需要单独确认的厂商协议，请通过厂商的正式渠道完成。
+
+本包不提供第三方运行整包。安装器优先验证本地已获许可的原件。
+运行组件按锁定的上游站点和项目发行页取得。模型默认还可联系 hf-mirror.com 与 modelscope.cn 进行测速和下载。
+勾选「仅从上游」时跳过镜像及外部介质和其他安装目录的缓存，保留当前安装位置的已验证文件与适用断点。
+来源选择不改变授权范围。摘要用于核对内容，不能证明转发权。只在相应来源及使用方式符合许可时继续。
+网络服务商可收到下载请求涉及的 IP 地址、文件名或软件版本。安装器不会为下载提交创作工程、个人记忆或账户密码。
+网络异常或内容校验失败时请保留当前安装目录和缓存。重新检查同一位置可复用已校验内容。
+暂停请求在组件间生效。组件准备和自检完成后，日常创作可离线进行。
+
+查看本目录 DELIVERY/README.md 和 DELIVERY/COMPONENTS.csv 可查各项版本、许可条件和对应的源码取得说明。
+请同时查阅本目录 NOTICE、安装包 installer/THIRD_PARTY.md、installer/models.json 和 installer/ffmpeg-upstream.json。
+实际使用的组件来源由 runtime-plan.json 及其文件清单确定。旧的离线分卷不能并入本包重新对外分发。
+
+主要取得渠道
+
+模型与镜像
+https://huggingface.co/
+https://hf-mirror.com/
+https://modelscope.cn/
+
+Python 运行环境与解释器许可
+https://github.com/astral-sh/python-build-standalone/releases
+https://docs.python.org/3/license.html
+
+Python 组件、PyTorch 与所含 GPU 运行库
+https://pypi.org/
+https://download.pytorch.org/whl/
+https://docs.nvidia.com/cuda/archive/12.8.1/eula/index.html
+https://docs.nvidia.com/cuda/archive/13.0.0/eula/index.html
+https://docs.nvidia.com/deeplearning/cudnn/
+
+ComfyUI、节点、llama.cpp 与视频处理
+https://github.com/Comfy-Org/ComfyUI
+https://github.com/nicolab28/ComfyUI-ClipProj
+https://github.com/xmarre/ComfyUI-Spectrum-MiniMax-H3
+https://github.com/ggml-org/llama.cpp/releases
+https://www.gyan.dev/ffmpeg/builds/
+https://ffmpeg.org/legal.html
+
+若缺少系统 Visual C++ x64 运行库，请按微软说明取得适用版本，阅读并确认微软条款后再继续。
+https://learn.microsoft.com/zh-cn/cpp/windows/latest-supported-vc-redist
