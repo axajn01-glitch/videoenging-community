@@ -42,7 +42,9 @@ REVIEWED_EDITS = {
 NEW_APPLICATION = {"videoengine/terms.py", "videoengine/safety.py"}
 NEW_SOURCE = NEW_APPLICATION | {"tests/test_terms.py", "tests/test_safety.py"}
 APP_FINGERPRINT = "3c8025d45b2a27513f3a7cfe99c00fedad5596c3b2e8fb2588366dd8496c0fdb"
-SOURCE_FINGERPRINT = "4900e828191a7f37f82f4ef8ea56359a4ca2127aea4aeda43907c3f02fe565bf"
+# direct.5 source (88f82010…) with only the reviewed local path in AGENTS.md
+# redacted as in community commit 0a6f200. AGENTS.md remains byte-pinned.
+SOURCE_FINGERPRINT = "0bf08f52adc3466fe9d8f48de314fdcb5ceb324c3a2c0be6fdf85ed03c9c60c0"
 OUTER_NAMES_SHA = "55e20b5fe89e1e3dc8d993b5eca726fa33262472ceca9f6eafce2c331ba5dc2f"
 PLAN_SHA = "e778871ac9b8caac7b1d40c8b25629cae0d9eddbee13662f10acd5f5b5703f42"
 MAX_ARCHIVE = 32 * 1024**2  # small direct media only, not the full runtime
@@ -226,15 +228,15 @@ def guide(proof):
     commit = proof["source_commit"]
     return f"""# videoenging {VERSION} · Windows x64 · {REVISION}
 
-这是独立的私有候选，供审阅。现有用户继续从开始菜单的 VIDEOENGINE 打开原工作区。
+这是 Windows x64 公开体验版（Pre-release）。现有用户继续从开始菜单的 VIDEOENGINE 打开原工作区。
 本次增加本地用户确认、地域限制、创作风险提示与投稿前确认。原有安装无需重装，旧项目与成片无需转换。
 
-1. 独立确认 SHA256-DIRECT.txt 来源，使用 PowerShell 的 `Get-FileHash -Algorithm SHA256` 核对其余四件附件。
+1. 在版本页下载 Windows ZIP 和 SHA256-DIRECT.txt。使用 PowerShell 的 `Get-FileHash -Algorithm SHA256` 比较同名文件摘要，不一致时停止。
 2. 阅读源码包中的 installer/INSTALL.md、installer/THIRD_PARTY.md 和两份 MiniMax 许可，尤其是第 V 节和附件 A。先确认适用地区、用途、联网来源和授权。
-3. 只有确需试装时才将 videoenging-{VERSION}-{REVISION}-windows-x64.zip 完整解压到单独可写的短路径，双击 Setup.exe。经同意后才取得缺失组件并自检。预览安装不接管正式入口。
-4. 仅对核准的 direct.5 原包使用本次差量。用同版源码包中的 tools/media_delta.py 按工作步骤和 SHA256-DELTA.txt 核验原包、差量及复原结果。复原只生成独立介质。保留上一版，失败时停止更新，勿删除锁、运行组件或工作区。
+3. 完整解压 videoenging-{VERSION}-{REVISION}-windows-x64.zip 至可写的短路径，进入 VIDEOENGINE-Windows-x64，双击 Setup.exe。请勿单独移动 EXE。预览安装不接管正式入口。
+4. 首次安装建议预留至少 100 GiB 及额外创作空间。核对可复用文件后，经同意联网取得缺项并自检。准备完成后可离线创作。未在全新电脑上复验本版首次联网安装至成片的完整流程。
 5. 每位创作者先核对所在地、用途和第三方权利，再自行确认协议。欧盟、英国、韩国和美国不在社区许可范围内，模型及其输出的使用和展示均受限制。无法确认时停止使用。
-6. 公开分享须显著声明 AI 生成，核对可展示地区与素材授权。可在本地工作台查阅举报方式。不会自动发布或发送举报。
+6. 公开分享须显著声明 AI 生成，核对可展示地区与素材授权。发现问题可通过[项目 Issues](https://github.com/axajn01-glitch/videoenging-community/issues/new)举报，勿附隐私信息。不会自动发布或发送举报。
 
 MIT 仅覆盖自有代码。许可附件为 {NOTICES}。介质不含完整运行包、FFmpeg 套件或 13 项生成权重。
 确认 W006、W007 相应来源与授权后才可取得，无法确认时停止。不要混入旧分卷、安装槽或个人项目。实际验收范围与未覆盖的环境见源码包中的 docs/management/STATUS.md。

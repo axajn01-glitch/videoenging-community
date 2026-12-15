@@ -2,7 +2,15 @@
 
 Windows 本地 AI 视频引擎。用中文构思分镜、生成首帧与视频、处理声音和剪辑，也能单独重拍一个镜头并恢复旧项目。
 
-**开源范围**　当前提供 direct.6 的项目源码。自有代码按 [MIT](LICENSE) 许可，第三方文件按[各自许可](installer/THIRD_PARTY.md)提供。仓库不提供 13 项生产权重、完整运行环境和私人项目。模型须自行合法取得，不能确认 W006 或 W007 权利时停止对应安装。已有安装无需重装。
+## Windows 体验版
+
+**[下载 Windows x64 体验版（ZIP）](https://github.com/axajn01-glitch/videoenging-community/releases/download/v1.6.6-rc.1/videoenging-1.6.6-rc.1-direct.6-windows-x64.zip)**　·　[版本说明与 SHA-256](https://github.com/axajn01-glitch/videoenging-community/releases/tag/v1.6.6-rc.1)　·　[安装指南](installer/INSTALL.md)
+
+`1.6.6-rc.1 · direct.6` 是预发布版。完整解压 ZIP，在 `VIDEOENGINE-Windows-x64` 中双击 `Setup.exe`。已有正式安装可继续使用原入口。请勿用源码包代替安装包。
+
+首次安装会先复用校验通过的本地文件，缺项经确认后联网获取。建议预留至少 100 GiB，另留创作空间。请先核对[使用范围与组件权利](installer/THIRD_PARTY.md#report)。仅适用于许可允许的地区和用途。公开版未在全新电脑上复验从联网安装到生成的完整流程。
+
+**开源范围**　自有代码按 [MIT](LICENSE) 许可，第三方文件按[各自许可](installer/THIRD_PARTY.md)提供。仓库不提供 13 项生产权重、完整运行环境和私人项目。模型须自行合法取得，不能确认 W006 或 W007 权利时停止对应安装。已有安装无需重装。
 
 [安装与本地使用](installer/INSTALL.md) · [许可清单](installer/licenses/DELIVERY/README.md) · [验证范围](docs/management/STATUS.md#next) · [问题反馈](https://github.com/axajn01-glitch/videoenging-community/issues/new)
 
@@ -26,7 +34,7 @@ Windows 本地 AI 视频引擎。用中文构思分镜、生成首帧与视频�
 
 本文件定义产品与验收条件。工作依赖见[工作步骤](工作步骤.md)，各版本结论及当前任务只在[验收状态表](docs/management/STATUS.md)维护。[管理索引](docs/management/README_MANAGEMENT.md) · [决策记录](docs/management/DECISIONS.md) · [证据索引](docs/management/KNOWLEDGE_INDEX.md)
 
-**Windows x64 · 1.6.6-rc.1 · 直取介质 direct.6 开发版**　发布辅助属于正式产品范围。导出后可在本地整理所选影片、封面和标题，准备文案并核对影片规格。用户点击官方入口后，才会打开抖音网页。已有安装请继续使用开始菜单中的 VIDEOENGINE，无须重装。
+**Windows x64 · 1.6.6-rc.1 · 直取介质 direct.6 公开体验版**　发布辅助属于正式产品范围。导出后可在本地整理所选影片、封面和标题，准备文案并核对影片规格。用户点击官方入口后，才会打开抖音网页。已有安装请继续使用开始菜单中的 VIDEOENGINE，无须重装。
 
 新装请核对 [直取版安装指南](installer/INSTALL.md) 和 [组件清单](installer/licenses/DELIVERY/README.md)。安装程序只在本地使用已有合格原件或经同意按锁定版本从上游取得运行组件。原私有分卷不得随新包公开。
 

@@ -1,10 +1,14 @@
 # videoenging 1.6.6-rc.1 · Windows x64 安装与使用
 
-这是供审阅的测试版。已有正式安装时，继续从原入口使用。无需为观看旧片、接续项目、补充验收记录或尝试另一种显存配置重新安装。当前验收范围见同版源码中的 docs/management/STATUS.md。
+这是 Windows 公开体验版。已有正式安装时，继续从原入口使用。无需为观看旧片、接续项目、补充验收记录或尝试另一种显存配置重新安装。当前验收范围见同版源码中的 docs/management/STATUS.md。
 
-## 私有候选 direct.6
+## 安装公开体验版 direct.6
 
-本版用于核查本地许可、风险提示与发布前确认。已在使用正式版的创作者可继续使用原入口，保留现有项目、模型和断点。预览包不会切换日用入口。本次不要求再次安装。
+1. 在[版本页](https://github.com/axajn01-glitch/videoenging-community/releases/tag/v1.6.6-rc.1)下载 [Windows x64 安装包](https://github.com/axajn01-glitch/videoenging-community/releases/download/v1.6.6-rc.1/videoenging-1.6.6-rc.1-direct.6-windows-x64.zip) 和 `SHA256-DIRECT.txt`。GitHub 自动生成的 Source code 是源码，不含安装程序。
+2. 在下载目录打开 PowerShell，执行 `Get-FileHash -Algorithm SHA256 .\videoenging-1.6.6-rc.1-direct.6-windows-x64.zip`。与版本页及校验表中的同名条目比较，摘要不符时停止。
+3. 完整解压到单独的可写短路径，进入 `VIDEOENGINE-Windows-x64`，双击 `Setup.exe`，保留同目录文件。阅读协议并确认地区和使用权后再点击「安装并自检」。预览版不接管正式入口。
+
+首次准备建议预留至少 100 GiB，另留创作空间。模型和运行组件不在这个小型 ZIP 内。首次缺少组件时需要联网，准备完成后可离线创作。
 
 **联网范围。** 默认按已锁定版本复用合格原件。缺少模型时可联系 Hugging Face、hf-mirror.com 及适用的 modelscope.cn 镜像做测速和下载。选择「仅从上游」会跳过镜像和外部介质、其他安装目录的复用来源。当前安装位置的已校验内容和适用断点保留。详见[第三方说明](THIRD_PARTY.md)。若不能确认来源和使用权，特别是 W006、W007 两个转换文件，请停止安装。
 
@@ -13,8 +17,6 @@
 **打开工作台后。** 每个本地档案首次使用时独立确认，旧安装升级也适用。协议原文可离线查阅。使用地点或使用人改变时先撤回原确认，再按实际情况确认。授权记录留在本机，拒绝后不会清空旧项目。工具不自动定位，不代表已核实实际地域或作品权利。
 
 **公开使用。** 公开前检查对方授权和可展示的地区，显著注明 AI 生成，使用平台相应标识。请勿把不适合公开的素材发到平台。疑似违规按[举报说明](THIRD_PARTY.md#report)手动联系提供者。
-
-**从 direct.5 复原介质。** 已保留指定原 ZIP 的人可核对 `SHA256-DELTA.txt`，按[差量步骤](../工作步骤.md#maintenance)在新位置复原本版完整 ZIP。没有对应原包时使用本版完整 ZIP。保留原包和上个可用入口。差量复原只生成 ZIP，不写安装槽、不执行安装、不跳过真实安装自检。
 
 ## 沿用 direct.4 的安装修复
 
@@ -35,7 +37,7 @@
 ## 选择文件
 
 - **现有安装**　继续使用开始菜单的「VIDEOENGINE」。日用入口有独立的版本登记与回退工具。不要将测试版解压到正式安装目录。需要回退时先等制作结束，使用与该次升级配套的回退工具，保留原工作区和仍在共享的安装槽。
-- **新电脑**　使用 videoenging-1.6.6-rc.1-direct.5-windows-x64.zip 和同版 SHA256-DIRECT.txt。核对 SHA-256，解压到单独的短路径，双击 Setup.exe。不要混入旧分卷、旧补丁或另一版应用。预览安装不会接管正式入口。
+- **新电脑**　使用 videoenging-1.6.6-rc.1-direct.6-windows-x64.zip 和同版 SHA256-DIRECT.txt。核对 SHA-256，解压到单独的短路径，双击 Setup.exe。不要混入旧分卷、旧补丁或另一版应用。预览安装不会接管正式入口。
 - 首次准备建议留 100 GiB 以上及创作空间，以安装器的容量检查为准。Windows x64 需要系统自带 tar.exe 及通过微软签名验证的 [VC++ v14 x64](https://learn.microsoft.com/zh-cn/cpp/windows/latest-supported-vc-redist) 14.44.35211.0 或以上版本。保留新版系统运行库。新电脑需要能访问官方上游。下载中断可在原目录重新检查，未确认的来源或摘要不匹配时停止安装。
 - 先查阅 [联网与许可说明](licenses/DIRECT.txt) 和 [各组件的版权及源码条件](licenses/DELIVERY/README.md)。模型与 FFmpeg 独立获取，主模型、驱动和制作规格不变。直取版不含第三方运行整包。原用户合法持有的匹配归档仅供本机复用。无须查找或分享旧包。
 - 当前已进行离线文件对照、安装器分支及中断恢复验证。由于未重新下载和部署完整环境，新机从互联网首次安装到成片的全流程仍待验证。

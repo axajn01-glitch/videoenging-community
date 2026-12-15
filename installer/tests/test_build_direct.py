@@ -19,6 +19,20 @@ class DeliveryTests(TestCase):
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name).resolve()
 
+    def test_public_guide_matches_windows_package(self):
+        guide = verify.guide({"source_commit": self.commit, "manifest_sha256": "b" * 64}).decode("utf-8")
+        filename = f"videoenging-{verify.VERSION}-{verify.REVISION}-windows-x64.zip"
+        root = Path(__file__).resolve().parents[2]
+        for doc in (guide, (root / "README.md").read_text(encoding="utf-8"),
+                    (root / "installer/INSTALL.md").read_text(encoding="utf-8")):
+            self.assertIn(filename, doc)
+            self.assertIn("Setup.exe", doc)
+            self.assertIn("100 GiB", doc)
+            self.assertNotIn("direct.5-windows-x64.zip", doc)
+        self.assertIn("videoenging-community/issues/new", guide)
+        self.assertNotIn("SHA256-DELTA", guide)
+        self.assertNotIn("AGENTS.md", verify.REVIEWED_EDITS)
+
     def test_only_reviewed_files_may_change(self):
         for name in ("installer/setup-ui.ps1", "installer/setup-core.ps1", "videoengine/app.py", "web/app.js"):
             self.assertIn(name, build.MAINTENANCE)
