@@ -1,0 +1,1 @@
+Face detector cascade from [pico](https://github.com/nenadmarkus/pico/tree/7d550c78b2c31a4e1dfc5bcdfe9da013297b5cc8), file `rnt/cascades/facefinder`. See the accompanying MIT license. Used offline to locate face motion for editing cues.
