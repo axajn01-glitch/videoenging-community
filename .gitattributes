@@ -1,0 +1,5 @@
+# Byte-identical lock files, download ranges, launcher and Windows scripts.
+* -text
+*.safetensors binary
+third_party/pico/facefinder binary
+
