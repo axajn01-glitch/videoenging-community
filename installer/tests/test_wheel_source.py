@@ -7,7 +7,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 import zipfile
 
 p = Path(__file__).resolve().with_name("wheel_source.py")
@@ -152,7 +152,9 @@ class DirectWheels(unittest.TestCase):
                 patch.object(dr.wheels.urllib.request, "build_opener") as opener:
             with self.assertRaisesRegex(ValueError, "mismatched cached wheel"):
                 deploy()
-            self.assertEqual(list(state.iterdir()), [])
+            # The bound plan is resumable, but a failed member cannot certify a group.
+            self.assertEqual([p.name for p in state.rglob("*") if p.is_file()], ["plan.json"])
+            self.assertFalse((state / "wheels-ready.json").exists())
             self.assertFalse((slot / "cache").exists())
             self.path.write_bytes(valid)
             self.assertEqual(deploy()["test"]["sha256"], self.group["sha256"])
@@ -214,6 +216,66 @@ class DirectWheels(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Mismatched HTTP range"):
                 w._transfer(self.wheel, part, opener)
         self.assertEqual(part.read_bytes(), b"abcde")
+
+    def test_segment_plan_resume_and_final_sha(self):
+        data = self.path.read_bytes()
+        self.path.unlink()
+        size = 97
+        part = self.downloads / (self.wheel["sha256"] + ".part")
+        part.write_bytes(data[:10])
+        responses, expected = [], []
+        for offset in range(10, len(data), size):
+            end = min(len(data), offset + size)
+            stream = io.BytesIO(data[offset:end])
+            stream.geturl = lambda: self.wheel["url"]
+            stream.status = 206
+            stream.headers = {"Content-Range": f"bytes {offset}-{end-1}/{len(data)}",
+                              "Content-Length": str(end-offset)}
+            responses.append(stream)
+            expected.append(f"bytes={offset}-{offset + size - 1}")
+        opener = Mock()
+        opener.open.side_effect = responses
+        with patch.object(w, "SEGMENT", size):
+            self.assertEqual(w._fetch(self.wheel, self.downloads, False, opener), self.path)
+        self.assertEqual([call.args[0].get_header("Range") for call in opener.open.call_args_list], expected)
+        self.assertEqual(self.path.read_bytes(), data)
+        self.assertFalse(part.exists())
+
+    def test_rank_official_torch_hosts_and_switch_after_failure(self):
+        data = self.path.read_bytes()
+        self.path.unlink()
+        wheel = dict(self.wheel, index="https://download.pytorch.org/whl/cu128/torch/",
+                     url="https://download-r2.pytorch.org/whl/cu128/" + self.path.name)
+        primary, alternate = w._sources(wheel)
+        self.assertEqual(alternate, primary.replace("download-r2", "download"))
+        self.assertEqual(w._sources(self.wheel), [self.wheel["url"]])
+        opener = Mock()
+        opener.open.side_effect = [FakeResponse(data, primary), FakeResponse(data, alternate),
+                                   w.urllib.error.HTTPError(alternate, 404, "", {}, None),
+                                   FakeResponse(data, primary)]
+        with patch.object(w.time, "monotonic", side_effect=[0, 1, 2, 2.1]):
+            ranking = w._probe_sources([wheel], self.downloads, opener, None)
+        with patch.object(w.time, "sleep"):
+            w._fetch(wheel, self.downloads, False, opener, ranking=ranking)
+        self.assertEqual([c.args[0].full_url for c in opener.open.call_args_list],
+                         [primary, alternate, alternate, primary])
+        self.assertEqual(self.path.read_bytes(), data)
+        self.assertEqual(w._probe_sources([wheel], self.downloads, opener, None), {})
+
+    def test_slow_transfer_reconnects_at_verified_offset_once(self):
+        self.path.unlink()
+        raw = b"abcdefgh"
+        item = dict(self.wheel, sha256=digest(raw))
+        first = FakeResponse(raw[:3], item["url"])
+        first.headers["Content-Length"] = str(len(raw))
+        opener = Mock()
+        opener.open.side_effect = [first, FakeResponse(raw, item["url"], 3)]
+        with patch.object(w.time, "monotonic", side_effect=[0, 31, 32, 120]), \
+                patch.object(w.time, "sleep") as sleep:
+            w._fetch(item, self.downloads, False, opener)
+        sleep.assert_called_once_with(1)
+        self.assertEqual(opener.open.call_args.args[0].get_header("Range"), "bytes=3-")
+        self.assertEqual(self.path.read_bytes(), raw)
 
 
 if __name__ == "__main__":

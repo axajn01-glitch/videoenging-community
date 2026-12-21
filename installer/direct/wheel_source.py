@@ -10,11 +10,13 @@ import argparse
 import base64
 import csv
 import hashlib
+import http.client
 import io
 import json
 import os
 from pathlib import Path
 import re
+import ssl
 import stat
 import time
 import urllib.error
@@ -104,82 +106,264 @@ class _Official(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-def _transfer(wheel, part, opener):
-    # A server ignoring Range must send a complete replacement, never a splice.
+# Six short delays, then one retry per minute. The GUI can pause while waiting.
+RETRY_SECONDS = (1, 2, 4, 8, 15, 30) + (60,) * 9
+SEGMENT = 32 * CHUNK
+
+
+class SlowTransfer(ConnectionError):
+    pass
+
+
+def _retry_download(exc, name, attempt, transfer, alternative=False):
+    # Fail closed on certificate/redirect issues, protocol mismatches and local I/O.
+    if isinstance(exc, urllib.error.HTTPError):
+        exc.close()
+        transient = exc.code in (408, 429, 500, 502, 503, 504) or (
+            alternative and exc.code in (403, 404, 410))
+    elif isinstance(exc, urllib.error.URLError):
+        transient = not isinstance(exc.reason, ssl.SSLCertVerificationError)
+    else:
+        transient = isinstance(exc, (http.client.IncompleteRead, ConnectionError,
+                                     TimeoutError, ssl.SSLEOFError))
+    if not transient:
+        raise exc
+    if attempt >= len(RETRY_SECONDS):
+        raise OSError(f"运行组件 {name} 下载中断，已尝试 {attempt + 1} 次。请在网络恢复后从原位置继续。") from None
+    if transfer:
+        transfer.update("retry")
+    for _ in range(RETRY_SECONDS[attempt]):
+        if transfer:
+            transfer.check_pause()
+        time.sleep(1)
+    if transfer:
+        transfer.check_pause()
+
+
+def _blocks(response, block_size):
+    while True:
+        try:
+            block = response.read(block_size)
+        except http.client.IncompleteRead as exc:
+            # Only complete HTTP chunks exposed by CPython are resumable.
+            if isinstance(exc.partial, bytes) and 0 < len(exc.partial) <= block_size:
+                yield exc.partial
+            raise
+        if not block:
+            break
+        yield block
+
+
+def _receive(response, part, offset, expected, limit, block_size, transfer, *, total=0, monitor=True):
+    # A 200 response starts at zero. Keep an existing prefix only while it
+    # matches the new response byte for byte, even across repeated disconnects.
+    replay = not offset and part.exists()
+    mode = "ab" if offset else "r+b" if replay else "xb"
+    with part.open(mode) as out:
+        if transfer:
+            transfer.update("download", offset, total)
+        start, stamp = offset, time.monotonic()
+        for block in _blocks(response, block_size):
+            _require(offset + len(block) <= (expected or limit), "Excess upstream data")
+            if replay and out.read(len(block)) != block:
+                out.seek(offset)
+                out.truncate()
+                replay = False
+            if not replay:
+                out.write(block)
+            offset += len(block)
+            if transfer:
+                transfer.update("download", offset, total, len(block))
+                transfer.check_pause()
+            elapsed = time.monotonic() - stamp
+            if monitor and elapsed >= 30 and offset != expected:
+                if (offset - start) < 65536 * elapsed:
+                    raise SlowTransfer("Slow upstream")
+                start, stamp = offset, time.monotonic()
+        if not offset or (expected and offset != expected):
+            raise ConnectionError("Short upstream download")
+        if replay:
+            out.truncate(offset)
+
+
+def _request_asset(url, part, opener, validate, limit, transfer, *, known=0, segment=0,
+                   restart=False, monitor=True):
+    """Sequential bounded HTTP Range requests. An ignored Range replaces the whole file."""
     info = _normal(part)
     if info is not None:
         _require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1, f"Unsafe partial file: {part}")
-    offset = info.st_size if info else 0
-    limit = wheel["bytes"] + (128 << 20)
+    offset = info.st_size if info and not restart else 0
     _require(offset <= limit, "Oversized partial download")
-    headers = {"Accept-Encoding": "identity", "User-Agent": "videoenging-wheel/1"}
-    if offset:
-        headers["Range"] = f"bytes={offset}-"
-    req = urllib.request.Request(wheel["url"], headers=headers)
-    with opener.open(req, timeout=75) as resp:
-        _filename(resp.geturl())
-        if resp.status == 206:
-            match = re.fullmatch(r"bytes (\d+)-(\d+)/(\d+)", resp.headers.get("Content-Range", ""))
-            _require(match and offset and int(match[1]) == offset and
-                     offset < int(match[3]) == int(match[2]) + 1,
-                     "Mismatched HTTP range")
-            expected = int(match[3])
+    while True:
+        if transfer:
+            transfer.check_pause()
+        headers = {"Accept-Encoding": "identity", "User-Agent": "videoenging-direct-setup/1"}
+        if segment or offset:
+            end = str(offset + segment - 1) if segment else ""
+            headers["Range"] = f"bytes={offset}-{end}"
+        validate(url)
+        req = urllib.request.Request(url, headers=headers)
+        with opener.open(req, timeout=45) as resp:
+            validate(resp.geturl())
+            _require(resp.headers.get("Content-Encoding", "identity").lower() == "identity",
+                     "Unexpected Content-Encoding")
             length = resp.headers.get("Content-Length")
-            _require(length is None or length == str(expected - offset), "Mismatched HTTP range size")
-            mode = "ab"
-        elif resp.status == 200:
-            expected = int(resp.headers.get("Content-Length", "0"))
-            offset = 0
-            mode = "wb" if info else "xb"
-        else:
-            raise ValueError(f"Unexpected wheel response: {resp.status}")
-        _require(0 <= expected <= limit, "Invalid wheel size")
-        with part.open(mode) as out:
-            while block := resp.read(CHUNK):
-                offset += len(block)
-                _require(offset <= (expected or limit), "Excess wheel data")
-                out.write(block)
-        if expected and offset != expected:
-            raise OSError("Short wheel download")
+            if length is not None:
+                _require(re.fullmatch("[0-9]+", length) and 0 < int(length) <= limit,
+                         "Invalid Range or Content-Length")
+                length = int(length)
+            if resp.status == 206:
+                match = re.fullmatch(r"bytes (\d+)-(\d+)/(\d+)", resp.headers.get("Content-Range", ""))
+                _require(match and (offset or segment) and int(match[1]) == offset,
+                         "Mismatched HTTP range (Range start)")
+                expected, total = int(match[2]) + 1, int(match[3])
+                _require(offset < expected == (min(total, offset + segment) if segment else total)
+                         and total <= limit and (not known or known == total),
+                         "Mismatched HTTP range (Range end)")
+                _require(length is None or length == expected - offset, "Mismatched HTTP range size (Range)")
+            elif resp.status == 200:
+                offset = 0
+                _require(not known or not length or known == length, "Unexpected Range or Content-Length")
+                total = expected = known or length or 0
+            else:
+                raise ValueError(f"Unexpected Range response: {resp.status}")
+            _receive(resp, part, offset, expected, limit, CHUNK // 8, transfer, total=total, monitor=monitor)
+        if expected == total:
+            return
+        offset, known = expected, total
 
 
-def _fetch(wheel, folder, offline, opener):
+def _acquire_bytes(urls, part, opener, validate, limit, transfer, *, known=0, segment=0,
+                   checksum=None):
+    restart, monitor = False, True
+    for attempt in range(len(RETRY_SECONDS) + 1):
+        try:
+            _request_asset(urls[attempt % len(urls)], part, opener, validate, limit, transfer,
+                           known=known, segment=segment, restart=restart, monitor=monitor)
+            return
+        except (OSError, http.client.IncompleteRead) as exc:
+            if isinstance(exc, urllib.error.HTTPError) and exc.code == 416 and not restart:
+                # Explicitly restart without a Range header. Never concatenate a full response.
+                exc.close()
+                if checksum and _normal(part) and _digest(part) == checksum:
+                    return
+                restart, segment = True, 0
+                exc = ConnectionError("Range rejected")
+            elif isinstance(exc, SlowTransfer):
+                # Reconnect once on low speed. A slow but working connection must be able to finish.
+                monitor = False
+                if not restart and segment:
+                    segment = 4 * CHUNK
+            else:
+                restart = False
+            _retry_download(exc, part.name, attempt, transfer, len(urls) > 1)
+            if known and _normal(part) and part.stat().st_size == known:
+                return  # The caller verifies the pinned SHA-256 before promoting the file.
+
+
+def _sources(wheel):
+    url = wheel["url"]
+    _filename(url)
+    addresses = [url]
+    parsed = urllib.parse.urlsplit(url)
+    # The lock names both the official PyTorch index and its R2 download host.
+    # Use the identical path on the index host, never a third-party mirror.
+    if (parsed.netloc == "download-r2.pytorch.org" and
+            wheel.get("index", "").startswith("https://download.pytorch.org/whl/")):
+        addresses.append(parsed._replace(netloc="download.pytorch.org").geturl())
+    return addresses
+
+
+def _probe_sources(wheels, downloads, opener, transfer):
+    """Sample one missing file per provider. Successful reads only rank hosts, never qualify content."""
+    ranking = {}
+    for wheel in wheels:
+        host = urllib.parse.urlsplit(wheel["url"]).netloc
+        if host in ranking:
+            continue
+        if (_normal(downloads / _filename(wheel["url"])) or
+                _normal(downloads / (wheel["sha256"] + ".part"))):
+            continue
+        if transfer:
+            transfer.begin(host, 1, 1)
+        scores = {}
+        for url in _sources(wheel):
+            if transfer:
+                transfer.check_pause()
+                transfer.update("probe")
+            req = urllib.request.Request(url, headers={"Accept-Encoding": "identity", "Range": "bytes=0-65535"})
+            start = time.monotonic()
+            try:
+                with opener.open(req, timeout=10) as response:
+                    _filename(response.geturl())
+                    data = response.read(65536)
+                    if data and response.status in (200, 206):
+                        scores[urllib.parse.urlsplit(url).netloc] = len(data) / max(.001, time.monotonic() - start)
+                        if transfer:
+                            transfer.update("probe", received=len(data))
+            except urllib.error.HTTPError as exc:
+                exc.close()
+            except (OSError, http.client.IncompleteRead):
+                pass
+        # Unavailable probes may mean the server does not implement short ranges.
+        # Try that provider first, using normal resumable requests with backoff.
+        ranking[host] = scores
+    return ranking
+
+
+def _transfer(wheel, part, opener, transfer=None, *, restart=False):
+    _request_asset(wheel["url"], part, opener, _filename, wheel["bytes"] + (128 << 20),
+                   transfer, restart=restart)
+
+
+def quarantine(path):
+    import uuid
+    info = _normal(path)
+    _require(info and stat.S_ISREG(info.st_mode) and info.st_nlink == 1, "Unsafe damaged archive")
+    path.rename(path.with_name("damaged-" + uuid.uuid4().hex))
+
+
+def _fetch(wheel, folder, offline, opener, transfer=None, ranking=None):
     name = _filename(wheel["url"])
     path = folder / name
     part = folder / (wheel["sha256"] + ".part")
     if (info := _normal(path)) is not None:
-        _require(stat.S_ISREG(info.st_mode) and _digest(path) == wheel["sha256"],
-                 f"Check or remove mismatched cached wheel: {name}")
-        return path
+        _require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1, "Unsafe wheel cache")
+        if _digest(path) == wheel["sha256"]:
+            return path
+        _require(not offline, f"Check or remove mismatched cached wheel: {name}")
+        if transfer:
+            transfer.update("repair")
+        quarantine(path)
+    limit = wheel["bytes"] + (128 << 20)
+    info = _normal(part)
+    if info is not None:
+        _require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1, "Unsafe partial download")
+        if _digest(part) == wheel["sha256"]:
+            part.rename(path)
+            return path
+        if not offline and info.st_size > limit:
+            quarantine(part)
     if offline:
-        # Recover a completed, hash-verified download after an interrupted rename.
-        info = _normal(part)
-        if info is not None:
-            _require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1, "Unsafe partial download")
-            if _digest(part) == wheel["sha256"]:
-                part.rename(path)
-                return path
         raise FileNotFoundError(f"Missing offline wheel: {name}")
     _mkdir(folder)
-    for attempt in range(3):
-        try:
-            if _normal(part) is not None:
-                _require(part.is_file() and part.stat().st_nlink == 1, "Unsafe partial download")
-            if not part.exists() or _digest(part) != wheel["sha256"]:
-                _transfer(wheel, part, opener)
-            if _digest(part) != wheel["sha256"]:
-                part.unlink()  # Only this module's private, invalid partial.
-                raise OSError(f"Downloaded wheel failed SHA-256: {name}")
+    urls = _sources(wheel)
+    scores = (ranking or {}).get(urllib.parse.urlsplit(wheel["url"]).netloc, {})
+    urls.sort(key=lambda url: scores.get(urllib.parse.urlsplit(url).netloc, 0), reverse=True)
+    for attempt in range(2):
+        _acquire_bytes(urls, part, opener, _filename, limit, transfer, checksum=wheel["sha256"],
+                       segment=SEGMENT if wheel["bytes"] >= SEGMENT else 0)
+        if transfer:
+            transfer.update("check")
+        if _digest(part) == wheel["sha256"]:
             _require(_normal(path) is None, "A second wheel writer is active")
             part.rename(path)
             return path
-        except OSError as exc:
-            if isinstance(exc, urllib.error.HTTPError) and exc.code == 416 and _normal(part):
-                part.unlink()
-            if attempt == 2:
-                raise
-            time.sleep(1 + attempt)
-    raise RuntimeError(name)
+        quarantine(part)
+        if transfer:
+            transfer.update("repair")
+        urls.reverse()
+    raise ValueError(f"Downloaded wheel failed SHA-256: {name}")
 
 
 def _csv_bytes(rows):
@@ -251,7 +435,10 @@ def _plan(archive, wheel):
     return content, record, installed
 
 
-def _extract(archive, wheel, root):
+def _extract(archive, wheel, root, transfer=None):
+    done = 0
+    if transfer:
+        transfer.update("unpack", done, wheel["bytes"])
     content, record, installed = _plan(archive, wheel)
     hashes = {}
     for path, (member, expected) in content.items():
@@ -261,12 +448,21 @@ def _extract(archive, wheel, root):
             while block := src.read(CHUNK):
                 actual.update(block)
                 out.write(block)
+                if transfer:
+                    done += len(block)
+                    transfer.update("unpack", done, wheel["bytes"])
         _require(actual.digest() == expected, f"Invalid wheel member SHA-256: {path}")
         hashes[path] = (expected, member.file_size)
     with _inside(root, record).open("xb") as out:
         out.write(installed)
+    if transfer:
+        transfer.update("unpack", done + len(installed), wheel["bytes"])
     hashes[record] = (hashlib.sha256(installed).digest(), len(installed))
     return hashes
+
+
+class GroupMismatch(ValueError):
+    pass
 
 
 def _verify(hashes, group):
@@ -276,8 +472,8 @@ def _verify(hashes, group):
         summary.update((group["root"] + "/" + rel).encode() + b"\0" + digest)
         total += size
     check = {"files": len(hashes), "bytes": total, "sha256": summary.hexdigest()}
-    _require(all(group[key] == value for key, value in check.items()),
-             f"Unqualified runtime group {group['root']}")
+    if not all(group[key] == value for key, value in check.items()):
+        raise GroupMismatch(f"Unqualified runtime group {group['root']}")
     return check
 
 
@@ -300,14 +496,15 @@ def _check_outputs(root, expected):
     _require(not pending, "Missing installed wheel files")
 
 
-def install_wheels(cache: Path, downloads: Path, *, offline=False, report=print):
+def install_wheels(cache: Path, downloads: Path, *, offline=False, report=print, transfer=None, selected=None):
     """Stage all three wheel groups. Caller must discard the staging tree on any error."""
     cache = Path(cache).absolute()
     downloads = Path(downloads).absolute()
     _require(not downloads.is_relative_to(cache) and not cache.is_relative_to(downloads),
              "Wheel downloads and staging tree must be separate")
     data = read_lock()
-    groups = data["groups"]
+    groups = {key: spec for key, spec in data["groups"].items() if selected is None or key in selected}
+    wheels = [wheel for wheel in data["wheels"] if wheel["group"] in groups]
     for base in (cache, downloads):
         for part in reversed(base.parents):
             _normal(part)
@@ -325,14 +522,20 @@ def install_wheels(cache: Path, downloads: Path, *, offline=False, report=print)
         targets[key] = root
     opener = urllib.request.build_opener(_Official())
     all_hashes = {key: {} for key in groups}
-    for number, wheel in enumerate(data["wheels"], 1):
+    ranking = {} if offline else _probe_sources(wheels, downloads, opener, transfer)
+    wheels.sort(key=lambda w: bool(ranking.get(urllib.parse.urlsplit(w["url"]).netloc, True)))
+    for number, wheel in enumerate(wheels, 1):
         group = wheel["group"]
-        report(f"{number}/{len(data['wheels'])}  {wheel['name']} {wheel['version']}")
-        path = _fetch(wheel, downloads, offline, opener)
+        report(f"{number}/{len(wheels)}  {wheel['name']} {wheel['version']}")
+        if transfer:
+            transfer.begin(wheel["name"] + " " + wheel["version"], number, len(wheels))
+        path = _fetch(wheel, downloads, offline, opener, transfer, ranking)
         with zipfile.ZipFile(path) as archive:
-            hashes = _extract(archive, wheel, targets[group])
+            hashes = _extract(archive, wheel, targets[group], transfer)
         all_hashes[group].update(hashes)
-    for key, root in targets.items():
+    for index, (key, root) in enumerate(targets.items(), 1):
+        if transfer:
+            transfer.begin(key, index, len(targets))
         _check_outputs(root, all_hashes[key])
     return {k: _verify(all_hashes[k], descriptor) for k, descriptor in groups.items()}
 

@@ -28,10 +28,43 @@ class DeliveryTests(TestCase):
             self.assertIn(filename, doc)
             self.assertIn("Setup.exe", doc)
             self.assertIn("100 GiB", doc)
+            self.assertIn("岩灰·冰蓝", doc)
+            self.assertIn("进度", doc)
+            self.assertIn("自动重试", doc)
+            self.assertIn("Range", doc)
+            self.assertIn("原位置继续", doc)
+            self.assertNotIn("direct.9-windows-x64.zip", doc)
+            self.assertNotIn("direct.10-windows-x64.zip", doc)
+            self.assertIn("检查与修复", doc)
             self.assertNotIn("direct.5-windows-x64.zip", doc)
         self.assertIn("videoenging-community/issues/new", guide)
         self.assertNotIn("SHA256-DELTA", guide)
         self.assertNotIn("AGENTS.md", verify.REVIEWED_EDITS)
+
+    def test_uv_projection_and_retries_are_bound_to_reviewed_bytes(self):
+        self.assertEqual(verify.REVISION, "direct.11")
+        for name in ("installer/direct/origins.py", "installer/tests/test_origins.py",
+                     "installer/direct/wheel_source.py", "installer/direct/direct_runtime.py",
+                     "installer/tests/test_direct_runtime.py"):
+            self.assertIn(name, build.MAINTENANCE)
+            self.assertNotIn(name, verify.REVIEWED_EDITS | verify.NEW_SOURCE | verify.NEW_APPLICATION)
+        for name in ("installer/direct/origins.json", "installer/build_runtime.lock.json",
+                     "installer/direct/wheels.lock.json", "installer/direct/ORIGINS.md"):
+            self.assertNotIn(name, build.MAINTENANCE)
+
+    def test_progress_edits_keep_pinned_inputs_and_membership(self):
+        allowed = {
+            "installer/direct/bootstrap.ps1", "installer/direct/direct_runtime.py",
+            "installer/direct/wheel_source.py", "installer/download.py",
+            "installer/tests/test_direct_runtime.py", "installer/tests/test_wheel_source.py",
+            "installer/tests/test-setup-ui.ps1", "tests/test_installer_download.py",
+            "tests/step7_direct.ps1",
+        }
+        self.assertLessEqual(build.PROGRESS_EDITS, allowed)
+        self.assertFalse(build.PROGRESS_EDITS & (verify.NEW_SOURCE | verify.NEW_APPLICATION |
+                                                verify.REVIEWED_EDITS | set(verify.PINS)))
+        for name in allowed:
+            self.assertEqual(name in build.MAINTENANCE, name in build.PROGRESS_EDITS)
 
     def test_only_reviewed_files_may_change(self):
         for name in ("installer/BUILD.md", "installer/INSTALL.md", "videoengine/app.py", "web/app.js"):
@@ -49,7 +82,7 @@ class DeliveryTests(TestCase):
         for name in ("installer/models.json", "installer/direct/wheels.lock.json",
                      "installer/channels.ps1", "installer/open.ps1", "installer/licenses/DIRECT.txt",
                      "installer/licenses/MiniMax-H3.txt", "installer/licenses/MiniMax-H3-Image.txt",
-                     "installer/preflight.ps1", "installer/direct/direct_runtime.py"):
+                     "installer/preflight.ps1", "installer/direct/WHEELS.md"):
             self.assertNotIn(name, build.MAINTENANCE)
         bad = self.root / "bad.zip"
         bad.write_bytes(b"incorrect base")

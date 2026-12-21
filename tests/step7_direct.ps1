@@ -53,6 +53,38 @@ try {
     Check (Test-VECanConsent $ui) 'explicit allowed territory'
     $ui.Plan.Ready=$false
     Check (!(Test-VECanConsent $ui)) 'territory cannot override failed preflight'
+    # Display-only state never promotes a complete file to a successful install.
+    [void][IO.Directory]::CreateDirectory($SessionDirectory)
+    $snapshot=Join-Path $SessionDirectory 'transfer.json'
+    Check ($null -eq (Read-VETransfer $SessionDirectory)) 'missing display state'
+    Save $snapshot '{'
+    Check ($null -eq (Read-VETransfer $SessionDirectory)) 'malformed display state'
+    Write-VEProgress 'runtime' 'check' 'Python'
+    Check ((Read-VETransfer $SessionDirectory).name -eq 'Python') 'replace invalid snapshot'
+    Write-VEProgress 'runtime' 'download' 'Python' 100 90 40
+    Check ($null -eq (Read-VETransfer $SessionDirectory)) 'reject inconsistent progress'
+    $frame=@{Samples=@();PausePending=$false}
+    $sample=@{scope='models';state='download';index=3;count=13;name='shard';done=2300000000;total=10000000000;net=0}
+    SaveJson $snapshot $sample
+    $first=Get-VETransferView $frame (Read-VETransfer $SessionDirectory) 0
+    Check ($first.Percent -eq 23 -and $first.Files -eq '文件  03 / 13' -and $first.Detail -notmatch '/s') 'resume offset is not network speed'
+    $sample.net=1200000
+    $v=Get-VETransferView $frame $sample 1
+    Check ($v.Detail -eq ((Format-VEAmount 1200000)+'/s') -and $v.Step -eq 3) 'actual new payload rate'
+    foreach($sec in 2..5) { $v=Get-VETransferView $frame $sample $sec }
+    Check ($v.Detail -eq '0 B/s') 'idle speed decays to zero'
+    $sample.index=4
+    $sample.net=9000000
+    $sample.done=$sample.total
+    $v=Get-VETransferView $frame $sample 6
+    Check ($v.Percent -eq 100 -and !$v.Finished -and $v.Detail -notmatch '/s') 'new file resets rate and only completes the file'
+    $frame.PausePending=$true
+    Check ((Get-VETransferView $frame $sample 7).Tag -eq '暂停中') 'pause pending'
+    $frame.PausePending=$false
+    $sample.state='copy'
+    Check ((Get-VETransferView $frame $sample 8).Detail -eq '本地文件' -and !$frame.Samples) 'local reuse has no network rate'
+    $v=Get-VETransferView $frame @{scope='selfcheck';state='render';name='clip';net=0;total=0} 9
+    Check ($v.Percent -eq -1 -and !$v.Files -and !$v.Finished) 'do not invent render percentage or file count'
     $script:launches=0
     $files=@{}
     foreach ($leaf in @('direct/bootstrap.ps1','direct/direct_runtime.py','direct/origins.py','direct/origins.json','licenses/DIRECT.txt')) {

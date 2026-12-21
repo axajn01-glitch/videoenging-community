@@ -111,7 +111,12 @@ namespace VideoEngine {
     $collision=Get-VEPreflight (Join-Path $ReleaseDirectory 'app.zip') 0 1
     Assert-MediaCheck (!$collision.Ready -and ($collision.Issues -match '已有文件重名')) 'Existing file collision'
     $estimate=Get-VEInstallPlan
-    Assert-MediaCheck ($estimate.DirectPlan -ceq $runtime.sha256 -and $estimate.DirectDownloadEstimate -ge 12GB -and
+    $budgetOk=if ($release.Manifest.delivery_revision -eq 'direct.11') {
+        $estimate.InstallAction -eq 'Install' -and !$estimate.ExistingLauncher -and
+        $estimate.DirectDownloadEstimate -eq 9534577555L -and $estimate.DownloadBytes -eq 80563235826L -and
+        $estimate.RequiredFreeBytes -ge (12GB+4GB+2GB+9207261103L+70776463775L)
+    } else { $estimate.DirectDownloadEstimate -ge 12GB }
+    Assert-MediaCheck ($estimate.DirectPlan -ceq $runtime.sha256 -and $budgetOk -and
         $estimate.DownloadBytes -gt $estimate.DirectDownloadEstimate -and !$estimate.ModelSource) 'Offline plan and transfer budget'
     [void][IO.Directory]::CreateDirectory($InstallDirectory)
     $lock=Join-Path $InstallDirectory 'setup.lock'

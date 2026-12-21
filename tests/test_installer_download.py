@@ -1,12 +1,17 @@
 """Exercise resume and publication at the install boundary without fetching model weights."""
 import hashlib
+import http.client
 import io
+import itertools
 import json
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import threading
+from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from installer import download
 
@@ -43,6 +48,110 @@ class Downloader(unittest.TestCase):
         download.install(self.root, [self.item], open_url=op, block_size=8,
                          report=lambda _: None, sleep=lambda _: None)
 
+    def gui_transfer(self, *, items=None, **kwargs):
+        updates = []
+        marker = self.root.parent / "pause.requested"
+        path = marker.with_name("transfer.json")
+        replace = download.os.replace
+
+        def record(src, dst):
+            replace(src, dst)
+            if dst == path:
+                self.assertEqual(Path(src).parent, path.parent)
+                updates.append(json.loads(path.read_text(encoding="utf-8")))
+
+        clock = Mock()
+        clock.monotonic.side_effect = itertools.count(0, 1)
+        with patch.object(download, "time", clock), patch.object(download.os, "replace", record):
+            download.install(self.root, items or [self.item], pause_file=marker, report=lambda _: None,
+                             sleep=lambda _: None, **kwargs)
+        self.assertFalse(list(path.parent.glob(".transfer-*")))
+        return updates
+
+    def test_gui_range_network_updates_before_commit_exclude_probes_and_resume(self):
+        self.enable_segments()
+        self.part.parent.mkdir(parents=True)
+        self.part.write_bytes(self.body[:4])
+        receipt = self.root.parent / "model.json"
+        with patch.object(download, "BUFFER_BYTES", 1):
+            frames = self.gui_transfer(open_url=self.ranged, receipt=receipt)
+        network = [f["net"] for f in frames]
+        self.assertEqual(network, sorted(network))
+        self.assertTrue(any(f["state"] == "download" and f["net"] == 1 and f["done"] <= 4
+                            for f in frames))
+        self.assertEqual(frames[-1], dict(scope="models", state="check", name="file.bin",
+                                         index=1, count=1, done=16, total=16, net=12, session_net=12))
+        # The receipt retains its original definition, including all three two-byte probes.
+        self.assertEqual(json.loads(receipt.read_bytes())["totals"]["http_response_bytes"], 18)
+        self.assertEqual(self.final.read_bytes(), self.body)
+
+    def test_gui_ffmpeg_counts_retries_but_not_preexisting_bytes(self):
+        self.part.parent.mkdir(parents=True)
+        self.part.write_bytes(self.body[:3])
+        manifest = self.root.parent / "ffmpeg-upstream.json"
+        manifest.write_bytes(b"{}")
+
+        def interrupted(req, timeout):
+            reply = self.ranged(req, timeout)
+            if len(self.seen) == 1:
+                return Reply(reply.read(2), 206, **reply.headers)
+            return reply
+
+        frames = self.gui_transfer(open_url=interrupted, manifest=manifest)
+        self.assertTrue(all(f["scope"] == "ffmpeg" for f in frames))
+        self.assertTrue(any(f["state"] == "download" and f["done"] == 3 and f["net"] == 0
+                            for f in frames))
+        self.assertTrue(any(f["state"] == "retry" and f["done"] == 5 and f["net"] == 2
+                            for f in frames))
+        self.assertEqual((frames[-1]["done"], frames[-1]["net"]), (16, 13))
+
+    def test_gui_copy_follows_network_file_with_reset_counters(self):
+        source = self.root.parent / "source"
+        source.mkdir()
+        local = dict(self.item, path="资源.bin")
+        (source / local["path"]).write_bytes(self.body)
+        with patch.object(download, "supports_source_link", return_value=False), \
+                patch.object(download, "BUFFER_BYTES", 4):
+            frames = self.gui_transfer(items=[self.item, local], source_root=source, open_url=self.ranged)
+        self.assertTrue(all(f["count"] == 2 for f in frames))
+        self.assertTrue(any(f["index"] == 1 and f["net"] == 16 for f in frames))
+        self.assertTrue(any(f["state"] == "copy" and f["done"] == 4 for f in frames))
+        self.assertTrue(all(f["net"] == 0 for f in frames if f["index"] == 2))
+        self.assertTrue(all(f["session_net"] == 16 for f in frames if f["index"] == 2))
+        self.assertEqual(frames[-1]["name"], "资源.bin")
+        self.assertEqual((self.root / local["path"]).read_bytes(), self.body)
+
+    def test_gui_snapshot_write_errors_are_nonfatal_and_never_change_receipts(self):
+        marker = self.root.parent / "pause.requested"
+        path = marker.with_name("transfer.json")
+        path.mkdir()
+        receipt = marker.with_name("proof.json")
+        download.install(self.root, [self.item], pause_file=marker, receipt=receipt,
+                         open_url=self.ranged, report=lambda _: None)
+        self.assertEqual(json.loads(receipt.read_bytes())["status"], "completed")
+        self.assertFalse(list(marker.parent.glob(".transfer-*")))
+        self.assertEqual(self.final.read_bytes(), self.body)
+
+    def test_gui_limits_same_state_writes_and_flushes_transitions(self):
+        marker = self.root.parent / "pause.requested"
+        path = marker.with_name("transfer.json")
+        ui = download.TransferProgress(marker, None, None)
+        clock = Mock()
+        clock.monotonic.side_effect = [0, 0.1, 0.2, 0.61, 0.62]
+        with patch.object(download, "time", clock):
+            ui.start(self.item, 1, 1)
+            ui.update("download")
+            ui.update(received=4)
+            self.assertEqual(json.loads(path.read_bytes())["net"], 0)
+            ui.update(received=4)
+            self.assertEqual(json.loads(path.read_bytes())["net"], 8)
+            ui.update("retry")
+            self.assertEqual(json.loads(path.read_bytes())["state"], "retry")
+
+    def test_no_gui_session_does_not_emit_progress_file(self):
+        self.transfer(self.ranged)
+        self.assertFalse((self.root.parent / "transfer.json").exists())
+
     def test_break_and_restart_resumes_verified_file_without_refetching_prefix(self):
         def interrupted(req, timeout):
             if self.seen:
@@ -60,6 +169,19 @@ class Downloader(unittest.TestCase):
         self.assertEqual(self.final.read_bytes(), self.body)
         self.assertFalse(self.part.exists())
         self.transfer(lambda *_args, **_kwargs: self.fail("already verified"))
+
+    def test_pause_during_inventory_stops_before_next_file(self):
+        marker = Path(self.temp.name) / "pause.requested"
+        seen = []
+
+        def pause(message):
+            seen.append(message)
+            marker.touch()
+
+        with self.assertRaises(download.DownloadPaused):
+            download.install(self.root, [self.item, dict(self.item, path="next.bin")],
+                             pause_file=marker, report=pause)
+        self.assertEqual(len(seen), 1)
 
     def test_gui_pause_preserves_current_range_and_starts_new_receipt_on_resume(self):
         marker = Path(self.temp.name) / "pause.requested"
@@ -109,6 +231,142 @@ class Downloader(unittest.TestCase):
         self.part.write_bytes(b"BAD")
         self.transfer(self.ranged)
         self.assertEqual(self.seen, ["bytes=3-10", "bytes=11-15", "bytes=0-7", "bytes=8-15"])
+        self.assertEqual(self.final.read_bytes(), self.body)
+        saved, = self.final.parent.glob("file.bin.part.invalid-*")
+        self.assertEqual(saved.read_bytes(), b"BAD" + self.body[3:])
+
+    def test_ffmpeg_incomplete_read_waits_through_outage_and_uses_last_received_offset(self):
+        calls, waits = [], []
+
+        def endpoint(req, timeout):
+            calls.append(req.get_header("Range"))
+            if len(calls) == 1:
+                reply = self.ranged(req, timeout)
+                reply.read = Mock(side_effect=http.client.IncompleteRead(self.body[:3], 5))
+                return reply
+            if len(calls) <= 8:
+                raise TimeoutError("offline")
+            return self.ranged(req, timeout)
+
+        receipt = self.root.parent / "network.json"
+        download.install(self.root, [self.item], receipt=receipt, open_url=endpoint,
+                         block_size=8, report=lambda _: None, sleep=waits.append)
+        stats = json.loads(receipt.read_bytes())["files"][0]
+        self.assertEqual(calls, ["bytes=0-7"] + ["bytes=3-10"] * 8 + ["bytes=11-15"])
+        self.assertEqual(stats["http_response_bytes"], 16)
+        self.assertEqual(stats["download_written_bytes"], 16)
+        self.assertGreaterEqual(sum(waits), 120)
+        self.assertEqual(self.final.read_bytes(), self.body)
+
+    def test_real_http_chunked_early_eof_resumes_from_complete_payload_bytes(self):
+        def interrupted(req, timeout):
+            if self.seen:
+                return self.ranged(req, timeout)
+            self.seen.append(req.get_header("Range"))
+            raw = (b"HTTP/1.1 206 Partial Content\r\nTransfer-Encoding: chunked\r\n"
+                   b"Content-Range: bytes 0-7/16\r\n\r\n3\r\n012\r\n")
+            response = http.client.HTTPResponse(SimpleNamespace(makefile=lambda *_: io.BytesIO(raw)))
+            response.begin()
+            return response
+
+        self.transfer(interrupted)
+        self.assertEqual(self.seen, ["bytes=0-7", "bytes=3-10", "bytes=11-15"])
+        self.assertEqual(self.final.read_bytes(), self.body)
+
+    def test_process_exit_mid_transfer_resume_preserves_first_receipt(self):
+        receipt = self.root.parent / "aborted.json"
+        script = """
+import io, json, os, sys
+from pathlib import Path
+sys.path.insert(0, os.getcwd())
+import download
+def serve(request, timeout):
+    if request.get_header("Range") != "bytes=0-7":
+        os._exit(87)
+    response = io.BytesIO(b"01234567")
+    response.status = 206
+    response.headers = {"Content-Range":"bytes 0-7/16"}
+    return response
+download.install(Path(sys.argv[1]), [json.loads(sys.argv[2])], open_url=serve, block_size=8,
+                 receipt=Path(sys.argv[3]), report=lambda _: None)
+"""
+        result = subprocess.run([sys.executable, "-IBX", "utf8", "-c", script, str(self.root),
+                                 json.dumps(self.item), str(receipt)], cwd=Path(download.__file__).parent,
+                                timeout=10, capture_output=True,
+                                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        self.assertEqual(result.returncode, 87, result.stderr)
+        self.assertFalse(self.final.exists())
+        self.assertEqual(self.part.read_bytes(), self.body[:8])
+        original = receipt.read_bytes()
+        self.assertEqual(json.loads(original)["status"], "running")
+        self.transfer(self.ranged)
+        self.assertEqual(receipt.read_bytes(), original)
+        self.assertEqual(self.seen, ["bytes=8-15"])
+        self.assertEqual(self.final.read_bytes(), self.body)
+
+    def test_non_range_replacement_of_bad_prefix_requires_complete_digest(self):
+        self.part.parent.mkdir(parents=True)
+        self.part.write_bytes(b"BAD")
+        self.transfer(lambda req, timeout: Reply(self.body, 200, **{"Content-Length": "16"}))
+        self.assertEqual(self.final.read_bytes(), self.body)
+        saved, = self.final.parent.glob("file.bin.part.invalid-*")
+        self.assertEqual(saved.read_bytes(), b"BAD")
+
+    def test_short_file_lock_retries_publication_without_refetch(self):
+        replace = download.os.replace
+        attempts = []
+
+        def busy(source, dest):
+            if dest == self.final:
+                attempts.append(source)
+                if len(attempts) == 1:
+                    raise PermissionError("busy")
+            replace(source, dest)
+
+        with patch.object(download.os, "replace", busy), patch.object(download.time, "sleep") as wait:
+            self.transfer(self.ranged)
+        wait.assert_called_once()
+        self.assertEqual(attempts, [self.part, self.part])
+        self.assertEqual(self.seen, ["bytes=0-7", "bytes=8-15"])
+        self.assertEqual(self.final.read_bytes(), self.body)
+
+    def test_network_wait_exits_on_pause_and_keeps_receipt(self):
+        marker = self.root.parent / "pause"
+        receipt = self.root.parent / "pause.json"
+        waits = []
+
+        def wait(seconds):
+            waits.append(seconds)
+            if len(waits) == 12:
+                marker.touch()
+
+        with self.assertRaises(download.DownloadPaused):
+            download.install(self.root, [self.item], receipt=receipt, pause_file=marker,
+                             open_url=Mock(side_effect=TimeoutError()), sleep=wait, report=lambda _: None)
+        self.assertEqual(json.loads(receipt.read_bytes())["status"], "paused")
+        self.assertEqual(waits, [1] * 12)
+
+    def test_slow_network_switches_to_approved_peer_at_received_offset(self):
+        self.item["mirrors"] = ["https://mirror.invalid/file"]
+        calls = []
+        clock = Mock()
+        clock.monotonic.return_value = 0
+
+        def endpoint(req, timeout):
+            calls.append((req.host, req.get_header("Range")))
+            reply = self.ranged(req, timeout)
+            if req.host == "models.invalid":
+                read = reply.read
+
+                def slow(size):
+                    clock.monotonic.return_value += 35
+                    return read(min(2, size))
+                reply.read = slow
+            return reply
+
+        with patch.object(download, "time", clock):
+            self.transfer(endpoint)
+        self.assertEqual(calls[1], ("mirror.invalid", "bytes=2-9"))
         self.assertEqual(self.final.read_bytes(), self.body)
 
     def test_corrupt_download_never_overwrites_old_target(self):
@@ -374,6 +632,11 @@ class Downloader(unittest.TestCase):
         old.parent.mkdir(parents=True)
         original = b"X" * 4 + self.body[4:8] + b"X" * 4 + self.body[12:]
         old.write_bytes(original)
+        plan = download.inspect(self.root, [self.item], extra)
+        self.assertEqual(plan["remaining_download_bytes"], 0)
+        self.assertEqual(plan["required_additional_bytes"], 4)
+        self.assertEqual(plan["source_bytes"], 8)
+        self.assertEqual(plan["partial_bytes"], 8)
         receipt = self.root.parent / "local.json"
         download.install(self.root, [self.item], source_root=extra, receipt=receipt,
                          open_url=lambda *_a, **_k: self.fail("should not even probe"), report=lambda _: None)
@@ -381,6 +644,94 @@ class Downloader(unittest.TestCase):
         self.assertEqual((entry["http_requests"], entry["partial_reused_bytes"], entry["copied_bytes"]), (0, 8, 8))
         self.assertEqual(old.read_bytes(), original)
         self.assertEqual(self.final.read_bytes(), self.body)
+
+    def test_offline_plan_skips_network_and_probe_limits_upstream_only(self):
+        self.enable_segments()
+        self.part.parent.mkdir(parents=True)
+        self.part.write_bytes(self.body[:4] + b"X" * 4 + self.body[8:])
+        plan = download.inspect(self.root, [self.item])
+        self.assertEqual(plan["remaining_download_bytes"], 4)
+        probe = download.probe_plan([self.item], plan, upstream_only=True, open_url=self.ranged)
+        self.assertTrue(probe["needed"])
+        self.assertTrue(probe["available"])
+        self.assertEqual([p["host"] for p in probe["probes"]], ["models.invalid"])
+        self.assertEqual(self.seen, ["bytes=0-1"])
+        probe = download.probe_plan([self.item], plan, open_url=Mock(side_effect=TimeoutError()))
+        self.assertFalse(probe["available"])
+        self.assertEqual(len(probe["probes"]), 3)
+        self.final.write_bytes(self.body)
+        plan = download.inspect(self.root, [self.item])
+        probe = download.probe_plan([self.item], plan, open_url=Mock(side_effect=AssertionError()))
+        self.assertFalse(probe["needed"])
+
+    def test_media_network_gate_handles_outage_failure_and_local_reuse(self):
+        plan = download.inspect(self.root, [self.item])
+        sleeps = []
+
+        def gate(opener):
+            with patch.object(sys, "stderr", io.StringIO()):
+                return download.probe_plan([self.item], plan, open_url=opener, require_network=True,
+                                           sleep=sleeps.append)
+
+        endpoint = Mock(side_effect=[TimeoutError(), TimeoutError(),
+                                     Reply(b"0", 206, **{"Content-Range": "bytes 0-0/16"})])
+        success = gate(endpoint)
+        self.assertTrue(success["available"])
+        self.assertEqual(success["attempts"], 3)
+        self.assertEqual(sum(sleeps), 3)
+        self.assertEqual(endpoint.call_args.args[0].get_header("Range"), "bytes=0-0")
+        sleeps.clear()
+        failed = gate(Mock(side_effect=TimeoutError()))
+        self.assertFalse(failed["available"])
+        self.assertEqual(sum(sleeps), 600)
+        self.part.parent.mkdir(parents=True)
+        self.part.write_bytes(self.body)
+        plan = download.inspect(self.root, [self.item])
+        self.assertFalse(gate(Mock(side_effect=AssertionError()))["needed"])
+
+    def test_pinned_incomplete_read_reuses_saved_bytes_from_response(self):
+        self.enable_segments()
+
+        def endpoint(req, timeout):
+            reply = self.ranged(req, timeout)
+            if req.get_header("Range") == "bytes=0-3":
+                reply.read = Mock(side_effect=http.client.IncompleteRead(self.body[:2], 2))
+            return reply
+
+        download.install(self.root, [self.item], upstream_only=True, open_url=endpoint,
+                         sleep=lambda _: None, report=lambda _: None)
+        self.assertCountEqual(self.seen, ["bytes=0-3", "bytes=2-3", "bytes=4-7", "bytes=8-11", "bytes=12-15"])
+        self.assertEqual(self.final.read_bytes(), self.body)
+
+    def test_pinned_non_range_server_validates_blocks_before_assembling_file(self):
+        self.enable_segments()
+        self.part.parent.mkdir(parents=True)
+        self.part.write_bytes(self.body[:6])
+
+        def full(req, timeout):
+            self.seen.append(req.get_header("Range"))
+            return Reply(self.body, 200, **{"Content-Length": "16"})
+
+        download.install(self.root, [self.item], upstream_only=True, open_url=full,
+                         sleep=lambda _: None, report=lambda _: None)
+        self.assertEqual(self.seen.count(None), 1)
+        self.assertEqual(self.final.read_bytes(), self.body)
+        self.assertFalse(self.part.exists())
+
+    def test_pinned_non_range_corruption_does_not_publish_or_destroy_good_prefix(self):
+        self.enable_segments()
+        self.part.parent.mkdir(parents=True)
+        self.part.write_bytes(self.body[:6])
+        self.final.write_bytes(b"prior")
+
+        def full(req, timeout):
+            return Reply(self.body[:4] + b"x" * 12, 200, **{"Content-Length": "16"})
+
+        with self.assertRaisesRegex(ValueError, "分段"):
+            download.install(self.root, [self.item], upstream_only=True, open_url=full,
+                             sleep=lambda _: None, report=lambda _: None)
+        self.assertEqual(self.part.read_bytes(), self.body[:6])
+        self.assertEqual(self.final.read_bytes(), b"prior")
 
     def test_pinned_range_conflict_preserves_prefix_and_old_target(self):
         self.enable_segments()
@@ -455,6 +806,30 @@ class Downloader(unittest.TestCase):
         self.part.write_bytes(self.body[:4] + b"XXXX" + self.body[8:])
         download.install(self.root, [self.item], upstream_only=True, open_url=self.ranged, report=lambda _: None)
         self.assertEqual(self.seen, ["bytes=4-7"])
+        self.assertEqual(self.final.read_bytes(), self.body)
+
+    def test_model_final_check_repairs_only_block_damaged_after_write(self):
+        self.enable_segments()
+        receipt = self.root.parent / "disk.json"
+        damaged = False
+
+        def damage_once(message):
+            nonlocal damaged
+            if "4/4" in message and not damaged:
+                damaged = True
+                with self.part.open("r+b") as file:
+                    file.seek(4)
+                    file.write(b"XXXX")
+
+        download.install(self.root, [self.item], upstream_only=True, open_url=self.ranged,
+                         receipt=receipt, report=damage_once)
+        self.assertTrue(damaged)
+        self.assertCountEqual(self.seen, ["bytes=0-3", "bytes=4-7", "bytes=4-7", "bytes=8-11", "bytes=12-15"])
+        stats = json.loads(receipt.read_bytes())["files"][0]
+        self.assertEqual(stats["checksum_errors"], 1)
+        self.assertEqual(stats["verified_blocks"], 4)
+        self.assertEqual(stats["partial_reused_bytes"], 0)
+        self.assertEqual(stats["download_written_bytes"], 20)
         self.assertEqual(self.final.read_bytes(), self.body)
 
     def test_incomplete_shared_part_is_not_modified(self):

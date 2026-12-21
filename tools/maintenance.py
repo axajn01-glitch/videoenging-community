@@ -22,7 +22,8 @@ CHECKS = {
     "delivery": "installer/tests/test_build_direct.py installer/tests/test_release_assets.py",
     "fetch": "installer/tests/test_origins.py installer/tests/test_wheel_source.py "
              "installer/tests/test_direct_runtime.py tests/step7_direct.ps1",
-    "setup": "tests/test-uninstall.ps1 tests/step7_preflight.ps1 tests/test_installer_native.py "
+    "setup": "installer/tests/test-setup.ps1 installer/tests/test-setup-ui.ps1 "
+             "installer/tests/test-recovery.ps1 tests/test-uninstall.ps1 tests/step7_preflight.ps1 tests/test_installer_native.py "
              "installer/tests/test-reuse.ps1 installer/tests/test-model-plan.ps1",
     "switch": "tests/test_local_versions.py installer/tests/test-activation.ps1 installer/tests/test-channels.ps1 "
               "installer/tests/test-launch-lock.ps1 installer/tests/test-launch-lock-timeout.ps1 "
@@ -371,6 +372,9 @@ def command(test, extra=()):
 # These PowerShell scripts predate JSON output. Require their actual final
 # assertions, not merely a zero exit code and a line of text.
 PS_MARKERS = {
+    "installer/tests/test-setup.ps1": r"Installer checks passed: [1-9]\d*",
+    "installer/tests/test-setup-ui.ps1": r"WinForms inspect passed\.",
+    "installer/tests/test-recovery.ps1": r"Recovery checks passed: [1-9]\d*",
     "tests/test-uninstall.ps1": (r"(?:SKIP actual hardlink [^\r\n]*\r?\n)?(?:SKIP actual junction [^\r\n]*\r?\n)?"
                                  r"PASS: [1-9]\d* install-removal assertions \([0-9.]+\)\."),
     "tests/step7_direct.ps1": r"Direct installer checks passed: [1-9]\d* \(isolated fixtures only\)",

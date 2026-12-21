@@ -1,13 +1,13 @@
 # 构建 videoenging 1.6.6-rc.23 · Windows x64
 
-## 从 rc.1 公开预览包构建 direct.7
+## 从 rc.1 公开预览包构建 direct.11 自动安装候选包
 
 使用本版本的干净 Git 检出、Python 3.11 或更高版本和 Git。先从 [rc.1 发布页](https://github.com/axajn01-glitch/videoenging-community/releases/tag/v1.6.6-rc.1) 取得原版 Windows ZIP 和 notices ZIP，按旧校验表确认后放入 $previous。保留旧文件。$out 须为空或尚不存在。构建过程离线完成，不执行安装、不下载生产模型。
 
 ```powershell
 $commit = git rev-parse --verify HEAD
 $previous = '.\.videoengine\release-rc\direct.6'
-$out = Join-Path '.\.videoengine\release-rc' "direct.7-$commit"
+$out = Join-Path '.\.videoengine\release-rc' "direct.11-$commit"
 $package = Join-Path $previous 'videoenging-1.6.6-rc.1-direct.6-windows-x64.zip'
 $notices = Join-Path $previous 'videoenging-1.6.6-rc.1-notices.zip'
 python -IBX utf8 installer/build_direct.py --source-commit $commit --from-direct $package --notices $notices --assets --output $out
@@ -16,7 +16,21 @@ python -IBX utf8 tools/verify_delivery.py --assets $out --source-commit $commit
 if ($LASTEXITCODE -ne 0) { throw '附件回读失败。' }
 ```
 
-旧包 SHA-256 为 36723cdd5a7d8526bc78297e70040c6a206d2ae0ff7b7bbb78a04f0c22ae394e。沿用已锁定的启动器、运行组件取得计划和库存。更新许可附件的自有程序版本及校验索引，第三方原文不变。构建器只从已提交的源码读取应用内容。交付时另行确认 SHA256-DIRECT.txt、分支和标签，保留公开预览标记。首次安装与硬件验证范围见 [安装指南](INSTALL.md)。
+旧包 SHA-256 为 36723cdd5a7d8526bc78297e70040c6a206d2ae0ff7b7bbb78a04f0c22ae394e。沿用已锁定的启动器、上游压缩包、运行组件清单和库存。与 direct.10 相比，`runtime-plan.json` 更新四个获取脚本摘要。运行组件的分组、上游地址和文件校验值保持不变。安装器仍按 uv 的规则补齐原始归档缺少的 `BUILD` 和 `Lib/EXTERNALLY-MANAGED`，再以原有的 2,316 项文件组校验。更新许可附件的自有程序版本及校验索引，第三方原文不变。构建器只从已提交的源码读取应用内容。交付时另行确认 SHA256-DIRECT.txt、分支和标签，保留公开预览标记。首次安装与硬件验证范围见 [安装指南](INSTALL.md)。
+
+<a id="direct11"></a>
+## direct.11 的安装架构和故障恢复
+
+| 环节 | 正常路径和验证 | 故障处理 |
+| --- | --- | --- |
+| 启动和检查 | 保留已锁定的 x64 Setup.exe。独立 WinForms 窗口派发 Inspect 和 Install 子进程。读取通道、用户入口、登记、卷、权限、路径、显卡驱动、内存、暂存空间、模型清单和旧文件 | 目录或通道冲突、忙碌、缺少系统 tar、驱动或许可不符均停止。点击安装后再持有目录锁和通道锁重新核对 |
+| 系统和私有环境 | 未激活槽内解压锁定 CPython，补两个 uv 标记。已批准的上游提供 75 个预编译 wheel、工作流和文本引擎。按路径、成员及分组摘要复核，不调用系统 pip。微软运行库缺项须独立授权 | 重新取得损坏归档，重建受影响的组件。只有保留来源与内容凭证的旧文件可供核对。先做扩展载入探针，6 GB 另做兼容修复和运算探针 |
+| 下载和部署 | 在模型下载前检查 FFmpeg 来源。按缺项选择获准的模型来源。先核对分段再检查完整 SHA-256。旧版的断点只能读，组件先复制到私有暂存。GitHub 源码 ZIP 以成员清单与组摘要为准 | 断网、响应不全或慢速时分段、换源或退避等待。首次等待 1 秒，最长单次 60 秒，单轮累计休眠最多 600 秒，请求用时另计。范围错位不拼接。暂停保留断点。仅从上游模式排除外部缓存与模型镜像 |
+| 进度和恢复 | 每槽 state/install-task.json 保存清单指纹、目录、版本、阶段、检查、资源、断点、失败和恢复状态。逐文件传输收据与实际 .part 文件提供阶段内进度。每次恢复前归档上次记录，按当前文件复验 | 崩溃后根据通道的 setup 记录找回目录。进度记录不能充当校验凭证。旧版未登记的自选目录须在新版中选择一次。下载量按缺失项估算，wheel 以展开字节估计，源码 ZIP 用上限，安装卷额外保留暂存和制作空间 |
+| 自检和切换 | 核对应用、FFmpeg 和运行组件。生成并核实本机短片、回执及视频 SHA-256。重新检查制作状态和工作区身份，持切换锁更新入口。预览通道使用独立开始菜单和用户级卸载登记 | 同版重建用 .fix 下的独立版本目录。通过自检才交换目录，保留 .prior-* 原件。切换异常恢复原槽。若在两次改名之间断电，下一次启动按事务和旧回执还原原槽。登记冲突保留已有项 |
+| 离线运行与卸载 | 已完成安装由 VIDEOENGINE.exe 加载私有环境和本地模型。检查与修复、更新、卸载沿用原项目位置和通道保护 | 默认保留项目、作品、模型、运行组件与资料。原始回执、失败样本、旧备份不得当作本轮成功证明 |
+
+复验入口包括 installer/tests/test-recovery.ps1、test-setup-ui.ps1、test-direct-media.ps1 与 test-incremental.ps1。使用维护工具的 --component-archive 仅抽查本地已核验的 ClipProj。可另在隔离临时目录中设置 VIDEOENGING_ORIGIN_ARCHIVE 和 VIDEOENGING_COMPONENT_ARCHIVE 为匹配的历史原包，单独运行 installer/tests/test_origins.py 做额外对照。勿把历史原包加入交付目录。
 
 ## 历史私有整包复现方法
 

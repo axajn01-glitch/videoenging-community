@@ -26,6 +26,19 @@ BOOT=base.LICENSE_FILES | set(base.BOOT_FILES) | DIRECT | EXTRA | {'installer/bu
 TESTS={'installer/tests/'+f for f in ('test_direct_runtime.py','test_wheel_source.py','check_wheel_records.py','test_origins.py')}
 ADDED=TESTS | NEW_APPLICATION | {'tests/step7_direct.ps1','installer/build_direct.py','tools/verify_delivery.py',
                'videoengine/publishing.py','web/favicon.svg'}
+# Explicit upgrade surface relative to the pinned direct.6 input.
+# The source and application fingerprints also cover the retry changes on these paths.
+PROGRESS_EDITS = {
+    "installer/direct/bootstrap.ps1",
+    "installer/direct/direct_runtime.py",
+    "installer/direct/wheel_source.py",
+    "installer/download.py",
+    "installer/tests/test_direct_runtime.py",
+    "installer/tests/test_wheel_source.py",
+    "installer/tests/test-setup-ui.ps1",
+    "tests/step7_direct.ps1",
+    "tests/test_installer_download.py",
+}
 MAINTENANCE={
     "README.md",
     "installer/BUILD.md",
@@ -33,10 +46,13 @@ MAINTENANCE={
     "installer/THIRD_PARTY.md",
     "installer/build_direct.py",
     "installer/build_release.py",
+    "installer/direct/origins.py",
+    "installer/tests/test_origins.py",
     "installer/licenses/DELIVERY/COMPONENTS.csv",
     "installer/licenses/DELIVERY/README.md",
     "installer/licenses/DELIVERY/SHA256.txt",
     "installer/setup-core.ps1",
+    "installer/setup.ps1",
     "installer/setup-ui.ps1",
     "tools/uninstall/Uninstall-VIDEOENGINE.ps1",
     "tools/verify_delivery.py",
@@ -52,7 +68,7 @@ MAINTENANCE={
     "web/index.html",
     "web/styles.css",
     "工作步骤.md",
-}
+} | PROGRESS_EDITS
 
 
 def git(*a):

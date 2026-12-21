@@ -15,10 +15,13 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import time
+import uuid
 import zipfile
+import zlib
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
-from urllib.request import HTTPRedirectHandler, Request, build_opener
+from urllib.request import HTTPRedirectHandler, build_opener
 
 HERE = Path(__file__).resolve().parent
 META = json.loads((HERE / "origins.json").read_bytes())
@@ -27,6 +30,19 @@ VC = "msvc-x64-14.44.35211"
 LLAMA = "llama-b12669"
 BLOCK = 1024 * 1024
 MAX_SOURCE_ZIP = 128 * BLOCK
+
+
+def retry_locked(action, transfer=None):
+    """Retry only known Windows sharing violations, preserving all other errors."""
+    for attempt in range(4):
+        try:
+            return action()
+        except OSError as exc:
+            if getattr(exc, "winerror", None) not in (32, 33) or attempt == 3:
+                raise
+            if transfer:
+                transfer.check_pause()
+            time.sleep(1 + attempt)
 
 
 def _regular(path):
@@ -127,62 +143,62 @@ def _archive_hash(path, item):
         raise ValueError(f"Invalid upstream source ZIP size: {path.name}")
 
 
-def _acquire(downloads, item, online):
-    # GitHub source ZIP metadata may change. Source members, paths and full
-    # SHA-256 group hashes are mandatory even with the original ZIP in cache.
+def _acquire(downloads, item, online, transfer=None, *, repair=False):
+    # GitHub ZIP wrappers may change. Mandatory content verification happens before _publish.
     filename = (f'{item["repo"].split("/")[-1]}-{item["ref"]}.zip'
                 if "ref" in item else unquote(urlsplit(item["url"]).path.split("/")[-1]))
     target = _path(downloads, filename)
     partial = _path(downloads, filename + ".part")
-    if not target.exists():
+    limit = item.get("bytes", MAX_SOURCE_ZIP)
+
+    if online:
+        # The isolated, offline --python-only bootstrap must not import adjacent modules.
+        if __package__:
+            from . import wheel_source as transport
+        else:
+            import wheel_source as transport
+    if target.exists():
+        try:
+            _archive_hash(target, item)
+            return target
+        except ValueError:
+            if not (online and repair):
+                raise
+            if transfer:
+                transfer.update("repair")
+            transport.quarantine(target)
+    for attempt in range(2 if online and repair else 1):
         start = partial.stat().st_size if partial.exists() else 0
-        limit = item.get("bytes", MAX_SOURCE_ZIP)
-        # The process may have stopped after the last byte, before the rename.
-        # Only a pinned archive can be recovered offline by its size and SHA-256.
         if not online and not ("sha256" in item and start == limit):
             raise FileNotFoundError(f"Offline. Missing upstream archive: {filename}")
+        if start > limit and online and repair:
+            transport.quarantine(partial)
+            start = 0
         if start > limit:
             raise ValueError(f"Invalid partial download: {filename}")
-        if start < limit:
+        if start < limit and not ("ref" in item and start and zipfile.is_zipfile(partial)):
             downloads.mkdir(parents=True, exist_ok=True)
-            req = Request(_url_ok(item["url"]), headers={"Accept-Encoding": "identity"})
-            if start:
-                req.add_header("Range", f"bytes={start}-")
-            with build_opener(_GithubRedirect()).open(req, timeout=60) as src:
-                _url_ok(src.geturl())
-                expected = item.get("bytes")
-                length = src.headers.get("Content-Length")
-                if src.status == 200:
-                    start = 0  # Upstream does not implement Range.
-                elif src.status == 206 and start:
-                    match = re.fullmatch(r"bytes (\d+)-(\d+)/(\d+)", src.headers.get("Content-Range", ""))
-                    if (not match or int(match[1]) != start or not start < int(match[3]) <= limit
-                            or int(match[2]) + 1 != int(match[3])
-                            or (expected is not None and int(match[3]) != expected)):
-                        raise ValueError(f"Unexpected Range response: {filename}")
-                    expected = int(match[3])
-                else:
-                    raise ValueError(f"Unexpected Range response: {filename}")
-                if length is not None:
-                    if (not re.fullmatch("[0-9]+", length) or not 0 < int(length) <= limit - start
-                            or (expected is not None and int(length) + start != expected)):
-                        raise ValueError(f"Unexpected Range or Content-Length: {filename}")
-                    expected = start + int(length)
-                with partial.open("ab" if start else "wb") as out:
-                    size = start
-                    while chunk := src.read(BLOCK):
-                        size += len(chunk)
-                        if size > (expected or limit):
-                            raise ValueError(f"Upstream file too large: {filename}")
-                        out.write(chunk)
-                    if expected is not None and size != expected:
-                        raise OSError(f"Short upstream download: {filename}")
-        _archive_hash(partial, item)
-        if "ref" in item and not zipfile.is_zipfile(partial):
-            raise ValueError(f"Upstream ZIP incomplete: {filename}")
+            transport._acquire_bytes([item["url"]], partial, build_opener(_GithubRedirect()),
+                                     _url_ok, limit, transfer, known=item.get("bytes", 0),
+                                     checksum=item.get("sha256"))
+        if transfer:
+            transfer.update("check")
+        try:
+            _archive_hash(partial, item)
+            if "ref" in item and not zipfile.is_zipfile(partial):
+                raise ValueError(f"Upstream ZIP incomplete: {filename}")
+        except ValueError:
+            if not (online and repair):
+                raise
+            transport.quarantine(partial)
+            if attempt:
+                raise
+            if transfer:
+                transfer.update("repair")
+            continue
         partial.rename(target)
-    _archive_hash(target, item)
-    return target
+        _archive_hash(target, item)
+        return target
 
 
 def _python_members(archive):
@@ -206,8 +222,13 @@ def _python_members(archive):
                 raise ValueError("CPython tar contents exceed the approved size")
             with bundle.extractfile(entry) as f:
                 table[rel] = f.read()
-    # uv records the standalone release number in the installed environment.
+    # The lock describes a uv installation. The standalone archive omits
+    # these two files. Keep any supplied bytes for full group verification.
     table.setdefault("BUILD", META["cpython"]["version"].split("+")[1].encode("ascii"))
+    table.setdefault("Lib/EXTERNALLY-MANAGED", (
+        b"[externally-managed]\n"
+        b"Error=This Python installation is managed by uv and should not be modified.\n"
+    ))
     if set(table) != expected:
         raise ValueError(f"Missing CPython files: {sorted(expected-set(table))[:3]}")
     for rel in cfg["files"]:
@@ -291,28 +312,46 @@ ConvertTo-Json -Compress -InputObject @($result)
     return {"strategy": "system-v14", "system": entries}
 
 
-def _on_disk(root, group):
+def _on_disk(root, group, transfer=None):
+    checked = 0
     for name in _members(group):
         p = _path(root, name)
         if p.stat().st_size > TARGETS[group]["lock"]["bytes"]:
             raise ValueError(f"Oversize staged file: {name}")
-        yield name, p.read_bytes()
+        data = p.read_bytes()
+        if transfer:
+            checked += len(data)
+            transfer.update("check", checked, TARGETS[group]["lock"]["bytes"])
+        yield name, data
 
 
-def _publish(root, group, rows):
+def _publish(root, group, rows, transfer=None, *, repair_root=None):
     # Verify all bytes in memory before writing any member. Only one group is
     # resident (~52 MB maximum). Never overwrite conflicting staged contents.
+    total = TARGETS[group]["lock"]["bytes"]
+    done = 0
+    if transfer:
+        transfer.update("unpack", done, total)
     checked = list(rows)
     _digest(checked, group)
-    pending = []
+    pending, damaged = [], []
     for name, data in checked:
         dest = _path(root, name)
         if dest.exists():
             if dest.stat().st_size != len(data) or dest.read_bytes() != data:
-                raise ValueError(f"Unexpected existing staged file: {name}")
+                if repair_root is None or not dest.is_file():
+                    raise ValueError(f"Unexpected existing staged file: {name}")
+                damaged.append(dest)
+                pending.append((name, data))
+                continue
+            done += len(data)
             continue
         pending.append((name, data))
     # Discover conflicts anywhere in this group before materializing the first file.
+    for dest in damaged:
+        if transfer:
+            transfer.update("repair")
+        dest.rename(_path(repair_root, "damaged-" + uuid.uuid4().hex))
     for name, data in pending:
         dest = _path(root, name)
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -325,9 +364,13 @@ def _publish(root, group, rows):
         except BaseException:
             Path(temp.name).unlink(missing_ok=True)
             raise
+        if transfer:
+            done += len(data)
+            transfer.update("unpack", done, total)
 
 
-def prepare(root, downloads, *, online=False, crt=None, python_only=False):
+def prepare(root, downloads, *, online=False, crt=None, python_only=False, transfer=None,
+            repair=False, verify_only=False):
     """Stage locked non-wheel files. Return measured results, never activate."""
     _check_lock()
     root, downloads = _directory(root), _directory(downloads)
@@ -335,32 +378,52 @@ def prepare(root, downloads, *, online=False, crt=None, python_only=False):
         raise ValueError("Use separate staging and download directories")
     sources = {s["name"]: s for s in META["sources"]}
     sources["wan-comfy"] = sources["h3-comfy"]
+    sources.update({"cpython": META["cpython"], LLAMA: META["llama"]})
     result = {}
     if not python_only and crt is None:
         # App-local VC copies (except the two signed, fixed CPython files)
         # would shadow system VC. Reject a stage containing such copies.
         if any(_path(root, name).exists() for name in _members(VC)):
             raise ValueError("App-local CRT conflicts with system-v14 mode")
+        if transfer:
+            transfer.begin(VC, 1, len(TARGETS))
         result[VC] = _system_vc()
     groups = ["cpython"] if python_only else list(TARGETS)
     for group in groups:
         if group in result:
             continue
+        if transfer:
+            transfer.begin(group, len(result) + 1, len(groups))
         try:
-            result[group] = _digest(_on_disk(root, group), group)
+            result[group] = _digest(_on_disk(root, group, transfer), group)
             continue
         except FileNotFoundError:
-            pass
-        if group == "cpython":
-            rows = _python_members(_acquire(downloads, META["cpython"], online))
-        elif group == LLAMA:
-            rows = _zip_members(_acquire(downloads, META["llama"], online), group)
-        elif group == VC:
+            if verify_only:
+                raise
+        except ValueError:
+            if not repair or verify_only:
+                raise
+        if group == VC:
             rows = _crt_members(_directory(crt))
         else:
-            rows = _zip_members(_acquire(downloads, sources[group], online), group)
-        _publish(root, group, rows)
-        result[group] = _digest(_on_disk(root, group), group)
+            for attempt in range(2):
+                path = _acquire(downloads, sources[group], online, transfer, repair=repair)
+                try:
+                    rows = list(_python_members(path) if group == "cpython" else _zip_members(path, group))
+                    _digest(rows, group)
+                    break
+                except (ValueError, zipfile.BadZipFile, EOFError, zlib.error, NotImplementedError, RuntimeError):
+                    # Only the ZIP wrapper of a source checkout is unpinned. A differing
+                    # projection from a SHA-pinned binary is a hard incompatibility.
+                    if not (online and repair and "ref" in sources[group]):
+                        raise
+                    path.rename(_path(downloads, "damaged-" + uuid.uuid4().hex))
+                    if attempt:
+                        raise
+                    if transfer:
+                        transfer.update("repair")
+        _publish(root, group, rows, transfer, repair_root=downloads if repair else None)
+        result[group] = _digest(_on_disk(root, group, transfer), group)
     return result
 
 
@@ -370,9 +433,10 @@ def main():
     p.add_argument("--downloads", type=Path, required=True)
     p.add_argument("--online", action="store_true")
     p.add_argument("--python-only", action="store_true")
+    p.add_argument("--repair", action="store_true", help="Recover only a locked inactive installer slot")
     p.add_argument("--crt", type=Path, help="Explicit, authorized local VS 2022 VC143.CRT directory")
     args = p.parse_args()
-    results = prepare(**vars(args))
+    results = retry_locked(lambda: prepare(**vars(args)))
     print(json.dumps(results, ensure_ascii=True, separators=(",", ":")))
 
 

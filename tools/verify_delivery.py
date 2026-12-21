@@ -19,7 +19,7 @@ NOTICES_SHA = "9b576673274c5a060f52024dc195deed172eb5fbb94f1b2f940997c54722653d"
 SETUP_SHA = "3f566baedd6251fe9289a2e356c97dd2da53e3937beff9b31b4aeeda10400aa0"
 DIRECT6_SHA = "36723cdd5a7d8526bc78297e70040c6a206d2ae0ff7b7bbb78a04f0c22ae394e"
 VERSION = "1.6.6-rc.23"
-REVISION = "direct.7"
+REVISION = "direct.11"
 HISTORICAL = {}
 # Release metadata, reviewed packaging tools and Windows setup/uninstall changes since ea9affc.
 REVIEWED_EDITS = {
@@ -160,10 +160,11 @@ NEW_SOURCE = {
     "web/shot-review.css",
     "web/shot-review.js",
 }
-APP_FINGERPRINT = "c491bc9cb1c6884f2f1ac2e8dea8a28626eca7b44fc73e2d07c1659b3b087f04"
-SOURCE_FINGERPRINT = "78ee8d679440d62572ed12ec103108ec98dc5a71ea9cd07ecb15829757fd17fe"
+# Both fingerprints cover the exact bytes of acquisition scripts and their tests.
+APP_FINGERPRINT = "c35f92e06d688b6209904bbd5895f09bd1dcb1330d7fdd0bbd60cb35f332f431"
+SOURCE_FINGERPRINT = "d4da40d2b13e76b12aa5d93577c977749a618faaf4b95e543ee33170708e2e6c"
 OUTER_NAMES_SHA = "6fc0674eefdd6289ac1ece41f948f0e7873c6103001d019e2ce01f3ea886834f"
-PLAN_SHA = "e778871ac9b8caac7b1d40c8b25629cae0d9eddbee13662f10acd5f5b5703f42"
+PLAN_SHA = "31bea16ad3e38462f45a854242d8915187ab44da11393a9a15fce94e21ab458d"
 MAX_ARCHIVE = 32 * 1024**2  # small direct media only, not the full runtime
 DIRECT_FILES = {"installer/direct/" + name for name in (
     "bootstrap.ps1", "origins.py", "origins.json", "ORIGINS.md", "wheel_source.py",
@@ -319,7 +320,7 @@ def verify_plan(plan, app, files):
 
 
 def check_plan_baseline(plan):
-    # No acquisition inputs (including the notice) changed since direct.5.
+    # Progress reporting changes helper digests only. The component inventory remains locked.
     check(sha(plan) == PLAN_SHA, "unreviewed runtime acquisition plan")
 
 
@@ -345,15 +346,17 @@ def guide(proof):
     commit = proof["source_commit"]
     return f"""# videoenging {VERSION} · Windows x64 · {REVISION}
 
-这是 Windows x64 公开体验版（Pre-release）。现有用户继续从开始菜单的 VIDEOENGINE 打开原工作区。
-本次加入分镜画布、镜头接续、剪辑对照、外观与交互动效。请勿覆盖原安装。
+direct.11 使用岩灰·冰蓝安装窗口。完整解压后双击 Setup.exe，选择安装位置，核对地区与使用权、阅读并确认协议，点击「立即安装」。需要微软系统组件时，先授权并完成微软窗口中的确认。自检通过后点击「启动软件」。
+
+**之前装到一半**　保留旧目录，用新版在原位置继续。安装器核对 direct.7–10 的原件和可验证断点，不用运行修复脚本。临时断网后自动重试，服务器返回正确范围（Range）才接续。进度按阶段和文件分别显示。遇到文件异常可用「检查与修复」。
+保留 direct.8 对 Lib/EXTERNALLY-MANAGED 的修复。
 
 新电脑请准备 Windows x64、支持的 NVIDIA 独显、系统 tar.exe 和微软签名的 VC++ v14 x64 14.44.35211.0 或以上版本。安装完成后，从「VIDEOENGINE 测试版」进入，播放「安装自检」。
 
 卸载前先保存工作并退出工作台。从 Windows「设置 → 应用 → 已安装的应用」选择「videoenging 测试版」卸载，或在开始菜单打开「卸载 videoenging 测试版」。默认保留项目、成片、模型和运行组件。若系统没有列出该应用，请用安装包内的 tools/uninstall/Uninstall-VIDEOENGINE.cmd。
 
-1. 在版本页下载 Windows ZIP 和 SHA256-DIRECT.txt。使用 PowerShell 的 `Get-FileHash -Algorithm SHA256` 比较同名文件摘要，不一致时停止。
-2. 阅读源码包中的 installer/INSTALL.md、installer/THIRD_PARTY.md 和两份 MiniMax 许可，尤其是第 V 节和附件 A。先确认适用地区、用途、联网来源和授权。
+1. 安装只需 Windows ZIP。可选核验请另取同一候选包的 SHA256-DIRECT.txt，使用 PowerShell 的 `Get-FileHash -Algorithm SHA256` 比较同名文件摘要，不一致时停止。
+2. 阅读安装窗口中的第三方说明和两份 MiniMax 许可，尤其是第 V 节和附件 A。先确认适用地区、用途、联网来源和授权。
 3. 完整解压 videoenging-{VERSION}-{REVISION}-windows-x64.zip 至可写的短路径，进入 VIDEOENGINE-Windows-x64，双击 Setup.exe。请勿单独移动 EXE。预览安装不接管正式入口。
 4. 首次安装建议预留至少 100 GiB 及额外创作空间。核对可复用文件后，经同意联网取得缺项并自检。准备完成后可离线创作。未在全新电脑上复验本版首次联网安装至成片的完整流程。
 5. 每位创作者先核对所在地、用途和第三方权利，再自行确认协议。欧盟、英国、韩国和美国不在社区许可范围内，模型及其输出的使用和展示均受限制。无法确认时停止使用。
@@ -362,7 +365,7 @@ def guide(proof):
 MIT 仅覆盖自有代码。许可附件为 {NOTICES}。介质不含完整运行包、FFmpeg 套件或 13 项生成权重。
 确认 W006、W007 相应来源与授权后才可取得，无法确认时停止。不要混入旧分卷、安装槽或个人项目。实际验收范围与未覆盖的环境见源码包中的 docs/management/STATUS.md。
 
-[源码提交 {commit}](https://github.com/axajn01-glitch/videoenging-community/commit/{commit})
+源码提交 `{commit}`
  · manifest.json SHA-256 `{proof['manifest_sha256']}`
 """.encode("utf8")
 
@@ -404,7 +407,7 @@ def verify(outer, notices):
     app = read_zip(files["app.zip"], direct=True)
     if revision == REVISION:
         review_application(app)
-        for path in ("installer/setup-core.ps1", "installer/setup-ui.ps1", "installer/uninstall-entry.ps1",
+        for path in ("installer/setup.ps1", "installer/setup-core.ps1", "installer/setup-ui.ps1", "installer/uninstall-entry.ps1",
                      "tools/uninstall/Uninstall-VIDEOENGINE.cmd", "tools/uninstall/Uninstall-VIDEOENGINE.ps1"):
             check(path in files and files[path] == app[path], "uninstaller or setup mismatch " + path)
         check_plan_baseline(plan)
