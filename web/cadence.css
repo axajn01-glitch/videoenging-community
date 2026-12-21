@@ -1,0 +1,91 @@
+.db-board .cd-tap {
+  flex: 1 1 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--db-edge);
+  border-radius: 14px;
+  background: #151c25;
+  font-variant-numeric: tabular-nums;
+}
+.db-board .cd-tap .db-row:last-child > :nth-last-child(2) { margin-left: auto }
+.db-board .cd-pad {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 62px;
+  margin: 0;
+  border: 1px solid #6598b9;
+  border-radius: 10px;
+  color: #d8ecff;
+  background: linear-gradient(90deg, transparent, #182e42 34% 66%, transparent),
+    radial-gradient(#92c9f566 1px, transparent 1.2px) center / 11px 11px, #112030;
+  font-size: 14px;
+  font-weight: 600;
+  touch-action: manipulation;
+}
+.db-board .cd-pad:focus-visible, .db-board .cd-rows input:focus-visible,
+.cd-budget summary:focus-visible { outline: 2px solid #a7d8ff; outline-offset: 2px }
+.db-board .cd-pad[aria-disabled="true"] { border-color: var(--db-edge); color: var(--db-sub) }
+.db-board .cd-pad:active { background: #244363 }
+.cd-trace {
+  position: absolute;
+  z-index: -1;
+  inset: -50% 5%;
+  opacity: 0;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #9edfff08 40%, #74beff66 55%, transparent 72%);
+  pointer-events: none;
+}
+.cd-rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
+  gap: 7px;
+}
+.cd-rows:empty { display: none }
+.db-board .cd-rows label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 6px 10px;
+  font-size: 12px;
+  color: var(--db-sub);
+  border-radius: 8px;
+  border-left: 2px solid #99d4ff;
+  background: var(--db-wash);
+}
+.db-board .cd-rows input {
+  flex: 1;
+  min-width: 0;
+  width: 6em;
+  padding: 3px;
+  border-radius: 4px;
+  border: 1px solid var(--db-edge);
+  color: var(--ink, white);
+  background: #12171e;
+  font: inherit;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.cd-budget {
+  margin-block: 10px 14px;
+  border-block: 1px solid #c7dfff1c;
+  color: #c8d8e9;
+  font-size: 13px;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.cd-budget summary { padding-block: 9px; color: #b4d9f7; cursor: pointer }
+.cd-budget summary:hover { color: #e0f3ff }
+.cd-budget dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: .4em 1em;
+  margin: 2px 0 12px;
+}
+.cd-budget dt { color: #a8b6c9 }
+.cd-budget dd { margin: 0 }
+.cd-budget .cd-note { color: #f0ca90 }

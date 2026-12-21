@@ -1,0 +1,64 @@
+/* Scope every rule to the reusable workbench dialog. */
+#desk[data-panel="film-branches"] {
+  width:min(940px,95vw); max-height:93dvh; padding:0;
+  background:#14171d; color:var(--ink); border-color:#343b46;
+}
+#desk[data-panel="film-branches"] .dialog-head {padding:13px 20px; margin:0; border-bottom:1px solid var(--line)}
+.fb-layout {display:grid; grid-template-columns:226px minmax(0,1fr); line-height:1.5; overflow-wrap:anywhere}
+.fb-tree {background:#101319; border-right:1px solid var(--line); padding:20px 14px; min-width:0}
+.fb-tree h3 {margin:0 0 13px 5px; color:#c4cedc}
+.fb-versions {display:flex; flex-direction:column; gap:7px; overflow:auto; padding:4px; max-height:calc(93dvh - 150px)}
+.fb-version,.fb-option {position:relative; display:grid; gap:4px; padding:10px; text-align:left;
+  border-radius:9px; background:#1a1e25; border:1px solid #2b323c; min-width:0}
+.fb-version {flex-shrink:0}
+.fb-take {display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:12px; color:#c8d3e0}
+.fb-version[data-branch]:before {
+  content:""; position:absolute; left:-10px; top:-8px; width:9px; height:calc(50% + 8px);
+  border:solid #425366; border-width:0 0 1px 1px; border-bottom-left-radius:4px;
+}
+.fb-version-head,.fb-row {display:flex; align-items:center; flex-wrap:wrap; gap:8px}
+.fb-version-head {justify-content:space-between}
+.fb-version-head span,.fb-layout small,.fb-option span,.fb-scope {font-size:12px; color:var(--muted)}
+.fb-version-head .fb-adopted,.fb-notice {color:var(--accent)}
+.fb-layout strong {font-weight:550}
+.fb-layout button:not(:disabled):hover {background:#26313e}
+.fb-layout button[aria-pressed=true] {background:#1e3142; border-color:#83b8df; color:#bde4ff}
+.fb-layout button[aria-pressed=true] :is(small,span) {color:#c7ddef}
+.fb-details {display:flex; flex-direction:column; min-width:0; padding:18px 20px; gap:13px}
+.fb-layout .fb-details p {margin:0}
+.fb-row h3 {margin:0 auto 0 0}
+.fb-layout :is(.fb-action,.fb-primary,select) {font-size:13px; line-height:1.35; border:1px solid #39414d;
+  background:#222832; padding:8px 12px; border-radius:8px; max-width:100%}
+.fb-layout select {cursor:pointer}
+.fb-layout .fb-primary {background:#b0ddff; color:#10273b; font-weight:600; border-color:transparent; margin-left:auto}
+.fb-layout .fb-primary:not(:disabled):hover {background:#c6e7ff}
+.fb-source {display:grid; grid-template-columns:minmax(0,44%) minmax(0,1fr); gap:16px; align-items:center}
+.fb-source video {background:#080a0d; width:100%; aspect-ratio:16/10; border-radius:10px; object-fit:contain}
+.fb-original {max-height:175px; overflow:auto}
+.fb-layout .fb-original p {margin-top:5px; white-space:pre-wrap}
+.fb-tabs {display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px}
+.fb-option span {min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.fb-work {display:grid; grid-template-columns:minmax(0,1fr); gap:9px; min-width:0}
+.fb-work label {display:block; min-width:0; font-size:13px; color:#c3cedb}
+.fb-work .fb-row {align-items:flex-end}
+.fb-work .fb-row label {flex:1 1 230px}
+.fb-work textarea {display:block; margin-top:6px; width:100%; font-size:14px; line-height:1.5; resize:vertical;
+  color:#f1f4fa; border-radius:9px; padding:8px 11px; background:#0f1218; border:1px solid #323a46}
+.fb-notice {font-size:13px}
+.fb-notice:empty {display:none}
+.fb-layout .fb-warning {color:#f1c484}
+.fb-layout [aria-pressed=true] .fb-adopted {color:#9de6cd}
+@media(max-width:760px) {
+  .fb-layout {display:block}
+  .fb-tree {padding:10px 12px; border-right:0; border-bottom:1px solid var(--line)}
+  .fb-tree h3 {margin-bottom:5px}
+  .fb-versions {flex-direction:row}
+  .fb-version {flex:0 0 150px; margin-inline-start:0!important}
+  .fb-version[data-branch]:before {display:none}
+  .fb-details {padding:14px}
+  .fb-source {grid-template-columns:minmax(0,1fr); gap:7px}
+  .fb-source video {max-height:230px}
+  .fb-tabs {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fb-work textarea {font-size:16px}
+  .fb-layout :is(.fb-action,.fb-primary,select) {min-height:42px}
+}

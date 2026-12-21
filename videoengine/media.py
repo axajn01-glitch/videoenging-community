@@ -391,6 +391,9 @@ def _motion_text(shot, beat_index=None):
                   or shot.get("video_prompt") or shot.get("motion_prompt") or shot.get("prompt") or shot.get("title"))
     if not isinstance(action, str):
         raise ValueError("镜头缺少动作描述。")
+    if not shot.get("_legacy_motion"):
+        from .planner import picture_action
+        action = picture_action(action)
     action = re.sub(r"^[^。！？：:]{1,12}[：:]", "", action.strip())
     # Older saved plans have no separate action-only translation. Avoid prompting
     # a repeated opening pose when the confirmed action explicitly reverses it.
@@ -405,6 +408,8 @@ def _motion_text(shot, beat_index=None):
                                            part, re.I)), "")
         if directive:
             action = action.rstrip("。 .") + (". " if action.isascii() else "。") + directive
+    if shot.get("handoff_motion"):
+        action += " " + shot["handoff_motion"]
     return action
 
 
@@ -1187,7 +1192,7 @@ def _render(shot, project_dir, reference, progress, lock, reference_only, previo
             if donor and backend == "h3":
                 raise ValueError("H3 单首帧方案不能续用 Wan 的第一段动作，请整镜重拍或选择 Wan。")
             receipt = {"request": signature, "seed": seed, "created_at": time.time(),
-                       "video_backend": backend}
+                       "video_backend": backend, "motion_scope": "shot_only"}
             write_json(receipt_path, receipt)
         if receipt.get("state") == "completed":
             outputs = {role: dest / receipt[role]["file"] for role in ("reference", "first_frame", "video")}
@@ -1195,6 +1200,9 @@ def _render(shot, project_dir, reference, progress, lock, reference_only, previo
                 outputs["model_first_frame"] = dest / receipt["model_first_frame"]["file"]
             if all(path.is_file() and _sha(path) == receipt[role]["sha256"] for role, path in outputs.items()):
                 return {**{role: path.name for role, path in outputs.items()}, "receipt": receipt_path.name}
+        if "motion_scope" not in receipt:
+            # A pending pre-upgrade request must still reconstruct its exact graph.
+            shot = dict(shot, _legacy_motion=True)
         use_h3 = receipt.get("video_backend", "wan") == "h3"
         # A supplied single-shot opening can be prepared without loading Wan.
         if not use_h3 or (not prior_take and ((_sequence(shot) and not shot.get("selected_frame")) or source is None)):
@@ -1244,7 +1252,8 @@ def _render(shot, project_dir, reference, progress, lock, reference_only, previo
         if reference_only:
             return result
         from . import performance_timing
-        timed_pose = performance_timing.timing(shot) if use_h3 and not timed_retake else None
+        linked_opening = (shot.get("selected_frame") or {}).get("handoff")
+        timed_pose = performance_timing.timing(shot) if use_h3 and not timed_retake and not linked_opening else None
         response_frame = None
         if use_h3:
             if api:

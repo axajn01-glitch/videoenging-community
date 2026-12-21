@@ -82,6 +82,11 @@ class RoughCutExport(unittest.TestCase):
         files = assemble(self.plan, self.sources, self.dest, title="门外")
         edit = json.loads((self.dest / files["receipt"]).read_text(encoding="utf-8"))
         movie = self.dest / files["video"]
+        tags = json.loads(subprocess.check_output([
+            "ffprobe", "-v", "error", "-show_entries", "format_tags=title,comment", "-of", "json",
+            str(movie)]))["format"]["tags"]
+        self.assertEqual(tags["title"], "门外")
+        self.assertEqual(tags.get("comment"), "本作品含 AI 生成内容")
         self.assertEqual(edit["output_frames"], 32)
         self.assertEqual(edit["duration_seconds"], 2)
         self.assertEqual([s["in_frame"] for s in edit["shots"]], [2, 2])
@@ -173,6 +178,15 @@ class RoughCutExport(unittest.TestCase):
             return subprocess.check_output(["ffmpeg", "-v", "error", "-i", str(folder / files["video"]),
                     "-map", "0:a:0", "-f", "s16le", "pipe:1"])
         self.assertEqual(pcm(self.dest), pcm(dest))
+
+    def test_one_shot_recut_respects_legacy_ambience_until_full_recut(self):
+        assemble(self.plan,self.sources,self.dest,title="原片")
+        plan = dict(self.plan, creator_notes=[dict(content="全片有放映机声")])
+        for picked in ([1], [1,2]):
+            folder = self.base / ("scope"+str(len(picked)))
+            assemble_revision(plan,self.sources,folder,title="重剪",source_dir=self.dest,changed_indices=picked)
+            tracks=json.loads((folder/"edit.json").read_bytes())["shots"]
+            self.assertEqual(["projector" in t["sound"] for t in tracks],[len(picked)==2]*2)
 
     def test_retake_keeps_cut_sound_and_flip_when_previous_shot_length_changes(self):
         base_plan = dict(self.plan, horizontal_flip=True)

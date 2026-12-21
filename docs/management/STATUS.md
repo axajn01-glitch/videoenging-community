@@ -2,6 +2,18 @@
 
 <a id="next"></a>
 
+<a id="rc23-source"></a>
+## 2026-12-21 · 1.6.6-rc.23 开发源码
+
+相对 [rc.1 源码](https://github.com/axajn01-glitch/videoenging-community/commit/486c1f1ce47de97d150db0f7b884986262c3fbdc)，本次更新工作台、分镜、剪辑、审片、外观、相关测试和维护工具。此处记录源码检查，Windows 体验版和安装须知仍对应下方的 rc.1。
+
+| 核对项 | 结果 |
+| --- | --- |
+| 前端 | Node.js 24.16.0，15 个测试文件，281 项通过，0 项跳过。 |
+| Python 专项 | 79 项通过，覆盖中文镜头修改、参数、分镜草稿、剪辑限制、时间换算、提示词分工和公开下载说明。使用隔离样例及本机回环服务。 |
+| 交互观察 | 首页与聊天页输入框的柔光沿轮廓变化。设置试打区可调整强度，0% 时仍保留清晰的焦点边框。 |
+| 分发边界 | 未发布 rc.23 安装介质。本次未完成整包验证，未重新验收新设备、模型生成、显卡或大陆下载。旧版的验收结果不作为本版已通过的依据。 |
+
 ## 2026-12-15 · Windows x64 体验版 1.6.6-rc.1
 
 [版本页](https://github.com/axajn01-glitch/videoenging-community/releases/tag/v1.6.6-rc.1) · [安装指南](../../installer/INSTALL.md) · [许可清单](../../installer/THIRD_PARTY.md) · [举报](https://github.com/axajn01-glitch/videoenging-community/issues/new)

@@ -64,7 +64,7 @@ def write_json(path, value):
 def read_json(path):
     try:
         return json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError) as exc:
+    except (OSError, ValueError, RecursionError) as exc:
         raise RecoveryError(f"无法读取恢复记录 {path}：{exc}") from exc
 
 
@@ -252,20 +252,38 @@ class Recovery:
             raise RecoveryError("无效的恢复点编号。")
         folder = self.root / "points" / identifier(wid) / point
         data = read_json(folder / "manifest.json")
-        if data.get("workspace") != wid or data.get("point") != point:
+        if not isinstance(data, dict) or data.get("workspace") != wid or data.get("point") != point:
             raise RecoveryError("恢复点身份不匹配。")
+        # Invalid metadata must disable this one selection, not take down the
+        # recovery screen or let a partially readable snapshot count as usable.
+        try:
+            datetime.fromisoformat(data["time"]).astimezone()
+            count = data["counts"]["projects"]
+            if (type(count) is not int or count < 0 or not isinstance(data["reason"], str)
+                    or (data.get("version") is not None and not isinstance(data["version"], str))
+                    or not re.fullmatch(r"[0-9a-f]{64}", data["db_sha256"])
+                    or not isinstance(data["files"], dict)
+                    or any(not name.startswith("projects/") or ".." in Path(name).parts
+                           or not re.fullmatch(r"[0-9a-f]{64}", sha)
+                           for name, sha in data["files"].items())):
+                raise ValueError
+        except (KeyError, ValueError, TypeError, OverflowError, OSError) as exc:
+            raise RecoveryError("恢复点清单不完整或内容无效。") from exc
         return folder, data
 
     def contains_job(self, wid, point, job):
-        folder, _ = self.manifest(wid, point)
         try:
+            folder, data = self.manifest(wid, point)
+            if digest(folder / DB) != data["db_sha256"]:
+                return False
             with closing(connect(folder, "ro")) as db:
                 return bool(
                     db.execute(
                         "SELECT 1 FROM jobs WHERE id=? AND state='complete'", (job,)
                     ).fetchone()
                 )
-        except sqlite3.DatabaseError:
+        except (RecoveryError, OSError, sqlite3.DatabaseError):
+            # A verified current workspace will make a fresh protection point.
             return False
 
     def checkpoint(self, home, wid, reason, version=None, *, legacy=False):
@@ -357,10 +375,6 @@ class Recovery:
             if original_id and original_id != wid:
                 raise RecoveryError("恢复点的数据库属于另一工作区。")
             for name, sha in data["files"].items():
-                if not name.startswith("projects/") or not re.fullmatch(
-                    r"[0-9a-f]{64}", sha
-                ):
-                    raise RecoveryError(f"恢复清单无效：{name}")
                 dest = inside(stage, name)
                 obj = self.root / "objects" / sha
                 if not obj.is_file():

@@ -2,6 +2,21 @@
 
 Windows 本地 AI 视频引擎。用中文构思分镜、生成首帧与视频、处理声音和剪辑，也能单独重拍一个镜头并恢复旧项目。
 
+## 1.6.6-rc.23 · 开发源码
+
+本页的 `main` 分支更新至 rc.23。下方 Windows 体验版仍为 rc.1，下载该安装包不会获得这些新功能。
+
+| 创作环节 | 可以怎么用 |
+| --- | --- |
+| 开场与输入 | 在空白项目中从「开始」进入创作，移动指针查看粒子山海。画幅、参考图和声音可在输入区调整。 |
+| 外观与动效 | 在「设置 → 外观」选择「岩灰 · 冰蓝」等配色。首页和聊天输入框沿圆角微微发光，聚焦后提亮。聊天页保留底部渐变、流动高光和打字光波。 |
+| 分镜 | 拖动、缩放画布，点选镜头查看详情。通过右键菜单操作镜头，也可用中文描述要修改的部分。 |
+| 剪辑与审片 | 检查镜头接续和剪辑点。选好两个版本后，可拖动分界线对照同一时刻的画面，或切换为并排查看。 |
+
+在「设置 → 交互动效」顶部可以试打，文字不会发送给模型。「柔光强度」同时调节输入框边缘和聊天底光。设为 0 可隐藏柔光，也可以开启「减少动效」保留静态提示。
+
+[开发与核对步骤](工作步骤.md#rc23-source) · [源码验证范围](docs/management/STATUS.md#rc23-source)
+
 ## Windows 体验版
 
 **[下载 Windows x64 体验版（ZIP）](https://github.com/axajn01-glitch/videoenging-community/releases/download/v1.6.6-rc.1/videoenging-1.6.6-rc.1-direct.6-windows-x64.zip)**　·　[版本说明与 SHA-256](https://github.com/axajn01-glitch/videoenging-community/releases/tag/v1.6.6-rc.1)　·　[安装指南](installer/INSTALL.md)

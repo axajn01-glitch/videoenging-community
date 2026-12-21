@@ -5,6 +5,38 @@ from videoengine import planner
 
 
 class PromptRoleRouting(unittest.TestCase):
+    def test_global_duration_and_sound_are_not_the_last_picture(self):
+        from videoengine import media
+        end = "她站起走出右侧画框，空椅和白色搪瓷杯留在原处。"
+        tail = "每镜3秒，有放映机环境声、一次散场铃声、放杯声与脚步声，无对白。"
+        text = "第一镜，她等着。第二镜，门铃响，她回头。第三镜，拿起杯子又放回。第四镜，" + end + tail
+        board = planner._explicit_storyboard(text, 4)
+        self.assertEqual(board["shots"][-1], end)
+        self.assertIn(tail,board["outline"])
+        self.assertEqual(planner._end_from_action(end+tail),"空椅和白色搪瓷杯留在原处")
+        original = {"confirmed_shot":end+tail, "handoff_motion":"Fixed camera."}
+        self.assertEqual(media._motion_text(original),end+" Fixed camera.")
+        self.assertEqual(media._motion_text(dict(original,_legacy_motion=True)),end+tail+" Fixed camera.")
+        self.assertEqual(planner.picture_action("门铃响，她回头。"), "门铃响，她回头。")
+        self.assertEqual(planner.picture_action("她看向窗外。每镜3秒，她再回头。"),"她看向窗外。每镜3秒，她再回头。")
+        self.assertEqual(original["confirmed_shot"],end+tail)
+        mixed = "第一镜，她停步。第二镜，她看向窗外。每镜3秒，她再回头。"
+        self.assertIn("她再回头",planner._explicit_storyboard(mixed,2)["shots"][-1])
+
+    def test_per_shot_time_overrides_the_default_and_respects_exceptions(self):
+        def durations(message):
+            return planner._shot_durations([dict(content=message)],"窗边",4)
+        for text in ("每镜三秒", "每个镜头时长为3秒", "四镜各3秒", "每镜3秒的短片"):
+            self.assertEqual(durations(text),[3]*4)
+        self.assertEqual(durations("每镜3秒，第二镜4秒"),[3,4,3,3])
+        self.assertEqual(durations("她停顿3秒后离开"),[5]*4)
+        self.assertEqual(durations("她说“每镜3秒”"),[5]*4)
+        self.assertEqual(durations("不要每镜3秒"),[5]*4)
+        with self.assertRaises(ValueError):
+            durations("全片20秒，每镜3秒")
+        with self.assertRaises(ValueError):
+            durations("每镜9秒")
+
     def test_both_hands_in_frame_does_not_change_the_acting_hand(self):
         text = "完整看见左右手和红杯，她用自己的左手（画面右侧的手）直接握住杯柄，提离桌面，再放回并松手。"
         first, second = planner._motion_beats(text, prop="红杯")
@@ -295,3 +327,60 @@ class PromptRoleRouting(unittest.TestCase):
             self.assertEqual(shot["negative_prompt"], "字幕")
             self.assertNotIn("字幕", shot["visual_prompt"] + shot["motion_prompt"])
             self.assertIn("写实自然光", shot["visual_prompt"])
+
+
+class DirectorSuggestions(unittest.TestCase):
+    original = "她用左手提起杯子，又放回桌上。"
+    action = "她的左手在杯柄前停一停，再握住并提起杯子，最后放回桌上。"
+
+    def test_draft_uses_only_selected_action_and_note(self):
+        import json
+        with patch.object(planner, "_complete", return_value={"action": self.action}) as model:
+            draft = planner.suggest_shot_action(self.original, "她再犹豫一点", 3, 4)
+        self.assertEqual(draft, self.action)
+        model.assert_called_once()
+        _, messages, schema, _ = model.call_args.args
+        self.assertEqual(model.call_args.kwargs, {"budget": 30})
+        self.assertEqual(len(messages), 1)
+        self.assertEqual(json.loads(messages[0]["content"]),
+                         {"镜号": 3, "原动作": self.original, "修改意见": "她再犹豫一点"})
+        self.assertEqual(schema["required"], ["action"])
+        self.assertFalse(schema["additionalProperties"])
+
+    def test_ambiguous_targets_do_not_reach_model(self):
+        with patch.object(planner, "_complete") as model:
+            for shot, note in [(None, "她再犹豫一点"), (True, "稍停"), (7, "稍停"), (3, "第７镜再次抬头"),
+                               (3, "请修改第二个镜头"), (3, "镜头2也改"), (3, "第2和3镜握杯"),
+                               (3, "第三镜和下一镜都重拍"), (3, "全片加快动作"), (3, "第X镜抬眼"),
+                               (3, "改一下首帧"), (3, "基于第2版改动作"), (3, ""), (3, "第3镜。")]:
+                with self.subTest(note=note, shot=shot), self.assertRaises(ValueError):
+                    planner.suggest_shot_action(self.original, note, shot, 4)
+            with self.assertRaises(ValueError):
+                planner.suggest_shot_action("", "慢一点", 3, 4)
+            model.assert_not_called()
+        for note in ("第三镜，握杯前停一下。", "第 ３ 个镜头让她停一下", "镜头3，侧身", "她抬起头，其他镜头不变。"):
+            planner.validate_shot_note(note, 3, 4)
+
+    def test_malformed_suggestions_and_model_failure_offer_manual_editing(self):
+        for answer in (None, {}, [], {"action": 3}, {"action": "  "}, {"action": "她抬头", "target": 4},
+                       {"action": "第2镜她抬头。"}, {"action": "她抬头\n下一镜切换。"},
+                       {"action": "全片统一重拍。"}, {"action": "A slow nod."}, {"action": "抬头" * 121},
+                       RuntimeError("private model location"), TimeoutError("private timeout")):
+            with self.subTest(answer=answer), patch.object(planner, "_complete") as model:
+                if isinstance(answer, Exception):
+                    model.side_effect = answer
+                else:
+                    model.return_value = answer
+                with self.assertRaisesRegex(RuntimeError, "手动") as error:
+                    planner.suggest_shot_action(self.original, "她再犹豫一点", 3, 4)
+                self.assertNotIn("private", str(error.exception))
+                model.assert_called_once()
+
+    def test_incomplete_local_output_is_not_retried_or_submitted(self):
+        truncated = {"finish_reason": "length", "message": {"content": '{"action":"她停一下。"}'}}
+        with patch.dict(planner.os.environ, VIDEOENGINE_TEXT_TRANSPORT="stdio"), \
+                patch.object(planner, "_stdio_completion", return_value=truncated) as local:
+            with self.assertRaisesRegex(RuntimeError, "手动"):
+                planner.suggest_shot_action(self.original, "她再犹豫一点", 3, 4)
+            local.assert_called_once()
+            self.assertTrue(0 < local.call_args.args[1] <= 30)

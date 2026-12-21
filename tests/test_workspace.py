@@ -123,6 +123,66 @@ class WorkspaceRouting(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(await self.submit(text, "idea"), 202)
         await self.settle()
 
+    async def test_sidebar_and_preferences_respect_owner_and_project(self):
+        response = await self.client.get("/api/projects")
+        self.assertIn("no-store", response.headers["Cache-Control"])
+        card, = await response.json()
+        self.assertEqual((card["id"], card["cover_url"], card["active_version"]), (self.pid, None, None))
+        asset = await self.upload("green")
+        card, = await (await self.client.get("/api/projects")).json()
+        self.assertEqual(card["cover_url"], self.route + "/assets/" + asset)
+        for i, command in enumerate(("以后默认用横屏", "这次用竖屏", "关闭声音提醒")):
+            self.assertEqual(await self.submit(command, f"choice-{i}"), 202)
+        with self.workspace.db() as db:
+            db.execute("INSERT INTO profiles VALUES('other','另一位创作者')")
+            db.execute("INSERT INTO projects(id,owner,title,status,updated) VALUES('b','other','私人','draft','')")
+            db.execute("INSERT INTO memory_settings(user_id,topic,default_value) VALUES('other','sound','旁白')")
+            db.execute("INSERT INTO assets VALUES('private','b','frame_image','p','p','x')")
+            # An imported message cannot supply an external URL or an asset from another project.
+            note(db, self.pid, "assistant", "候选", "frame_candidate",
+                 dict(shot=1, version=1, image=dict(id="private", url="https://example.invalid")))
+        card, = await (await self.client.get("/api/projects")).json()
+        self.assertEqual((card["id"], card["cover_url"]), (self.pid, None))
+        detail = await (await self.client.get(self.route)).json()
+        self.assertEqual(detail["preferences"], dict(
+            defaults={"aspect_ratio": "横屏"}, project={"aspect_ratio": "竖屏"},
+            effective={"aspect_ratio": "竖屏"}, muted=["sound"],
+        ))
+        await self.submit("忘掉画幅偏好", "forget")
+        pending = (await (await self.client.get(self.route)).json())["preferences"]
+        self.assertEqual(pending, detail["preferences"])
+        await self.submit("确认忘掉画幅偏好", "confirmed-forget")
+        await self.submit("恢复声音提醒", "restore")
+        prefs = (await (await self.client.get(self.route)).json())["preferences"]
+        self.assertEqual((prefs["defaults"], prefs["effective"], prefs["muted"]), ({}, {"aspect_ratio": "竖屏"}, []))
+        self.discuss.assert_not_called()
+        self.assertEqual(self.jobs(), [])
+
+    async def test_live_production_counts_only_current_cut_and_reserves_next_shot_for_resume(self):
+        snapshot = json.dumps({"mode": "rough_cut", "shots": ["A", "B"]})
+        plan = json.dumps({"shots": ["A", "B", "C"]})
+        with self.workspace.db() as db:
+            db.execute("UPDATE projects SET status='rendering' WHERE id=?", (self.pid,))
+            db.executemany(
+                "INSERT INTO jobs VALUES(?,?,?,?,?,NULL,'')",
+                [(job, self.pid, snapshot, plan, state) for job, state in (("old", "complete"), ("live", "active"))],
+            )
+            for job, index in (("old", 2), ("live", 3), ("live", 1)):
+                note(db, self.pid, "assistant", "已保存", "shot_ready", dict(job=job, index=index))
+        response = await self.client.get(self.route)
+        rendering = await response.json()
+        self.assertEqual(rendering["production"], dict(job="live", state="active", total=3, completed=[1, 3]))
+        self.assertNotIn("resume", rendering)
+        with self.workspace.db() as db:
+            db.execute("UPDATE jobs SET state='interrupted' WHERE id='live'")
+            db.execute("UPDATE projects SET status='failed' WHERE id=?", (self.pid,))
+        failed = await self.client.get(self.route, headers={"If-None-Match": response.headers["ETag"]})
+        self.assertEqual(failed.status, 200)
+        interrupted = await failed.json()
+        self.assertNotIn("production", interrupted)
+        self.assertEqual(interrupted["resume"], dict(job="live", state="interrupted", total=3,
+                                                    completed=[1, 3], next_shot=2))
+
     async def test_conditional_progress_only_for_unchanged_busy_owned_project(self):
         with self.workspace.db() as db:
             db.execute("UPDATE projects SET status='rendering' WHERE id=?", (self.pid,))
@@ -215,6 +275,28 @@ class WorkspaceRouting(unittest.IsolatedAsyncioTestCase):
         self.plan.assert_called_once()
         self.render.assert_called_once()
 
+    async def test_frame_and_film_wait_for_the_same_text_lease(self):
+        # Stop at the first progress callback, before any media or model work.
+        ws = self.workspace
+        for kind in ("frame", "film"):
+            with self.subTest(kind=kind), patch("videoengine.planner.release_text_service") as release, \
+                    patch.object(ws,"phase",side_effect=asyncio.CancelledError) as phase:
+                async with ws._text_model:
+                    coro = (ws.produce_frame("p","j",{"source":None,"instruction":"测试","action":"new"})
+                            if kind=="frame" else ws.produce("p","j",{"mode":"rough_cut"}))
+                    worker = asyncio.create_task(coro)
+                    await asyncio.sleep(0)
+                    waiting = ws.gpu.locked() and not worker.done()
+                    entered = phase.called or release.called
+                with self.assertRaises(asyncio.CancelledError):
+                    await worker
+                self.assertTrue(waiting)
+                self.assertFalse(entered)
+                if kind=="frame":
+                    release.assert_called_once_with(require_idle=True)
+                self.assertFalse(ws._text_model.locked())
+                self.assertFalse(ws.gpu.locked())
+
     async def test_first_frame_candidates_share_confirmed_parent_and_motion_binds_named_version(self):
         def write_image(folder, color):
             path = folder / "candidate.png"
@@ -240,6 +322,8 @@ class WorkspaceRouting(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(editor.edit.call_count, 2)
             frames = (await (await self.client.get(self.route)).json())["first_frames"]
             self.assertEqual([f["selected"] for f in frames], [True, False, False])
+            card, = await (await self.client.get("/api/projects")).json()
+            self.assertEqual(card["cover_url"], frames[0]["image"]["url"])
             self.assertEqual([f["source"]["image"]["id"] for f in frames[1:]], [frames[0]["image"]["id"]] * 2)
             self.assertEqual(await self.submit("用第1镜首帧第2版拍动：听铃后转向右边。", "animate"), 202)
             await self.settle()
@@ -486,6 +570,226 @@ class WorkspaceRouting(unittest.IsolatedAsyncioTestCase):
         self.assertNotEqual(first.args[2].read_bytes(), retry.args[2].read_bytes())
 
 
+    async def test_continuity_proposal_isolated_and_clearable(self):
+        with self.workspace.db() as db:
+            shots = ["她拿起杯子", "杯子在桌上", "她离开"]
+            db.execute("UPDATE projects SET status='awaiting', shots=? WHERE id=?", (json.dumps(shots), self.pid))
+            note(db, self.pid, "assistant", "草案", "proposal", {"shots": shots})
+        before = await (await self.client.get(self.route)).json()
+        state = before.pop("continuity")
+        self.assertEqual((state["job"], state["pairs"]), (None, {}))
+        path = self.route + "/continuity"
+        request = dict(action="frames", job=None, token=state["token"], left=1, right=2)
+        self.assertEqual((await self.client.post(path, json=request)).status, 400)
+        entry = dict(end="左手拿着杯子", start="杯子在桌上", decision="intentional")
+        save = dict(request, action="save", **entry)
+        for invalid in ({"right": 3}, {"left": True}, {"right": 4, "left": 3},
+                        {"decision": "adopt"}, {"end": 0}, {"start": "字"*241}, {"path": "wrong"}):
+            self.assertEqual((await self.client.post(path, json={**save, **invalid})).status, 400, invalid)
+        self.assertEqual((await self.client.post(path, json=save, headers={"X-VE-Profile": "another"})).status, 409)
+        with self.workspace.db() as db:
+            self.assertIsNone(db.execute("SELECT 1 FROM sqlite_master WHERE name='continuity_reviews'").fetchone())
+        saved = (await (await self.client.post(path, json=save)).json())["continuity"]
+        self.assertEqual(saved["pairs"], {"1": entry})
+        self.assertEqual((await self.client.post(path, json=save)).status, 409)
+        after = await (await self.client.get(self.route)).json()
+        self.assertEqual(after.pop("continuity"), saved)
+        self.assertEqual(before, after)
+        clear = dict(save, end="", start="", decision="", token=saved["token"])
+        self.assertEqual((await self.client.post(path, json=clear)).status, 200)
+        self.assertEqual((await (await self.client.get(self.route)).json())["continuity"]["pairs"], {})
+        self.assertEqual((await self.client.post(path, json=save)).status, 409)
+        with self.workspace.db() as db:
+            note(db, self.pid, "assistant", "新草案", "proposal", {"shots": shots})
+        self.assertEqual((await self.client.post(path, json=clear)).status, 409)
+        self.assertEqual(self.jobs(), [])
+        self.discuss.assert_not_called()
+        self.render.assert_not_called()
+
+    async def continuity_film_fixture(self):
+        folder = self.workspace.home / "projects" / self.pid
+        folder.mkdir(parents=True, exist_ok=True)
+        with self.workspace.db() as db:
+            db.execute("UPDATE projects SET status='completed' WHERE id=?", (self.pid,))
+            for job in ("original", "candidate"):
+                path = folder / (job + ".mp4")
+                path.write_bytes(job.encode())
+                asset = self.workspace.register(db, self.pid, path, "video", path.name)
+                shots = [{"index": i, "job": job} for i in (1, 2, 3)]
+                cuts = [dict(shot=i, timeline_start=i-1, timeline_end=i) for i in (1, 2, 3)]
+                db.execute("INSERT INTO jobs VALUES(?,?,?,NULL,'complete',NULL,'')",
+                           (job, self.pid, json.dumps({"mode": "rough_cut", "shots": ["a", "b", "c"]})))
+                note(db, self.pid, "assistant", "成片", "video",
+                     dict(job=job, shots=shots, candidate=job == "candidate", cuts=cuts, video=asset))
+        state = (await (await self.client.get(self.route)).json())["continuity"]
+        return dict(action="frames", job="original", token=state["token"], left=2, right=3)
+
+    async def test_continuity_only_verified_adopted_cut_and_per_version_reviews(self):
+        request = await self.continuity_film_fixture()
+        path = self.route + "/continuity"
+        with patch("videoengine.app.continuity_frames", return_value={"flags": []}) as reader:
+            self.assertEqual((await self.client.post(path, json=dict(request, job="candidate"))).status, 409)
+            self.assertEqual((await self.client.post(path, json=dict(request, cuts=[]))).status, 400)
+            response = await self.client.post(path, json=request)
+            self.assertEqual(response.status, 200)
+            self.assertEqual(await response.json(), {"flags": []})
+            self.assertEqual(response.headers["Cache-Control"], "no-store")
+            file, left, right = reader.call_args.args
+            self.assertEqual((file.name, left["shot"], right["shot"]), ("original.mp4", 2, 3))
+            file.write_bytes(b"changed")
+            self.assertEqual((await self.client.post(path, json=request)).status, 422)
+            reader.assert_called_once()
+        save = dict(request, action="save", decision="ignore", start="", end="")
+        self.assertEqual((await self.client.post(path, json=save)).status, 200)
+        for job in ("candidate", "original"):
+            with self.workspace.db() as db:
+                note(db, self.pid, "assistant", "采用", "saved_video", dict(job=job, selected=True))
+            current = (await (await self.client.get(self.route)).json())["continuity"]
+            self.assertEqual(current["job"], job)
+            self.assertEqual(current["pairs"], {} if job == "candidate" else {
+                "2": {"decision": "ignore", "start": "", "end": ""}})
+        self.assertEqual(len(self.jobs()), 2)
+        self.render.assert_not_called()
+
+    async def test_continuity_inflight_guard_and_revocation(self):
+        import threading
+        request = await self.continuity_film_fixture()
+        path = self.route + "/continuity"
+        started, release = threading.Event(), threading.Event()
+
+        def wait(*args):
+            started.set()
+            release.wait(5)
+            return {"flags": []}
+
+        with patch("videoengine.app.continuity_frames", side_effect=wait):
+            pending = asyncio.create_task(self.client.post(path, json=request))
+            try:
+                self.assertTrue(await asyncio.to_thread(started.wait, 3))
+                self.assertEqual((await self.client.post(path, json=request)).status, 429)
+                self.workspace.terms.update("default", dict(profile="default", version=self.workspace.terms.version,
+                                                             accept=False))
+            finally:
+                release.set()
+            self.assertEqual((await pending).status, 403)
+            self.assertEqual((await self.client.post(path, json=request)).status, 403)
+        self.render.assert_not_called()
+
+    async def director_fixture(self):
+        with self.workspace.db() as db:
+            for job, candidate in [("adopted", False), ("other", True)]:
+                actions = ["她推开门", "走到桌前", "她放下杯子" if candidate else "她拿起杯子", "她坐下"]
+                snapshot = dict(mode="rough_cut", shots=actions, selected_frames={"3": {"version": 2}})
+                if candidate:
+                    snapshot.update(source_job="adopted", targeted_retake=True,
+                                    pickup_indices=[3], pickup_note="轻轻放下杯子")
+                plan = dict(shots=[dict(action=action) for action in actions])
+                db.execute("INSERT INTO jobs VALUES(?,?,?,?,'complete',NULL,'')",
+                           (job, self.pid, json.dumps(snapshot), json.dumps(plan)))
+                folder = self.workspace.home / "projects" / self.pid / "productions" / job
+                folder.mkdir(parents=True)
+                def register(name, kind, content):
+                    path = folder / name
+                    path.write_bytes(content)
+                    return self.workspace.register(db, self.pid, path, kind, name)
+                items, cuts = [], []
+                for i, text in enumerate(actions, 1):
+                    clip = register(f"shot-{i}.mp4", "video", text.encode())
+                    image = register(f"frame-{i}.png", "first_frame", f"frame {i}".encode())
+                    items.append(dict(index=i, job=job, video=clip, first_frame=image))
+                    cuts.append(dict(shot=i, source=clip["name"], source_sha256=clip["sha256"]))
+                video = register("rough-cut.mp4", "video", job.encode())
+                receipt = register("edit.json", "receipt", json.dumps({"shots":cuts}).encode())
+                note(db, self.pid, "assistant", "已完成", "video",
+                     dict(job=job, candidate=candidate, video=video, receipt=receipt, cuts=cuts, shots=items))
+        detail = await (await self.client.get(self.route)).json()
+        self.assertEqual(detail["active_version_job"], "adopted")
+        version = detail["versions"][1]
+        self.assertEqual(version["change_note"], "轻轻放下杯子")
+        shot = version["director_shots"][2]
+        self.assertEqual((shot["action"], shot["index"], shot["frame_version"]), ("她放下杯子", 3, 2))
+        return dict(job="other", shot=3, token=shot["token"])
+
+    async def test_director_draft_never_queues_and_confirmation_targets_displayed_film_once(self):
+        target = await self.director_fixture()
+        original = await (await self.client.get(self.route)).json()
+        with patch("videoengine.planner.suggest_shot_action", return_value="放下前先停一下。") as suggest:
+            res = await self.client.post(self.route + "/director", json=dict(target, text="她再犹豫一点"))
+            self.assertEqual(res.status, 200)
+            self.assertEqual(await res.json(), {"suggestion": "放下前先停一下。"})
+            suggest.assert_called_once_with("她放下杯子", "她再犹豫一点", 3, 4)
+        # Closing the preview without a confirmation leaves no writes.
+        self.assertEqual(await (await self.client.get(self.route)).json(), original)
+        self.assertEqual(len(self.jobs()), 2)
+        message = dict(text="她慢慢放下杯子。", request_id="director1", director=target)
+        with patch.object(self.workspace, "produce", new_callable=AsyncMock) as render:
+            for code in (202, 200):
+                reply = await self.client.post(self.route + "/messages", json=message)
+                self.assertEqual(reply.status, code)
+            await self.settle()
+            render.assert_awaited_once()
+            self.assertEqual(len(self.jobs()), 3)
+            snapshot = render.await_args.args[2]
+            self.assertEqual(snapshot["source_job"], "other")
+            self.assertEqual(snapshot["pickup_indices"], [3])
+            self.assertEqual(snapshot["pickup_note"], message["text"])
+            self.assertTrue(snapshot["targeted_retake"])
+        self.assertEqual((await (await self.client.get(self.route)).json())["active_version_job"], "adopted")
+        self.discuss.assert_not_called()
+
+    async def test_director_rejects_stale_targets_before_suggestion_or_dispatch(self):
+        target = await self.director_fixture()
+        valid = "她再犹豫一点"
+        with patch("videoengine.planner.suggest_shot_action") as suggest:
+            for delta, code in [({"shot": None}, 400), ({"shot": 7}, 400), ({"job": "adopted"}, 409),
+                                ({"text": "改第2镜，眨一下眼"}, 400), ({"text": "改首帧"}, 400)]:
+                data = dict(target, text=valid)
+                data.update(delta)
+                response = await self.client.post(self.route + "/director", json=data)
+                self.assertEqual(response.status, code, delta)
+            response = await self.client.post(self.route + "/director", json=dict(target, text=valid),
+                                              headers={"X-VE-Profile": "other-profile"})
+            self.assertEqual(response.status, 409)
+            with self.workspace.db() as db:
+                note(db, self.pid, "assistant", "新选择", "frame_selected", dict(shot=3, version=4))
+            response = await self.client.post(self.route + "/messages",
+                                              json=dict(text=valid, request_id="stale", director=target))
+            self.assertEqual(response.status, 409)
+            self.workspace.terms.update("default", dict(profile="default", version=self.workspace.terms.version,
+                                                        accept=False))
+            response = await self.client.post(self.route + "/director", json=dict(target, text=valid))
+            self.assertEqual(response.status, 403)
+            suggest.assert_not_called()
+        self.assertEqual(len(self.jobs()), 2)
+
+    async def test_director_model_failure_and_late_response_never_write(self):
+        data = dict(await self.director_fixture(), text="她再犹豫一点")
+        for invalid in [None, "改第2镜", RuntimeError("unavailable")]:
+            with patch("videoengine.planner.suggest_shot_action",
+                       side_effect=[invalid]):
+                response = await self.client.post(self.route + "/director", json=data)
+                self.assertEqual(response.status, 503)
+        import threading
+        started, release = threading.Event(), threading.Event()
+
+        def delayed(*args):
+            started.set()
+            release.wait(5)
+            return "先停一下再放下杯子。"
+
+        with patch("videoengine.planner.suggest_shot_action", side_effect=delayed):
+            late = asyncio.create_task(self.client.post(self.route + "/director", json=data))
+            try:
+                self.assertTrue(await asyncio.to_thread(started.wait, 3))
+                self.assertEqual((await self.client.post(self.route + "/director", json=data)).status, 409)
+                with self.workspace.db() as db:
+                    note(db, self.pid, "assistant", "采用新版", "saved_video", dict(job="other", selected=True))
+            finally:
+                release.set()
+            self.assertEqual((await late).status, 409)
+        self.assertEqual(len(self.jobs()), 2)
+        self.render.assert_not_called()
+
     async def test_scoped_retake_compares_restores_and_exports_named_candidate(self):
         scenes = ["送件员走近门口", "收件人打开门", "递出包裹"]
         self.discuss.return_value["shots"] = scenes
@@ -584,7 +888,68 @@ class WorkspaceRouting(unittest.IsolatedAsyncioTestCase):
             project = await (await self.client.get(self.route)).json()
             self.assertEqual(project["messages"][-1]["payload"]["job"], expected)
             self.assertEqual(project["active_version_job"], second if i == 1 else third if i == 6 else first)
+            card, = await (await self.client.get("/api/projects")).json()
+            active = next(v for v in project["versions"] if v["active"])
+            cover = next(m["payload"]["cover"] for m in project["messages"]
+                         if m["kind"] == "video" and m["payload"]["job"] == active["job"])
+            self.assertEqual((card["active_version"], card["cover_url"]), (active["number"], cover["url"]))
         self.assertEqual(len([j for j in self.jobs() if json.loads(j["snapshot"])["mode"] == "rough_cut"]), 3)
+
+
+class CutFrameChecks(unittest.TestCase):
+    def test_continuity_frames_selects_actual_neighbors_or_rejects_missing_frame(self):
+        from fractions import Fraction
+        from types import SimpleNamespace
+        from unittest.mock import MagicMock
+        from videoengine.app import continuity_frames
+        from PIL import Image
+
+        tick = Fraction(1, 16000)
+        stream = SimpleNamespace(start_time=0, time_base=tick, average_rate=Fraction(16),
+                                 width=32, height=24, frames=160)
+        clip = MagicMock()
+        clip.streams.video = [stream]
+        clip.__enter__.return_value = clip
+
+        def picture(n):
+            return SimpleNamespace(pts=1000*n, time_base=tick, is_corrupt=False, width=32, height=24,
+                                   to_image=lambda: Image.new("RGB", (32, 24), "white" if n >= 80 else "black"))
+
+        a = dict(shot=1, timeline_start=0, timeline_end=5, fps="16")
+        b = dict(shot=2, timeline_start=5, timeline_end=10, fps="16")
+        with patch("av.open", return_value=clip):
+            clip.decode.return_value = [picture(n) for n in (78, 79, 80, 81)]
+            result = continuity_frames(__file__, a, b)
+            self.assertEqual([result[k]["frame"] for k in ("before", "after")], [79, 80])
+            self.assertEqual(result["before"]["time"], 4.9375)
+            self.assertEqual(result["after"]["time"], 5.0)
+            self.assertTrue(result["before"]["image"].startswith("data:image/jpeg;base64,"))
+            self.assertEqual(result["brightness_delta"], 100)
+            self.assertIn("后镜明显变亮", result["flags"])
+            self.assertIsNone(result["color_position"])
+            clip.decode.return_value = [picture(78), picture(80)]
+            with self.assertRaises(ValueError):
+                continuity_frames(__file__, a, b)
+            for delta in ({"shot": 3}, {"timeline_start": 5.25}, {"timeline_start": None},
+                          {"timeline_end": 11}, {"timeline_end": float("nan")}, {"fps": "24"}):
+                with self.subTest(delta=delta), self.assertRaises(ValueError):
+                    continuity_frames(__file__, a, dict(b, **delta))
+
+    def test_continuity_stats_only_reports_measured_color_distribution(self):
+        from videoengine.app import _continuity_stats
+        from PIL import Image
+
+        a = Image.new("RGB", (96, 96), "gray")
+        b = a.copy()
+        a.paste("red", (10, 40, 26, 56))
+        b.paste("red", (70, 40, 86, 56))
+        self.assertEqual(_continuity_stats(a, a)["flags"], [])
+        result = _continuity_stats(a, b)
+        self.assertEqual(result["color_position"]["color"], "红")
+        self.assertAlmostEqual(result["color_position"]["distance"], 62.5, delta=.11)
+        self.assertEqual(result["brightness_delta"], 0)
+        self.assertEqual(result["color_delta"], 0)
+        self.assertEqual(result["flags"], ["红色区域分布位置变化较大"])
 
 
 if __name__ == "__main__":

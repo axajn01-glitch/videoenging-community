@@ -1,0 +1,164 @@
+/* Local cut inspector. Keep the adopted version and two source shots visible as context. */
+#desk[data-panel=rolling] {
+  width:min(900px,96vw);
+  max-width:96vw;
+  max-height:94dvh;
+  padding:20px 24px;
+  overflow:auto;
+  background:#161a21;
+  border-color:#333b47;
+}
+#desk[data-panel=rolling] .dialog-head {margin-bottom:8px}
+#desk[data-panel=rolling] :is(button,input) {font-size:13px}
+#desk[data-panel=rolling] :is(.rc-tabs,.rc-row,.rc-heading,.rc-footer,.rc-presets,.rc-volume) {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
+  min-width:0;
+}
+.rc-tabs {border-bottom:1px solid #303743;margin-bottom:16px}
+.rc-tabs small {margin-left:auto;color:var(--muted);font-size:12px}
+.rc-button {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:35px;
+  gap:6px;
+  padding:6px 12px;
+  border:1px solid #39414b;
+  border-radius:8px;
+  background:#242b34;
+  color:#dde5ef;
+  line-height:1.35;
+  white-space:nowrap;
+}
+.rc-button .glyph {width:16px;height:16px}
+.rc-tabs .rc-button {
+  padding:8px 10px 10px;
+  border:0;
+  border-radius:0;
+  border-bottom:2px solid transparent;
+  background:transparent;
+  color:var(--muted);
+}
+.rc-button[aria-pressed=true] {border-color:#577b9c;color:#b6deff;background:#213649}
+.rc-tabs .rc-button[aria-pressed=true] {background:transparent;border-color:var(--accent)}
+.rc-button:enabled:hover {color:white;background:#354453}
+.rc-button.rc-primary {font-weight:600;background:var(--accent);color:#112337;border-color:transparent}
+.rc-button.rc-primary:enabled:hover {background:#c2e5ff;color:#12283b}
+.rc-grid {display:grid;align-items:start;grid-template-columns:minmax(0,1.22fr) minmax(300px,1fr);gap:22px}
+.rc-monitor,.rc-tools,.rc-visual,.rc-sound,.rc-pair figure {
+  min-width:0;
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:12px;
+}
+.rc-screen {position:relative;height:clamp(190px,31dvh,320px);background:#090c11;border-radius:11px;overflow:hidden}
+.rc-screen video {position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#090c11}
+.rc-screen :where(.rc-shot,output) {
+  position:absolute;
+  left:10px;
+  bottom:10px;
+  padding:3px 7px;
+  color:#f0f3f9;
+  background:#080d16cf;
+  border-radius:5px;
+  font-size:12px;
+  font-variant-numeric:tabular-nums;
+}
+.rc-screen output {left:auto;right:10px}
+.rc-track {position:relative;height:52px;border-radius:7px;background:#10151d}
+.rc-track :is(canvas,input) {position:absolute;inset:0;display:block;width:100%;height:100%;margin:0}
+.rc-track canvas {border-radius:inherit}
+.rc-track input {opacity:0;touch-action:none;cursor:ew-resize}
+.rc-track:focus-within {outline:1px solid var(--accent);outline-offset:2px}
+.rc-track i {position:absolute;top:0;bottom:0;width:1px;background:#fff}
+.rc-heading {justify-content:space-between}
+.rc-tools output {font-size:13px;color:#bae0ff;font-variant-numeric:tabular-nums}
+.rc-tools input[type=range] {width:100%;min-width:0;accent-color:var(--accent);margin:0;cursor:ew-resize}
+.rc-tools input[type=range]:disabled {cursor:not-allowed}
+.rc-presets .rc-button {flex:auto}
+#desk[data-panel=rolling] .rc-note {
+  color:var(--muted);
+  overflow-wrap:anywhere;
+  margin:0;
+  font-size:12.5px;
+  line-height:1.55;
+}
+.rc-pane[aria-busy=true] {opacity:.65}
+#desk[data-panel=rolling] .rc-note[role=status]:not(:empty) {margin-top:12px;color:var(--accent)}
+#desk[data-panel=rolling] .rc-note[role=status].rc-warn {color:var(--warn)}
+.rc-sound {gap:9px;border-top:1px solid var(--line);padding-top:13px}
+.rc-sound .rc-button {padding-inline:10px}
+.rc-volume {color:var(--muted);font-size:13px}
+.rc-volume input {flex:1}
+.rc-volume output {min-width:4ch;text-align:right}
+.rc-footer {justify-content:space-between;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.rc-footer .rc-note {flex:1 1 150px}
+.rc-confirm {display:grid;gap:16px;padding:14px 0}
+.rc-pair,.rc-checks {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.rc-visual .rc-row .rc-note {flex:1 1 190px}
+.rc-pair figure {justify-items:center;gap:0;background:#0c1016;border-radius:10px;overflow:hidden}
+.rc-pair figcaption {justify-self:start;color:var(--accent);font-size:12px;padding:7px 12px}
+.rc-pair .rc-select {
+  align-self:center;
+  position:relative;
+  display:block;
+  min-width:0;
+  min-height:0;
+  max-width:100%;
+  padding:0;
+  touch-action:none;
+  user-select:none;
+  cursor:crosshair;
+  background:transparent;
+  border:none;
+  border-radius:0;
+  overflow:hidden;
+}
+.rc-select img {display:block;width:auto;height:auto;max-width:100%;max-height:32dvh;pointer-events:none}
+.rc-select:focus-visible {outline-offset:-3px}
+.rc-button.rc-select:enabled:active {transform:none}
+.rc-region {position:absolute;border:2px solid #c2e6ff;box-shadow:0 0 0 999px #04081166;pointer-events:none}
+#desk .rc-summary {font-size:14px;margin:0;overflow-wrap:anywhere}
+.rc-check {padding:10px 0 0;border-top:1px solid var(--line);font-size:13px;overflow-wrap:anywhere}
+.rc-check span {font-size:12px;margin-left:10px;color:var(--muted)}
+.rc-check[data-state=review] span {color:#ffd193}
+.rc-check[data-state=ok] span {color:#9cd9bd}
+.rc-check p {font-size:12.5px;color:#bdc7d6;line-height:1.6;margin:4px 0}
+@media(max-width:735px) {
+  #desk[data-panel=rolling] {padding:12px 13px}
+  #desk[data-panel=rolling] .dialog-head h2 {font-size:16px}
+  .rc-grid {grid-template-columns:minmax(0,1fr);gap:17px}
+  .rc-screen {height:clamp(160px,28dvh,300px)}
+  .rc-button {padding-inline:8px;gap:4px}
+  .rc-tabs .rc-button {padding-inline:5px}
+  .rc-track {height:42px}
+  .rc-tools,.rc-sound {gap:8px}
+  .rc-tabs {margin-bottom:12px}
+  .rc-checks {grid-template-columns:1fr}
+  .rc-pair {gap:6px}
+  .rc-pair figcaption {padding-inline:8px}
+}
+@media(max-width:425px) {
+  .rc-tabs small {order:-1;flex:1 0 100%}
+  .rc-sound .rc-button {padding-inline:7px}
+  .rc-presets .rc-button {padding-inline:4px}
+  #desk[data-panel=rolling] .rc-button {font-size:12.5px}
+}
+@media(pointer:coarse) {
+  .rc-button {min-height:44px}
+  .rc-tools input[type=range] {height:30px}
+}
+.rc-tabs .rc-donor {
+  min-width:0;
+  max-width:100%;
+  margin-block:3px 10px;
+  padding:8px 12px;
+  font-size:14px;
+  color:#d6eaff;
+  background:#202b37;
+  border:1px solid #597088;
+  border-radius:8px;
+}

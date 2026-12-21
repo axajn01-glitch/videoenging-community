@@ -19,6 +19,7 @@ from aiohttp import web
 from PIL import Image, UnidentifiedImageError
 
 from . import compat07, frames, memory, publishing, safety, storyboard_frames, terms
+from . import ve_assist, ve_params, draft_editor, handoff
 from .recovery import (
     DB,
     MARK,
@@ -38,6 +39,7 @@ from .release_context import ReleaseSession
 ROOT = Path(__file__).resolve().parents[1]
 STATIC = ROOT / "web"
 DEFAULT_HOME = ROOT / ".videoengine"
+DIRECTOR_TIMEOUT = 35
 BUSY = {"discussing", "queued", "planning", "rendering"}
 CONFIRM = re.compile(
     r"(?:(?:好[的啊]?|可以)[，,、\s]*)?(?:按这[个版样](?:方案)?(?:来)?拍|按这个方案(?:来)?拍|开始(?:拍摄|制作|生成|拍)|确认(?:制作|开拍|生成|拍摄)?|就这样拍|开拍)(?:吧)?[。！!\s]*"
@@ -53,8 +55,19 @@ FILM_VIDEO_MODEL = re.compile(
 PICKUP = re.compile(r"(?:请)?按原分镜补拍([第镜头、，,和及\s\d一二两三四五六七八九十]+)(?:[。；;：:]\s*(.{0,1800}))?[！!\s]*", re.S)
 NUMBER = r"(?:[0-9]{1,6}|[一二两三四五六七八九十]{1,4})"
 RETAKE = re.compile(rf"(?:请|帮我)?只(?:修改|重拍|改动|改|拍)\s*第?\s*({NUMBER})\s*(?:个)?镜(?:头)?[。.!！：:，,、；;\s]*(.*)", re.S)
+AUTO_RECUT = re.compile(rf"(?:请)?自动重剪第\s*({NUMBER})\s*版(?P<whole>全片)?[。！!]?")
 RECUT = re.compile(r"(?:请)?按原素材重剪(?:[。；;：:]\s*(.*))?", re.S)
 PROP_MATCH = re.compile(r"以第(\d+)镜的([红橙黄绿蓝紫]色?)[^。；，,]{1,20}?为准[，,]\s*统一第([\d、，,和及]+)镜(?:的|中)[^。]*[。！!\s]*")
+
+
+def auto_edit_range(command, changed, count):
+    """Only an explicit whole-film request can expand a scoped revision."""
+    if not command or not isinstance(changed, list) or count < 1 or any(
+            type(i) is not int or not 1 <= i <= count for i in changed):
+        raise web.HTTPConflict(text="来源版镜号不符，未开始重剪。")
+    if command["whole"] or not changed:
+        return list(range(1, count + 1))
+    return sorted(set(changed))
 
 
 def pickup_indices(selection, count):
@@ -120,49 +133,76 @@ def note(db, project, role, text, kind="text", payload=None, request_key=None):
 
 def preview_estimate(db, project, shot_count=1, history=()):
     """Use a comparable completed production belonging to the current creator."""
-    owner, reference, shots = db.execute(
-        "SELECT owner,reference_id,shots FROM projects WHERE id=?", (project,)
+    owner, reference, shots, outline = db.execute(
+        "SELECT owner,reference_id,shots,outline FROM projects WHERE id=?", (project,)
     ).fetchone()
+    unknown = "暂无估计，缺少同设备、同规格的制作记录。"
+    wid = db.execute("SELECT id FROM workspace_identity WHERE singleton=1").fetchone()
+    group = ve_params._device_key(wid[0] if wid else None)
+    if not group:
+        return unknown
     notes = [turn["content"] for turn in history if turn["role"] == "user"]
-    model = requested_film_model(notes)
-    mode = "rough_cut" if shot_count > 1 else "preview"
-    unknown = "首次运行，耗时待测。"
-    trial = None
-    if mode == "preview":
+    model = ve_params.selected_model(db, project, requested_film_model, notes)
+    prefs = memory.preferences(db, owner, project)["effective"]
+    sound, aspect = prefs.get("sound", "环境声"), prefs.get("aspect_ratio", "竖屏")
+    selected = [item for item in frames.versions(db, project) if item["selected"]]
+    if shot_count > 1:
+        # Use the parameter panel's verified cuts. A routed mixture is not a
+        # sample for a named model, even if the shot count is the same.
+        if model not in ("wan", "h3") or not outline:
+            return unknown
+        current = dict(owner=owner, reference_id=reference, outline=outline,
+                       shots=json.loads(shots), first_frames=selected)
+        if len(current["shots"]) != shot_count:
+            return unknown
+        seconds = ve_params._duration(notes, current)
+        size = (640, 480) if aspect == "横屏" else (480, 640)
+        samples = ve_params._history(db, current, group, "", sound=sound)
+        elapsed = next((row["elapsed"] for row in samples if row["model"] == model
+                        and row["seconds"] == seconds and (row["width"], row["height"]) == size), None)
+        if not elapsed:
+            return unknown
+        target = "粗剪"
+    else:
         try:
             trial = compat07.requested_trial(
-                dict(mode=mode, shots=json.loads(shots), video_model=model, creator_notes=notes)
+                dict(mode="preview", shots=json.loads(shots), video_model=model, creator_notes=notes)
             )
         except (ValueError, OSError):
-            # The production path separately enforces the verified self-check.
             return unknown
-    previous = db.execute(
-        """
-        SELECT j.created, m.created
-        FROM jobs j JOIN messages m ON m.project=j.project AND m.kind='video'
-            AND json_extract(m.payload,'$.job')=j.id
-        JOIN projects p ON p.id=j.project
-        WHERE j.state='complete' AND p.owner=?
-            AND json_extract(j.snapshot,'$.mode')=?
-            AND json_extract(j.snapshot,'$.video_model')=?
-            AND json_extract(j.plan,'$.shots[0].compat_trial') IS ?
-            AND (json_extract(j.snapshot,'$.reference_id') IS NOT NULL)=?
-            AND COALESCE(json_array_length(m.payload,'$.shots'),1)=?
-            AND json_extract(j.snapshot,'$.source_job') IS NULL
-        ORDER BY m.id DESC LIMIT 1""",
-        (owner, mode, model, json.dumps(trial, separators=(",", ":")) if trial else None, bool(reference), shot_count),
-    ).fetchone()
-    if previous:
+        previous = db.execute(
+            """
+            SELECT j.created, m.created
+            FROM jobs j JOIN messages m ON m.project=j.project AND m.kind='video'
+                AND json_extract(m.payload,'$.job')=j.id
+            JOIN projects p ON p.id=j.project
+            WHERE j.state='complete' AND p.owner=? AND j.error IS NULL
+                AND json_extract(j.snapshot,'$.mode')='preview'
+                AND json_extract(j.snapshot,'$.video_model')=?
+                AND json_extract(j.plan,'$.shots[0].compat_trial') IS ?
+                AND (json_extract(j.snapshot,'$.reference_id') IS NOT NULL)=?
+                AND (json_extract(j.snapshot,'$.selected_frame') IS NOT NULL)=?
+                AND json_extract(j.snapshot,'$.ve_device_group')=?
+                AND coalesce(json_extract(j.snapshot,'$.preferences.aspect_ratio'),'竖屏')=?
+                AND coalesce(json_extract(j.snapshot,'$.preferences.sound'),'环境声')=?
+                AND COALESCE(json_array_length(m.payload,'$.shots'),1)=1
+                AND NOT coalesce(json_extract(m.payload,'$.ve_resumed'),0)
+                AND json_extract(j.snapshot,'$.source_job') IS NULL
+            ORDER BY m.id DESC LIMIT 1""",
+            (owner, model, json.dumps(trial, separators=(",", ":")) if trial else None,
+             bool(reference or selected), bool(selected), group, aspect, sound),
+        ).fetchone()
+        if not previous:
+            return unknown
         try:
-            elapsed = datetime.fromisoformat(previous[1]) - datetime.fromisoformat(previous[0])
+            elapsed = (datetime.fromisoformat(previous[1]) - datetime.fromisoformat(previous[0])).total_seconds()
         except (TypeError, ValueError):
             return unknown
-        if elapsed.total_seconds() <= 0:
+        if elapsed <= 0:
             return unknown
-        minutes, seconds = divmod(round(elapsed.total_seconds()), 60)
-        target = "粗剪" if shot_count > 1 else "单镜"
-        return f"本机上一次同类制作从确认到{target}可看用了 {minutes} 分 {seconds} 秒。"
-    return unknown
+        target = "单镜"
+    minutes, seconds = divmod(round(elapsed), 60)
+    return f"本机上一次同类制作从确认到{target}可看用了 {minutes} 分 {seconds} 秒。"
 
 
 def discussion_history(db, project, newest):
@@ -180,6 +220,8 @@ def discussion_history(db, project, newest):
             turn["proposal_shot_count"] = len(data["shots"])
             turn["proposal_shots"] = data["shots"]
             turn["proposal_outline"] = data["outline"]
+            if data.get("edited_shots"):
+                turn["edited_shots"] = data["edited_shots"]
         turns.append(turn)
     if not turns or turns[-1] != {"role": "user", "content": newest}:
         raise ValueError("缺少当前创作指令。")
@@ -209,24 +251,65 @@ def production_context(db, project):
 
 def insert_job(db, project, job, snapshot):
     snapshot["submitted_with"] = production_context(db, project)
+    ve_params.tag_job(snapshot)
     db.execute("INSERT INTO jobs VALUES(?,?,?,NULL,'active',NULL,?)", (job, project, encode(snapshot), stamp()))
+
+
+# A comparison or export of a candidate never changes the adopted film.
+_ADOPTED_FILM = """((kind='video' AND NOT COALESCE(json_extract(payload,'$.candidate'),0))
+                    OR (kind='saved_video' AND json_extract(payload,'$.selected')=1))"""
+
+
+def project_summaries(db, user):
+    """List a user's projects without fetching a full snapshot for each sidebar item."""
+    rows = db.execute(
+        f"""WITH films AS (
+                SELECT m.project, j.id AS job,
+                       row_number() OVER (PARTITION BY m.project ORDER BY m.id) AS number,
+                       COALESCE(json_extract(m.payload,'$.cover.id'),
+                                json_extract(m.payload,'$.first_frame.id')) AS image
+                FROM messages m JOIN projects p ON p.id=m.project
+                JOIN jobs j ON j.project=m.project AND j.id=json_extract(m.payload,'$.job')
+                WHERE p.owner=? AND m.kind='video' AND json_valid(m.payload) AND j.state='complete'
+            )
+            SELECT p.id,p.title,p.status,p.updated,f.number AS active_version,a.id AS image
+            FROM projects p
+            LEFT JOIN films f ON f.project=p.id AND f.job=(
+                SELECT json_extract(payload,'$.job') FROM messages
+                WHERE project=p.id AND json_valid(payload) AND {_ADOPTED_FILM} ORDER BY id DESC LIMIT 1)
+            LEFT JOIN assets a ON a.project=p.id AND a.kind IN ('cover','first_frame','frame_image','upload')
+                AND a.id=COALESCE(f.image, (
+                    SELECT json_extract(payload,'$.image.id') FROM messages
+                    WHERE project=p.id AND kind IN ('frame_candidate','frame_selected') AND json_valid(payload)
+                    ORDER BY kind='frame_selected' DESC,id DESC LIMIT 1), p.reference_id)
+            WHERE p.owner=? ORDER BY p.updated DESC""",
+        (user, user),
+    )
+    for row in rows:
+        item = dict(row)
+        image = item.pop("image")
+        # Never use a URL or path supplied by a restored message.
+        item["cover_url"] = None
+        if image and all(re.fullmatch(r"[a-zA-Z0-9_-]+", key) for key in (row["id"], image)):
+            item["cover_url"] = f"/api/projects/{row['id']}/assets/{image}"
+        yield item
 
 
 def film_versions(db, project):
     # The original video messages establish immutable display order. Explicit selection
     # is persisted in chat, so reopened and pre-versioning projects resolve identically.
     current = db.execute(
-        """SELECT json_extract(payload,'$.job') FROM messages WHERE project=? AND
-           ((kind='video' AND NOT COALESCE(json_extract(payload,'$.candidate'),0))
-            OR (kind='saved_video' AND json_extract(payload,'$.selected')=1))
-           ORDER BY id DESC LIMIT 1""", (project,)
+        f"""SELECT json_extract(payload,'$.job') FROM messages WHERE project=? AND {_ADOPTED_FILM}
+            ORDER BY id DESC LIMIT 1""", (project,)
     ).fetchone()
     versions = []
     for row in db.execute(
         """SELECT j.id, json_extract(j.snapshot,'$.mode') AS mode,
                   json_extract(j.snapshot,'$.source_job') AS parent,
-                  json_extract(j.snapshot,'$.pickup_indices') AS indices,
+                  coalesce(json_extract(j.snapshot,'$.auto_edit_indices'), json_extract(j.snapshot,'$.pickup_indices')) AS indices,
                   json_extract(j.snapshot,'$.targeted_retake') AS targeted,
+                  json_extract(m.payload,'$.auto_edit') AS auto_edit,
+                  json_extract(j.snapshot,'$.rolling_cut') AS rolling,
                   json_extract(m.payload,'$.production') AS production,
                   json_extract(m.payload,'$.video.sha256') AS video_sha256
            FROM messages m JOIN jobs j ON j.project=m.project AND j.id=json_extract(m.payload,'$.job')
@@ -237,6 +320,13 @@ def film_versions(db, project):
                              targeted_retake=bool(row["targeted"]), active=bool(current and current[0]==row["id"]),
                              production=json.loads(row["production"]) if row["production"] else None,
                              video_sha256=row["video_sha256"]))
+        if row["auto_edit"]:
+            versions[-1]["auto_edit"] = True
+        if row["rolling"]:
+            rolling = json.loads(row["rolling"])
+            versions[-1]["rolling_cut"] = rolling
+            if isinstance(rolling, dict) and rolling.get("kind") in ("slip", "assembly") and type(rolling.get("shot")) is int:
+                versions[-1]["changed_indices"] = [rolling["shot"]]
     return versions
 
 
@@ -288,7 +378,7 @@ def version_command(db, project, text, verify_asset):
                ORDER BY id DESC LIMIT 1""", (project,)
         ).fetchone()
         focus = next((v for v in versions if last and v["job"] == last[0]), active)
-        if focus and focus["targeted_retake"]:
+        if focus and (focus["targeted_retake"] or focus.get("rolling_cut")):
             matches = [v for v in versions if v["job"] == focus["source_job"]]
         else:
             matches = [v for v in versions if focus and v["number"] == focus["number"]-1]
@@ -296,7 +386,7 @@ def version_command(db, project, text, verify_asset):
         changed = ordinal(retake[1]) if retake and retake[1] else None
         matches = [v for v in versions if v["targeted_retake"] and (changed is None or v["changed_indices"] == [changed])]
         if compare:
-            matches = matches[-1:]
+            matches = [v for v in versions if v["targeted_retake"] or v.get("rolling_cut")][-1:]
     else:
         matches = [active] if active else []
     if not matches:
@@ -459,10 +549,129 @@ def attach_favicon(app):
     app.router.add_get("/ui/favicon.svg", icon)
 
 
+def _continuity_stats(before, after):
+    """Low-resolution appearance cues. Never infer identities or a prop match."""
+    import math
+    import numpy as np
+    from PIL import Image
+
+    def signals(image):
+        # A common grid keeps coordinates relative to the full picture.
+        sample = image.resize((96, 96), Image.Resampling.BOX)
+        luma = float(np.asarray(sample.convert("L")).mean())
+        rgb = np.asarray(sample).mean(axis=(0, 1))
+        hue, saturation, value = np.asarray(sample.convert("HSV")).transpose(2, 0, 1)
+        hue = hue.astype(float) * (360 / 255)
+        colors = {}
+        for label, center in zip("红橙黄绿蓝紫", (0, 24, 50, 120, 225, 285)):
+            mask = (np.abs((hue - center + 180) % 360 - 180) < 12) & (saturation > 115) & (value > 54)
+            if .01 <= mask.mean() <= .35:
+                y, x = np.nonzero(mask)
+                colors[label] = (len(x), [round(float(v.mean() + .5) * 100 / 96, 1) for v in (x, y)])
+        return luma, rgb, colors
+
+    l1, rgb1, colors1 = signals(before)
+    l2, rgb2, colors2 = signals(after)
+    light = round(abs(l1 - l2) * 100 / 255, 1)
+    color = round(float(np.abs(rgb1 - rgb2).mean()) * 100 / 255, 1)
+    flags = []
+    if light >= 15:
+        flags.append("后镜明显变亮" if l2 > l1 else "后镜明显变暗")
+    if color >= 15:
+        flags.append("画面平均颜色变化较大")
+    # Examine the most represented shared hue. A color centroid is not an object tracker.
+    position = None
+    hue = max((k for k in colors1 if k in colors2),
+              key=lambda k: min(colors1[k][0], colors2[k][0]), default=None)
+    if hue is not None:
+        a, b = colors1[hue][1], colors2[hue][1]
+        distance = round(math.dist(a, b), 1)
+        position = dict(color=hue, before=a, after=b, distance=distance)
+        if distance >= 25:
+            flags.append(f"{hue}色区域分布位置变化较大")
+    return dict(brightness_delta=light, color_delta=color, color_position=position, flags=flags)
+
+
+def continuity_frames(path, left, right):
+    """Read two consecutive CFR frames from a verified local rough cut, never its source takes."""
+    import base64
+    import io
+    from fractions import Fraction
+    from pathlib import Path
+    import av
+    from PIL import Image
+
+    def interval(cut):
+        if not isinstance(cut, dict) or type(cut.get("shot")) is not int or cut["shot"] < 1:
+            raise ValueError("缺少有效镜号。")
+        a, b = cut.get("timeline_start"), cut.get("timeline_end")
+        if not (all(type(t) in (int, float) and 0 <= t < 10**8 for t in (a, b)) and a < b):
+            raise ValueError("缺少有效剪辑区间。")
+        return a, b
+
+    start, boundary = interval(left)
+    next_start, end = interval(right)
+    if right["shot"] != left["shot"] + 1 or abs(boundary - next_start) > 1e-6:
+        raise ValueError("镜号或剪辑区间不相邻。")
+
+    def extract(stream, clip):
+        rate = stream.average_rate
+        tick = stream.time_base
+        if not rate or not tick or not 0 < rate <= 120 or tick <= 0 or stream.start_time != 0:
+            raise ValueError("成片时间基准无法核实。")
+        if not 0 < stream.width <= 4096 or not 0 < stream.height <= 4096 or stream.width * stream.height > 4096 * 2160:
+            raise ValueError("成片尺寸超出检查范围。")
+        for cut in (left, right):
+            if "fps" in cut and Fraction(str(cut["fps"])) != rate:
+                raise ValueError("成片帧率与剪辑记录不符。")
+        points = [float(t * rate) for t in (start, boundary, next_start, end)]
+        first, index, following, stop = map(round, points)
+        if (any(abs(t - round(t)) > .001 for t in points) or index != following
+                or not first < index < stop <= stream.frames):
+            raise ValueError("剪辑区间与实际成片帧不符。")
+        # Seek to a keyframe *before* the final outgoing frame, including when
+        # the next shot starts on a keyframe. A single GOP normally suffices.
+        stream.thread_count = 1
+        clip.seek(int((index - 1) / rate / tick), stream=stream, backward=True)
+        frames = []
+        for n, frame in enumerate(clip.decode(stream)):
+            if n >= 300 or frame.pts is None or frame.is_corrupt:
+                break
+            seconds = frame.pts * frame.time_base
+            number = seconds * rate
+            target = index - 1 + len(frames)
+            if not frames and number < target - .001:
+                continue
+            if abs(number - target) > .001 or (frame.width, frame.height) != (stream.width, stream.height):
+                break
+            picture = frame.to_image().convert("RGB")
+            picture.thumbnail((512, 512), Image.Resampling.LANCZOS)
+            output = io.BytesIO()
+            picture.save(output, format="JPEG", quality=86)
+            data = "data:image/jpeg;base64," + base64.b64encode(output.getvalue()).decode("ascii")
+            frames.append((dict(frame=target, time=float(seconds), image=data), picture))
+            if len(frames) == 2:
+                (before, a), (after, b) = frames
+                return dict(before=before, after=after, **_continuity_stats(a, b))
+        raise ValueError("未找到相邻的两帧，请手动查看成片。")
+
+    try:
+        # Open a file object with a fixed demuxer. Never resolve URLs or playlists.
+        with Path(path).open("rb") as file, av.open(file, format="mov") as clip:
+            if len(clip.streams.video) != 1:
+                raise ValueError("成片缺少唯一视频轨。")
+            return extract(clip.streams.video[0], clip)
+    except (av.error.FFmpegError, OSError, ArithmeticError) as exc:
+        raise ValueError("无法读取成片的剪接画面。") from exc
+
+
 class Workspace:
     def __init__(self, home, recovery=None, *, new_workspace=False):
         self.home = home.resolve()
         self._publishing = asyncio.Lock()
+        self._director_epoch = uuid.uuid4().hex
+        self._text_model = asyncio.Lock()
+        self._cut_reader = None
         self._revision = uuid.uuid4().hex
         self.selfcheck = None
         if installed_check := os.environ.get("VIDEOENGINE_SELFCHECK_DIR"):
@@ -617,6 +826,7 @@ class Workspace:
         project["versions"] = film_versions(db, p["id"])
         project["first_frames"] = frames.versions(db, p["id"])
         project["active_version_job"] = next((v["job"] for v in project["versions"] if v["active"]), None)
+        self.director_board(db, p, project["versions"], project["first_frames"])
         project["messages"] = []
         for row in db.execute(
             "SELECT id,role,text,kind,payload,created FROM messages WHERE project=? ORDER BY id",
@@ -625,20 +835,24 @@ class Workspace:
             msg = dict(row)
             msg["payload"] = json.loads(msg["payload"])
             project["messages"].append(msg)
+        project["preferences"] = memory.preferences(db, p["owner"], p["id"])
         project["suggestion"] = memory.current(db, p["owner"], p["id"])
-        if p["status"] == "failed":
+        if p["status"] in {"failed", "queued", "planning", "rendering"}:
             job = db.execute(
                 "SELECT id,state,snapshot,plan FROM jobs WHERE project=? ORDER BY rowid DESC LIMIT 1",
                 (p["id"],),
             ).fetchone()
-            if job and job["state"] in {"failed", "interrupted"}:
+            failed = p["status"] == "failed"
+            if job and job["state"] in ({"failed", "interrupted"} if failed else {"active"}):
                 snapshot = json.loads(job["snapshot"])
                 if snapshot.get("mode") == "rough_cut":
                     total = len((json.loads(job["plan"]) if job["plan"] else snapshot)["shots"])
                     completed = sorted(m["payload"]["index"] for m in project["messages"]
                                        if m["kind"] == "shot_ready" and m["payload"]["job"] == job["id"])
-                    project["resume"] = dict(job=job["id"], state=job["state"], total=total, completed=completed,
-                                             next_shot=next((i for i in range(1, total + 1) if i not in completed), None))
+                    progress = dict(job=job["id"], state=job["state"], total=total, completed=completed)
+                    if failed:
+                        progress["next_shot"] = next((i for i in range(1, total + 1) if i not in completed), None)
+                    project["resume" if failed else "production"] = progress
         return project
 
     async def profiles(self, request):
@@ -654,6 +868,7 @@ class Workspace:
         data = await terms.submission(request)
         with self.db() as db:
             state = self.terms.update(self.profile(request, db), data)
+            self._director_epoch = uuid.uuid4().hex
         return web.json_response(state, headers={"Cache-Control": "no-store"})
 
     async def switch_profile(self, request):
@@ -674,6 +889,7 @@ class Workspace:
                     db.execute("INSERT INTO profiles VALUES(?,?)", (user, name))
                 except sqlite3.IntegrityError:
                     raise web.HTTPConflict(text="已有同名用户，可从列表中选择。")
+        self._director_epoch = uuid.uuid4().hex
         out = web.json_response({"id": user})
         out.set_cookie(
             "ve_profile", user, httponly=True, samesite="Strict", max_age=31536000
@@ -691,11 +907,33 @@ class Workspace:
                     (project, user, "新项目", stamp()),
                 )
                 return web.json_response({"id": project}, status=201)
-            rows = db.execute(
-                "SELECT id,title,status,updated FROM projects WHERE owner=? ORDER BY updated DESC",
-                (user,),
-            )
-            return web.json_response([dict(row) for row in rows])
+            return web.json_response(list(project_summaries(db, user)),
+                                     headers={"Cache-Control": "private, no-store", "Vary": "Cookie"})
+
+    def project_detail(self, db, p):
+        """The UI and its assist form must compare the same version and continuity review."""
+        detail = self.snapshot(db, p)
+        continuity = self.continuity_board(db, detail)
+        if continuity:
+            detail["continuity"] = continuity[0]
+        if detail["status"] in ("awaiting", "completed"):
+            detail["draft_token"] = draft_editor.token(self, detail, db)
+        handoff.describe(self, db, p, detail)
+        return detail
+
+    async def handoff_control(self, request):
+        return await handoff.handle(self, request)
+
+    async def edit_draft(self, request):
+        return await draft_editor.handle(self, request)
+
+    async def cut_desk(self, request):
+        from .cut_desk import handle
+        return await handle(self, request)
+
+    async def creation_assist(self, request):
+        async with ve_params.resource_hint():
+            return await ve_assist.handle(self, request, check_instruction, BUSY, requested_film_model)
 
     async def get_project(self, request):
         revision = self._revision
@@ -711,7 +949,7 @@ class Workspace:
                 headers["ETag"] = tag
                 if request.headers.get("If-None-Match") == tag:
                     return web.Response(status=304, headers=headers)
-            return web.json_response(self.snapshot(db, p), headers=headers)
+            return web.json_response(self.project_detail(db, p), headers=headers)
 
     async def publish_assist(self, request):
         if request.headers.get("Origin") != "http://" + request.host:
@@ -776,6 +1014,248 @@ class Workspace:
             return last
         return None
 
+    def continuity_board(self, db, project):
+        """Use the same proposal or adopted film as storyboardModel, never the latest candidate."""
+        if project["status"] not in ("awaiting", "completed"):
+            return None
+        messages = project["messages"]
+        film = job = None
+        if project["status"] == "awaiting":
+            source = next((m for m in reversed(messages) if m["kind"] == "proposal"), None)
+            shots = project["shots"] or (source and source["payload"].get("shots"))
+        else:
+            version = next((v for v in project["versions"] if v["active"] and v["mode"] == "rough_cut"), None)
+            if not version:
+                return None
+            job = version["job"]
+            source = next((m for m in messages if m["kind"] == "video" and m["payload"].get("job") == job), None)
+            if not source:
+                return None
+            film = source["payload"]
+            shots = film.get("shots")
+        if not isinstance(shots, list) or len(shots) < 2:
+            return None
+        if film and any(not isinstance(s, dict) or type(s.get("index")) is not int or s["index"] != i
+                        or s.get("job", job) != job for i, s in enumerate(shots, 1)):
+            return None
+        # The permanent key survives selecting another version and returning. The temporary
+        # write token changes on login/terms, changes to the storyboard, or any review edit.
+        identity = [job, source and source["id"], shots, film and film.get("video"), film and film.get("cuts")]
+        board = hashlib.sha256(encode(identity).encode()).hexdigest()
+        record = None
+        if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='continuity_reviews'").fetchone():
+            record = db.execute("SELECT revision,pairs FROM continuity_reviews WHERE project=? AND board=?",
+                                (project["id"], board)).fetchone()
+        context = [self._director_epoch, self.terms.version, project["owner"], project["id"],
+                   project["updated"], messages[-1]["id"] if messages else None, board, record and record["revision"]]
+        token = hashlib.sha256(encode(context).encode()).hexdigest()
+        review = dict(job=job, token=token, pairs=json.loads(record["pairs"]) if record else {})
+        return review, board, film, len(shots)
+
+    def continuity_target(self, db, request, data):
+        project = self.snapshot(db, self.project(request, db))
+        state = self.continuity_board(db, project)
+        if not state or state[0]["token"] != data["token"] or state[0]["job"] != data["job"]:
+            raise web.HTTPConflict(text="分镜或检查记录已变化，请重新打开跨镜检查。")
+        left, right = data["left"], data["right"]
+        if type(left) is not int or type(right) is not int or not 1 <= left < right <= state[3] or right != left + 1:
+            raise web.HTTPBadRequest(text="请选择本版中相邻的两个镜头。")
+        return project, state[0], state[1], state[2]
+
+    def read_cut_frames(self, pid, film, left, right):
+        # Resolve the immutable registered film on a worker thread; no client path, URL or timestamp.
+        cuts, asset = film.get("cuts"), film.get("video")
+        if (not isinstance(cuts, list) or len(cuts) != len(film["shots"])
+                or any(not isinstance(c, dict) or type(c.get("shot")) is not int or c["shot"] != i
+                       for i, c in enumerate(cuts, 1))
+                or not isinstance(asset, dict) or not isinstance(asset.get("id"), str) or not asset.get("sha256")):
+            raise ValueError("缺少完整的成片或剪辑区间。")
+        with self.db() as db:
+            if not db.execute("SELECT 1 FROM assets WHERE id=? AND project=? AND kind='video'",
+                              (asset["id"], pid)).fetchone():
+                raise ValueError("没有对应的成片。")
+            path = self.verified_asset_path(db, pid, asset, "成片")
+        return continuity_frames(path, cuts[left - 1], cuts[right - 1])
+
+    async def continuity(self, request):
+        if request.content_type != "application/json" or request.query_string:
+            raise web.HTTPBadRequest(text="请从分镜画布打开检查。")
+        try:
+            data = await request.json()
+        except (UnicodeError, ValueError) as exc:
+            raise web.HTTPBadRequest(text="检查内容无效。") from exc
+        action = data.get("action") if isinstance(data, dict) else None
+        fields = {"action", "job", "token", "left", "right"}
+        if action == "save":
+            fields.update(("end", "start", "decision"))
+        if action not in ("save", "frames") or set(data) != fields:
+            raise web.HTTPBadRequest(text="请核对检查范围。")
+        headers = {"Cache-Control": "no-store"}
+        with self.db() as db:
+            project, review, board, film = self.continuity_target(db, request, data)
+            if action == "save":
+                if data["decision"] not in ("", "ignore", "intentional", "confirmed"):
+                    raise web.HTTPBadRequest(text="请选择有效的检查结果。")
+                entry = {"decision": data["decision"]}
+                for key in ("end", "start"):
+                    text = data[key]
+                    if not isinstance(text, str) or len(text) > 240 or "\x00" in text:
+                        raise web.HTTPBadRequest(text="每项镜头状态最多 240 字。")
+                    check_instruction(text)
+                    entry[key] = text.strip()
+                pairs = review["pairs"]
+                index = str(data["left"])
+                if any(entry.values()):
+                    pairs[index] = entry
+                else:
+                    pairs.pop(index, None)
+                # Optional annotations only. Do not rewrite the plan, the chat or a production job.
+                db.execute("""CREATE TABLE IF NOT EXISTS continuity_reviews(
+                    project TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, board TEXT NOT NULL,
+                    revision TEXT NOT NULL, pairs TEXT NOT NULL, PRIMARY KEY(project,board))""")
+                db.execute("""INSERT INTO continuity_reviews(project,board,revision,pairs) VALUES(?,?,?,?)
+                              ON CONFLICT(project,board) DO UPDATE SET revision=excluded.revision,pairs=excluded.pairs""",
+                           (project["id"], board, uid(), encode(pairs)))
+                updated = self.continuity_board(db, project)[0]
+                return web.json_response({"continuity": updated}, headers=headers)
+            if not film:
+                raise web.HTTPBadRequest(text="待确认分镜尚无成片，请先核对文字记录。")
+
+        if self._cut_reader is not None:
+            raise web.HTTPTooManyRequests(text="上一组画面仍在读取，请稍后再试。")
+        # Do not release the single-reader slot when a browser closes during decoding.
+        task = self._cut_reader = asyncio.create_task(asyncio.to_thread(
+            self.read_cut_frames, project["id"], film, data["left"], data["right"]))
+        self.tasks.add(task)
+
+        def finished(t):
+            self._cut_reader = None
+            self.tasks.discard(t)
+            if not t.cancelled():
+                t.exception()
+
+        task.add_done_callback(finished)
+        try:
+            result = await asyncio.wait_for(asyncio.shield(task), 20)
+        except asyncio.TimeoutError as exc:
+            raise web.HTTPGatewayTimeout(text="读取超时，请稍后重试或手动看片。") from exc
+        except (OSError, ValueError, TypeError, RuntimeError, ArithmeticError) as exc:
+            raise web.HTTPUnprocessableEntity(text="无法核实成片或相邻剪辑区间，请检查原项目。") from exc
+        with self.db() as db:
+            self.continuity_target(db, request, data)
+        return web.json_response(result, headers=headers)
+
+    def director_board(self, db, project, versions, frames_now):
+        """Bind each editable action to its own finished plan, never the latest chat outline."""
+        films = {v["job"]: v for v in versions if v["mode"] == "rough_cut"}
+        if not films:
+            return
+        selected = [(f["shot"], f["version"], f.get("image")) for f in frames_now if f["selected"]]
+        latest = db.execute("SELECT MAX(id) FROM messages WHERE project=?", (project["id"],)).fetchone()[0]
+        active = next((v["job"] for v in versions if v["active"]), None)
+        context = [self._director_epoch, self.terms.version, project["owner"], project["id"],
+                   project["updated"], latest, active, selected]
+        for job, raw, plan in db.execute(
+            "SELECT id,snapshot,plan FROM jobs WHERE project=? AND state='complete' "
+            "AND json_extract(snapshot,'$.mode')='rough_cut'", (project["id"],)
+        ):
+            if job not in films:
+                continue
+            snap = json.loads(raw)
+            version = films[job]
+            version["change_note"] = snap.get("pickup_note") or ""
+            if snap.get("video_model") in ("h3", "wan", "auto"):
+                version["video_model"] = snap["video_model"]
+            if snap.get("rolling_cut"):
+                version["music_mix"] = bool(snap.get("music_mix"))
+            board = version["director_shots"] = []
+            shots = (json.loads(plan) or {}).get("shots") if plan else None
+            source = snap.get("shots")
+            if not shots or not isinstance(source, list) or len(shots) != len(source):
+                continue  # Legacy films without a usable matching plan remain playable.
+            for i, shot in enumerate(shots, 1):
+                frame = (snap.get("selected_frames") or {}).get(str(i)) or {}
+                action = shot.get("confirmed_shot") or shot.get("action") or source[i-1]
+                if not isinstance(action, str) or not action.strip():
+                    board.clear()
+                    break
+                signature = encode([context, job, i, action, frame, version["video_sha256"]])
+                board.append(dict(index=i, action=action, frame_version=frame.get("version"),
+                                  token=hashlib.sha256(signature.encode()).hexdigest()))
+
+    def director_source(self, db, project, selection):
+        """Resolve the exact completed film/shot, including unadopted candidates."""
+        if not isinstance(selection, dict) or type(selection.get("shot")) is not int:
+            raise web.HTTPBadRequest(text="请先选择要修改的镜头。")
+        if project["status"] in BUSY:
+            raise web.HTTPConflict(text="请等当前任务结束，再重新查看分镜。")
+        versions = film_versions(db, project["id"])
+        self.director_board(db, project, versions, frames.versions(db, project["id"]))
+        base = next((v for v in versions if v["job"] == selection.get("job")), None)
+        board = base.get("director_shots") if base else None
+        if not board:
+            raise web.HTTPConflict(text="找不到对应的原分镜，请重新选择有完整分镜的粗剪。")
+        index = selection["shot"]
+        if not 1 <= index <= len(board):
+            raise web.HTTPBadRequest(text="镜号超出这一版的分镜范围，请重新选择。")
+        shot = board[index-1]
+        if selection.get("token") != shot["token"]:
+            raise web.HTTPConflict(text="项目、首帧或版本已变化，请重新打开分镜核对修改范围。")
+        check_instruction(shot["action"])
+        return base, shot
+
+    def director_target(self, db, project, selection, text):
+        from . import planner
+
+        base, shot = self.director_source(db, project, selection)
+        check_instruction(text)
+        try:
+            planner.validate_shot_note(text, shot["index"], len(base["director_shots"]))
+        except ValueError as exc:
+            raise web.HTTPBadRequest(text=str(exc)) from exc
+        return base, shot
+
+    async def director(self, request):
+        """A preview never calls message(), creates a job or edits the project."""
+        from . import planner
+
+        data = await request.json()
+        if not isinstance(data, dict) or not isinstance(data.get("text"), str):
+            raise web.HTTPBadRequest(text="请写下想调整的动作。")
+        text = data["text"].strip()
+        with self.db() as db:
+            base, shot = self.director_target(db, self.project(request, db), data, text)
+        if self.tasks or self.gpu.locked() or self._text_model.locked():
+            raise web.HTTPConflict(text="本机正在处理其他任务，请稍后再试或手动填写动作。")
+
+        async def suggest():
+            async with self.gpu, self._text_model:
+                return await asyncio.to_thread(planner.suggest_shot_action, shot["action"], text,
+                                               shot["index"], len(base["director_shots"]))
+
+        # A cancelled HTTP request cannot interrupt a running thread. Keep the
+        # slot and release busy flag until its bounded model call actually ends.
+        task = asyncio.create_task(suggest())
+        self.tasks.add(task)
+        task.add_done_callback(self.tasks.discard)
+        task.add_done_callback(lambda t: None if t.cancelled() else t.exception())
+        try:
+            suggestion = await asyncio.wait_for(asyncio.shield(task), DIRECTOR_TIMEOUT)
+        except asyncio.TimeoutError as exc:
+            raise web.HTTPGatewayTimeout(text="本地建议超时，请手动填写动作或稍后重试。") from exc
+        except (ValueError, RuntimeError, OSError) as exc:
+            raise web.HTTPServiceUnavailable(text="本地建议暂不可用，请手动填写动作或稍后重试。") from exc
+        with self.db() as db:
+            self.director_target(db, self.project(request, db), data, text)
+        if not isinstance(suggestion, str) or not suggestion.strip():
+            raise web.HTTPServiceUnavailable(text="建议不完整，请手动填写动作。")
+        check_instruction(suggestion)
+        try:
+            planner.validate_shot_note(suggestion, shot["index"], len(base["director_shots"]))
+        except ValueError as exc:
+            raise web.HTTPServiceUnavailable(text="建议超出本镜范围，请手动填写动作。") from exc
+        return web.json_response({"suggestion": suggestion}, headers={"Cache-Control": "no-store"})
+
     async def message(self, request):
         data = await request.json()
         text = str(data.get("text", "")).strip()
@@ -792,15 +1272,39 @@ class Workspace:
             ).fetchone():
                 return web.json_response({"id": project})
             check_instruction(text)
+            # A scoped recut is a separate control. Never let its text reach
+            # free-form chat, adoption, full-film editing or a model request.
+            scoped_cut = None
+            if "shot_recut" not in data and re.fullmatch(rf"只重剪第\s*{NUMBER}\s*版第\s*{NUMBER}\s*镜[。！!]?", text):
+                raise web.HTTPBadRequest(text="请从对应版本的分镜修改中核对镜号，再确认只重剪本镜。")
+            if "shot_recut" in data:
+                control = data["shot_recut"]
+                if (set(data) != {"request_id", "text", "shot_recut"} or not isinstance(control, dict)
+                        or set(control) != {"job", "shot", "token"}):
+                    raise web.HTTPBadRequest(text="重剪参数不正确。")
+                source_version, selected_shot = self.director_source(db, p, control)
+                scoped_cut = selected_shot["index"]
+                expected = f"只重剪第{source_version['number']}版第{scoped_cut}镜"
+                if text != expected:
+                    raise web.HTTPConflict(text="重剪版本或镜号已变化，未提交。")
+            director = None
+            if "director" in data:
+                # The editable field is an action, never a general-purpose chat command.
+                if not isinstance(data["text"], str):
+                    raise web.HTTPBadRequest(text="请核对本镜动作。")
+                director, shot = self.director_target(db, p, data["director"], text)
+                text = f"只重拍第{shot['index']}镜，{text}"
             stage = "storyboard" if p["outline"] else "concept"
             note(db, project, "user", text, request_key=key)
+            if scoped_cut:
+                text = f"自动重剪第{source_version['number']}版"
             try:
-                frame = frames.interpret(db, p, text, ordinal)
+                frame = None if director or scoped_cut else frames.interpret(db, p, text, ordinal)
             except ValueError as exc:
                 note(db, project, "assistant", str(exc))
                 db.execute("UPDATE messages SET kind='control' WHERE project=? AND request_key=?", (project, key))
                 return web.json_response({"id": project})
-            if not frame and recall(db, project, text, self.verified_asset_path):
+            if not director and not scoped_cut and not frame and recall(db, project, text, self.verified_asset_path):
                 db.execute(
                     "UPDATE messages SET kind='control' WHERE project=? AND request_key=?",
                     (project, key),
@@ -808,7 +1312,10 @@ class Workspace:
                 db.execute("UPDATE projects SET updated=? WHERE id=?", (stamp(), project))
                 return web.json_response({"id": project})
             previous_defaults = memory.preferences(db, user, project)["defaults"]
-            response = {"handled": False} if frame else memory.handle(db, user, project, stage, text)
+            # Defer mixed shot/orientation edits until every requested change has validated.
+            mixed = p["status"] in ("completed", "awaiting") and "镜" in text and ("横屏" in text or "竖屏" in text)
+            response = ({"handled": False} if frame or director or scoped_cut else
+                        memory.handle(db, user, project, stage, text, controls_only=mixed))
             if p["status"] in BUSY and not response["handled"]:
                 raise web.HTTPConflict(text=p["phase"] or "正在处理上一条请求。")
             if response.get("reply") and (
@@ -825,22 +1332,36 @@ class Workspace:
                     "UPDATE messages SET kind='preference' WHERE project=? AND request_key=?",
                     (project, key),
                 )
-            elif (selection := RETAKE.fullmatch(text) or PICKUP.fullmatch(text)) or (recut := RECUT.fullmatch(text)):
+            elif (selection := RETAKE.fullmatch(text) or PICKUP.fullmatch(text)) or (recut := RECUT.fullmatch(text)) or AUTO_RECUT.fullmatch(text):
                 target = selection if selection and selection.re is RETAKE else None
-                direction = ((selection[2] if selection else recut[1]) or "").strip()
+                auto = AUTO_RECUT.fullmatch(text)
+                direction = "" if auto else ((selection[2] if selection else recut[1]) or "").strip()
                 db.execute("UPDATE messages SET kind='control' WHERE project=? AND request_key=?", (project, key))
-                versions = film_versions(db, project)
-                version_match = re.search(rf"(?:以|基于)第({NUMBER})版", direction)
-                base = next((v for v in versions if v["number"] == ordinal(version_match[1])), None) if version_match else next(
-                    (v for v in versions if v["active"]), None)
+                if director:
+                    base = director
+                    direction = data["text"].strip()
+                else:
+                    versions = film_versions(db, project)
+                    version_match = auto or re.search(rf"(?:以|基于)第({NUMBER})版", direction)
+                    base = next((v for v in versions if v["number"] == ordinal(version_match[1])), None) if version_match else next(
+                        (v for v in versions if v["active"]), None)
                 if not base or base["mode"] != "rough_cut":
                     note(db, project, "assistant", "请在完成的粗剪上指定需要按原分镜补拍的镜号。")
                 else:
                     source = db.execute("SELECT id,snapshot FROM jobs WHERE project=? AND id=?", (project, base["job"])).fetchone()
                     snapshot = json.loads(source["snapshot"])
                     count = len(snapshot["shots"])
+                    if auto:
+                        check_export_source(db, project, base["job"])
+                        if snapshot.get("music_mix") or snapshot.get("rolling_cut") or snapshot.get("prop_match"):
+                            raise web.HTTPConflict(text="本版包含人工试剪、配乐或道具校正，请从处理前的版本自动重剪。")
+                        # A recut reads existing registered assets. Never use these
+                        # indices as a request to the image/video generators.
+                        if scoped_cut and (base["job"] != source_version["job"] or scoped_cut > count):
+                            raise web.HTTPConflict(text="镜头来源已变化，未开始重剪。")
+                        changes = [scoped_cut] if scoped_cut else auto_edit_range(auto, base["changed_indices"], count)
                     indices = pickup_indices(selection[1], count) if selection else []
-                    use_frame = target and re.fullmatch(
+                    use_frame = target and not director and re.fullmatch(
                         r"(?:用|使用|采用|按)(?:本镜)?(?:当前)?(?:已确认|已采用|选定)的?首帧[。！!]?", direction
                     )
                     replacement = None
@@ -851,6 +1372,8 @@ class Workspace:
                     if target and not direction:
                         note(db, project, "assistant", f"要怎样改第 {target[1]} 镜？请把镜号和希望看到的变化写在一起。")
                     elif target and re.search(r"(?:全片|全部镜头|所有镜头|其[他余]镜头)(?:统一)?(?:换|更换|修改|改为|改成|调整|重拍|镜像)", direction):
+                        if director:
+                            raise web.HTTPBadRequest(text="只能调整当前镜头，请检查修改范围。")
                         note(db, project, "assistant", "这项修改也会影响其他镜头。请确认要扩大范围，或说明只在指定镜头里做的改变。")
                     elif not selection and direction and not prop:
                         note(db, project, "assistant", "可以直接按原素材重剪，或指定道具参考，例如「按原素材重剪。以第3镜的红色道具为准，统一第1、2镜的道具」。")
@@ -867,21 +1390,37 @@ class Workspace:
                                         source_production={"job": base["job"], "film_version": base["number"],
                                                            "production": base["production"], "video_sha256": base["video_sha256"]})
                         snapshot.pop("targeted_retake", None)
+                        snapshot.pop("rolling_cut", None)
+                        rebuild_mix = snapshot.pop("music_mix", False)
                         snapshot.pop("replaced_opening", None)
                         if target:
                             snapshot["targeted_retake"] = True
                         if replacement:
-                            self.frame_asset_path(db, project, replacement["image"])
+                            try:
+                                self.frame_asset_path(db, project, replacement["image"])
+                            except (OSError, ValueError, KeyError, TypeError) as exc:
+                                raise web.HTTPConflict(text="本镜采用的首帧已失效，未开始重拍。") from exc
                             binding = {k: replacement[k] for k in ("shot", "version", "image")}
                             snapshot.setdefault("selected_frames", {})[str(indices[0])] = dict(binding, kind="candidate")
                             snapshot["replaced_opening"] = indices[0]
                         if prop:
                             snapshot["prop_match"] = dict(reference_shot=int(prop[1]), shots=pickup_indices(prop[3], count), color=prop[2])
+                        handoff.derive(snapshot)
+                        handoff.guard_pickup(db, project, snapshot)
+                        if auto:
+                            snapshot["auto_edit_indices"] = changes
+                            scope = "全片" if len(changes) == count else f"第 {'、'.join(map(str, changes))} 镜"
+                            snapshot["pickup_note"] = f"按原素材自动重剪{scope}，保留原片，不重新生成"
+                        from .cut_desk import verify_revision_source
+                        verify_revision_source(self, db, project, snapshot)
                         insert_job(db, project, job, snapshot)
-                        db.execute("UPDATE projects SET status='queued',phase='等待补拍' WHERE id=?", (project,))
+                        db.execute("UPDATE projects SET status='queued',phase=? WHERE id=?",
+                                   ("等待自动剪辑" if auto else "等待补拍", project))
                         names = "、".join(map(str, indices))
-                        note(db, project, "assistant", (f"只重拍第 {names} 镜，其他镜头沿用第 {base['number']} 版的源片、剪法和声音。" if target
+                        note(db, project, "assistant", (f"只重拍第 {names} 镜，其他镜头沿用第 {base['number']} 版的源片和剪法。重拍将重建声音，不继承额外配乐。" if target and rebuild_mix
+                                                      else f"只重拍第 {names} 镜，其他镜头沿用第 {base['number']} 版的源片、剪法和声音。" if target
                                                       else f"按原分镜补拍第 {names} 镜，其余镜头沿用这版源片。" if selection
+                                                      else f"按第 {base['number']} 版已有素材自动重剪{scope}，另存为候选，不重新生成镜头。" if auto
                                                       else "采用这版全部源片重新剪辑。"),
                              "confirmed", snapshot)
                         work = ("render", (project, job, snapshot))
@@ -973,12 +1512,18 @@ class Workspace:
                             snapshot["selected_frames"] = selected
                             if mode == "preview" and "1" in selected:
                                 snapshot.update(selected_frame=selected["1"], reference_id=selected["1"]["image"]["id"])
-                        snapshot["video_model"] = requested_film_model(snapshot["creator_notes"])
+                        try:
+                            snapshot["video_model"] = ve_params.selected_model(
+                                db, project, requested_film_model, snapshot["creator_notes"], confirm=True)
+                        except ve_params.ModelUnavailable as exc:
+                            raise web.HTTPConflict(text=str(exc)) from exc
                         # Repeat the confirmed storyboard. Frame generation and still-to-motion
                         # jobs have their own required inputs and cannot supply a film mode.
                         snapshot["mode"] = mode
                         if mode == "rough_cut" and snapshot["video_model"] in ("auto", "h3"):
                             snapshot["prepare_storyboard_frames"] = True
+                        if mode == "rough_cut":
+                            handoff.attach(self, db, p, snapshot)
                         insert_job(db, project, job, snapshot)
                         note(
                             db,
@@ -1011,6 +1556,20 @@ class Workspace:
             # transitions together and cannot start a background task.
             if work:
                 if work[0] == "discuss":
+                    turns = work[1][2]
+                    work = ("discuss", (*work[1], p["status"], self._director_epoch))
+                    if p["status"]=="completed":
+                        detail = self.project_detail(db, p)
+                        if detail.get("active_version_job"):
+                            try:
+                                current = draft_editor.view(db, detail)["history"][-1]["shots"]
+                            except web.HTTPBadRequest:
+                                current = []
+                            if current:
+                                original = [s["text"] for s in current]
+                                turns.insert(-1,dict(role="assistant", content="\n".join(original),
+                                                     proposal_shots=original, proposal_shot_count=len(original),
+                                                     proposal_outline=p["outline"]))
                     for turn in work[1][2]:
                         if turn["role"] == "user":
                             check_instruction(turn["content"])
@@ -1088,7 +1647,10 @@ class Workspace:
         source, prompt = snapshot["source"], snapshot["instruction"]
         try:
             output.mkdir(parents=True, exist_ok=True)
-            async with self.gpu:
+            # Same lock order as the director. Other projects may still be writing.
+            async with self.gpu, self._text_model:
+                from . import planner
+                await asyncio.to_thread(planner.release_text_service, require_idle=True)
                 progress("正在准备本地首帧模型")
                 if snapshot["action"] == "edit":
                     from . import first_frame_editor
@@ -1132,16 +1694,57 @@ class Workspace:
                 db.execute("UPDATE projects SET status='failed',phase=?,updated=? WHERE id=?", (reason, stamp(), project))
                 note(db, project, "assistant", "首帧工单未完成。" + reason, "error", {"job": job})
 
-    async def discuss(self, project, user, history, prefs):
+    async def discuss(self, project, user, history, prefs, before="draft", epoch=None):
         try:
             from . import planner
 
-            result = await asyncio.to_thread(planner.discuss, history, prefs)
+            async with self._text_model:
+                result = await asyncio.to_thread(planner.discuss, history, prefs)
             ready = bool(
                 result["ready"] and result.get("outline") and result.get("shots")
             )
             outline, shots = (result["outline"], result["shots"]) if ready else ("", [])
+            intent = result.get("intent") or {}
             with self.db() as db:
+                row = db.execute("SELECT * FROM projects WHERE id=? AND owner=?", (project,user)).fetchone()
+                if not row:
+                    return
+                if epoch is not None and epoch != self._director_epoch:
+                    db.execute("UPDATE projects SET status=?,phase='' WHERE id=? AND status='discussing'",
+                               (before,project))
+                    return
+                if before in ("awaiting","completed") and (row["outline"] or before=="completed"):
+                    # A question, blocked deletion or invalid result never erases the last usable plan.
+                    if not ready:
+                        db.execute("UPDATE projects SET status=?,phase='',updated=? WHERE id=?",
+                                   (before,stamp(),project))
+                        note(db,project,"assistant",result["reply"])
+                        return
+                    detail = self.snapshot(db,row)
+                    detail["status"] = before
+                    state = draft_editor.view(db,detail)
+                    old = state["history"][-1]["shots"]
+                    if intent or len(state["history"]) > 1:
+                        source = intent.get("source")
+                        if source is None and len(old)!=len(shots):
+                            db.execute("UPDATE projects SET status=?,phase='' WHERE id=?", (before,project))
+                            note(db,project,"assistant","请明确要增减或移动的镜头，原稿已保留。")
+                            return
+                        mapped = draft_editor.mapped(old,shots,source or list(range(1,len(old)+1)))
+                        draft_editor.validate(mapped,{s["id"]:s["origin"] for s in old},check_instruction)
+                        aspect = intent.get("orientation","")
+                        command = history[-1]["content"]
+                        if intent.get("confirm") or any(s["locks"] for s in old) or before=="completed":
+                            db.execute("UPDATE projects SET status=?,phase='',updated=? WHERE id=?",
+                                       (before,stamp(),project))
+                            prompt = result.get("motion_hint", "") + "请先核对分镜改动，尚未制作。"
+                            note(db,project,"assistant",prompt,"draft_request",
+                                 dict(shots=mapped,orientation=aspect,input=command,label="对话修订",
+                                      source=state["key"],before=old))
+                            return
+                        draft_editor.save(db,detail,state,mapped,command,result["reply"],aspect)
+                        memory.suggest(db,user,project,"storyboard")
+                        return
                 db.execute(
                     "UPDATE projects SET status=?,phase='',outline=?,shots=?,updated=? WHERE id=?",
                     (
@@ -1161,6 +1764,7 @@ class Workspace:
                     {
                         "outline": outline,
                         "shots": shots,
+                        **({"from_instruction": True} if result.get("from_instruction") else {}),
                         "estimate": preview_estimate(db, project, len(shots), history),
                     }
                     if ready
@@ -1171,10 +1775,14 @@ class Workspace:
         except Exception as exc:
             logging.exception("Local discussion failed")
             with self.db() as db:
-                db.execute(
-                    "UPDATE projects SET status='discussion_failed',phase=? WHERE id=?",
-                    ("本地对话暂未完成", project),
-                )
+                prior = before
+                if prior in ("awaiting","completed"):
+                    db.execute("UPDATE projects SET status=?,phase='' WHERE id=?", (prior,project))
+                else:
+                    db.execute("UPDATE projects SET status='discussion_failed',phase=? WHERE id=?",
+                               ("本地对话暂未完成",project))
+                if epoch is not None and epoch != self._director_epoch:
+                    return
                 note(
                     db,
                     project,
@@ -1416,6 +2024,16 @@ class Workspace:
                     raise ValueError("找不到本次补拍所采用的粗剪。")
                 original_film = json.loads(row[0])
                 originals = {item["index"]: item for item in original_film["shots"]}
+                if snapshot.get("auto_edit_indices"):
+                    if (snapshot["pickup_indices"] or len(originals) != len(shots)
+                            or set(originals) != set(range(1,len(shots)+1))
+                            or original_film["video"]["sha256"] != snapshot["source_production"]["video_sha256"]):
+                        raise ValueError("重剪来源已变化，请重新核对原片。")
+                    self.verified_asset_path(db,project,original_film["video"],"原版成片")
+                    receipt = self.verified_asset_path(db,project,original_film["receipt"],"原版剪辑回执")
+                    if (receipt != output.parent / snapshot["source_job"] / "edit.json"
+                            or json.loads(receipt.read_bytes())["shots"] != original_film["cuts"]):
+                        raise ValueError("原剪辑回执不匹配，未开始重剪。")
         for index, entry in enumerate(shots, 1):
             label = f"第 {index}/{len(shots)} 镜「{entry['title']}」"
             roles = entry["reference_roles"]
@@ -1436,6 +2054,11 @@ class Workspace:
                 self.phase(project, "rendering", label + " · " + msg)
             reuse = bool(originals) and index not in snapshot["pickup_indices"]
             saved = committed.get(index)
+            controlled = False
+            if index > 1 and snapshot.get("handoff_actions"):
+                binding, previous, controlled = await handoff.bind(
+                    self, project, job, plan, snapshot, output, index, shot, binding, previous,
+                    sources[-1], rendered[-1], saved, reuse)
             if saved or reuse:
                 progress("正在核对沿用的源片和首帧")
                 original = saved or originals[index]
@@ -1449,7 +2072,7 @@ class Workspace:
                     with self.db() as db:
                         reference = self.frame_asset_path(db, project, binding["image"])
                     automatic = any(row[0] == index for row in snapshot.get("opening_schedule", []))
-                    if index > 1 and same_scene and automatic and not originals and not binding.get("cut_frame"):
+                    if not controlled and index > 1 and same_scene and automatic and not originals and not binding.get("cut_frame"):
                         with self.db() as db:
                             prior_opening=self.frame_asset_path(db,project,rendered[-1]["first_frame"])
                         cut_binding=await self.bind_cut_frame(project,job,plan,snapshot,output,index,sources[-1],prior_opening,reference)
@@ -1463,7 +2086,7 @@ class Workspace:
                     previous = None
                 dest = self.shot_directory(output / "shots" / f"{index:02}")
                 render_options = {"previous_video": previous}
-                replacing = snapshot.get("replaced_opening") == index
+                replacing = snapshot.get("replaced_opening") == index or (controlled and bool(binding and binding.get("handoff")))
                 if binding and shot.get("video_model") == "h3" and not replacing:
                     with self.db() as db:
                         end_pose = self.confirmed_end_pose(db, project, index, shots, snapshot["selected_frames"])
@@ -1516,6 +2139,7 @@ class Workspace:
                     else:
                         item = dict(self.media_assets(db, project, dest, files), title=entry["title"],
                                     index=index, job=job, start_state=entry["start_state"], end_state=entry["end_state"])
+                    handoff.record(snapshot, index, item, reuse)
                     note(db, project, "assistant", label + ("沿用上一版源片。" if reuse else "的源片已保存。"),
                          "shot_ready", item)
             rendered.append(item)
@@ -1523,16 +2147,27 @@ class Workspace:
         self.phase(project, "rendering", "正在按分镜剪辑、处理声音和制作封面")
         edit_options = dict(title=plan["title"], sound=prefs.get("sound", "环境声"),
                             progress=lambda msg: self.phase(project, "rendering", msg))
-        if snapshot.get("targeted_retake"):
+        if snapshot.get("targeted_retake") or snapshot.get("auto_edit_indices"):
             result = await asyncio.to_thread(editing.assemble_revision, plan, sources, output,
                                              source_dir=output.parent / snapshot["source_job"],
-                                             changed_indices=snapshot["pickup_indices"], **edit_options)
+                                             changed_indices=snapshot.get("auto_edit_indices") or snapshot["pickup_indices"], **edit_options)
         else:
             result = await asyncio.to_thread(editing.assemble, plan, sources, output, **edit_options)
         edit = json.loads((output / result["receipt"]).read_text(encoding="utf-8"))
+        handoff.verify_edit(snapshot, edit, rendered)
+        # A recut of a previously generated linked shot can recover its
+        # original opening. Keep the source proof and its new visible in-point.
+        for i in snapshot.get("auto_edit_indices", []):
+            evidence = rendered[i-1].get("handoff")
+            if i > 1 and evidence and evidence.get("mode") in handoff.LINKED:
+                before = edit["shots"][i-2]
+                if all(before[k]==evidence.get(k) for k in ("source_sha256","in_frame","out_frame_exclusive","fps")):
+                    evidence["right_in"]=edit["shots"][i-1]["in_frame"]
         files = {"video": result["video"], "cover": result["cover"], "title_file": result["title"],
                  "receipt": result["receipt"]}
         return files, dict(job=job, title=plan["title"], shots=rendered, cuts=edit["shots"],
+                           transitions=edit.get("transitions", []),auto_edit=bool(snapshot.get("auto_edit_indices")),
+                           has_audio=edit.get("sound_mode", prefs.get("sound", "环境声")) != "无声",
                            reference=rendered[0]["reference"], first_frame=rendered[0]["first_frame"])
 
     async def produce(self, project, job, snapshot):
@@ -1543,7 +2178,7 @@ class Workspace:
         try:
             from . import planner
 
-            async with self.gpu:
+            async with self.gpu, self._text_model, ve_params.measure(snapshot, self.wid) as meter:
                 direct = snapshot.get("mode") == "frame_motion"
                 self.phase(project, "planning", "正在核对选定的首帧和动作要求" if direct else "正在编写剧本、划分段落和设计镜头")
                 with self.db() as db:
@@ -1573,6 +2208,9 @@ class Workspace:
                         self.phase(project, "planning", f"正在按已确认的动作准备第 {i} 镜补拍")
                         candidate = plan["shots"][i - 1]
                         if snapshot.get("replaced_opening") == i:
+                            action = snapshot.get("handoff_actions", {}).get(str(i - 1))
+                            if action and "duration_seconds" in action:
+                                candidate["duration_seconds"] = action["duration_seconds"]
                             # Rebuild the requested shot from the newly approved pixels,
                             # without transferring motion guides from the discarded actor.
                             for key in ("pickup_note", "pickup_index", "retake_instruction", "reuse_first_beat",
@@ -1609,6 +2247,7 @@ class Workspace:
                         **({"rough_cut": True, "has_confirmed_frame": bool(snapshot.get("selected_frames"))}
                            if film else {}),
                     )
+                await asyncio.to_thread(planner.release_text_service, require_idle=True)
                 shots = plan["shots"]
                 if not shots:
                     raise ValueError("本地编剧没有返回可制作的镜头。")
@@ -1675,6 +2314,8 @@ class Workspace:
                     await asyncio.to_thread(self.checkpoint, "确认方案与分镜", job)
                 if film:
                     files, payload = await self.rough_cut(project, job, plan, snapshot, output, ref)
+                    if not snapshot.get("source_job"):
+                        meter.finish(payload, bool(stored))
                     prefix = ("补拍后的" if snapshot.get("pickup_indices") else "重剪后的") if snapshot.get("source_job") else ""
                     message = f"《{plan['title']}》{prefix} {len(shots)} 镜粗剪已完成。"
                 else:
@@ -1704,10 +2345,10 @@ class Workspace:
                     write_json(output / "release-receipt.json", {
                         "production": production, "submitted_with": snapshot.get("submitted_with"),
                         "source_production": snapshot.get("source_production"),
-                        "changed_shots": snapshot.get("pickup_indices", []),
+                        "changed_shots": snapshot.get("auto_edit_indices") or snapshot.get("pickup_indices", []),
                         "sha256": {k: payload[k]["sha256"] for k in files},
                     })
-                    if snapshot.get("targeted_retake"):
+                    if snapshot.get("targeted_retake") or snapshot.get("auto_edit_indices"):
                         payload["candidate"] = True
                         message += "这是新候选，可以比较两版、采用或单独导出。"
                     note(db, project, "assistant", message, "video", payload)
@@ -1821,7 +2462,17 @@ class Workspace:
                         pass
                 except RecoveryError:
                     return await recovery_page(request)
-            if name not in {"index.html", "styles.css", "app.js"}:
+            if name not in {"index.html", "styles.css", "app.js", "draft-core.js", "draft-board.js",
+                            "draft-editor.js", "draft-board.css", "draft-editor.css",
+                            "quick-settings.js", "quick-settings.css",
+                            "particle-home.js", "particle-home.css",
+                            "cadence.js", "cadence.css",
+                            "film-review.js", "film-review.css",
+                            "shot-review.js", "shot-review.css",
+                            "handoff.js", "handoff.css",
+                            "creator.js", "creator.css",
+                            "scene-menu.js", "scene-menu.css",
+                            "cut-desk.css", "cut-desk.js", "film-branches.css", "film-branches.js"}:
                 raise web.HTTPNotFound()
             return web.FileResponse(
                 STATIC / name, headers={"Cache-Control": "no-cache"}
@@ -1840,6 +2491,12 @@ class Workspace:
                 web.get("/api/projects/{pid}", self.get_project),
                 web.post(r"/api/projects/{pid}/exports/{mid:\d+}/"
                          r"{action:assist|paths|save-copy|open-folder|open-upload|open-douyin}", self.publish_assist),
+                web.post("/api/projects/{pid}/director", self.director),
+                web.post("/api/projects/{pid}/continuity", self.continuity),
+                web.post("/api/projects/{pid}/assist", self.creation_assist),
+                web.post("/api/projects/{pid}/handoff", self.handoff_control),
+                web.post("/api/projects/{pid}/draft", self.edit_draft),
+                web.post("/api/projects/{pid}/cut-desk", self.cut_desk),
                 web.post("/api/projects/{pid}/messages", self.message),
                 web.post("/api/projects/{pid}/reference", self.upload),
                 web.get("/api/projects/{pid}/assets/{aid}", self.asset),

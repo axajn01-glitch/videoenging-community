@@ -93,10 +93,73 @@ class MemoryAcceptance(unittest.TestCase):
         self.assertIn("旁白", note)
         self.reopen()
         self.assertEqual(memory.preferences(self.db, "甲", "片四")["effective"]["sound"], "无声")
-        self.enter("片四", "忘掉我的声音偏好")
+        ask = self.enter("片四", "忘掉我的声音偏好")
+        self.assertIn("确认忘掉声音偏好", ask["reply"])
+        self.assertEqual(memory.preferences(self.db, "甲", "片五")["defaults"]["sound"], "无声")
+        self.enter("片四", "确认忘掉声音偏好")
         self.assertNotIn("sound", memory.preferences(self.db, "甲", "片五")["effective"])
         self.assertIsNone(self.offer("片五"))
         self.assertEqual(memory.preferences(self.db, "甲", "片三")["project"]["sound"], "旁白")
+
+    def test_forget_only_on_a_separate_explicit_unquoted_confirmation(self):
+        self.seed_sound()
+        self.enter("片一", "以后都用环境声")
+        self.enter("片一", "以后都用竖屏")
+        self.enter("片乙", "以后都用横屏", user="乙")
+        initial = self.db.total_changes
+        for text in ("忘掉我的声音偏好？", "忘掉画幅偏好", "先不要改变，忘掉所有偏好？", "确认忘掉声音偏好？",
+                     "不确认忘掉画幅偏好", "她说‘确认忘掉所有偏好’", "“确认忘掉所有偏好”",
+                     "拍杯子，确认忘掉声音偏好", "确认忘掉画幅偏好，重拍第3镜", "忘掉声音偏好，改为旁白"):
+            with self.subTest(text=text):
+                answer = self.enter("片一", text)
+                if text.endswith("？") or text.startswith("忘掉"):
+                    self.assertTrue(answer["handled"])
+                self.assertEqual(self.db.total_changes, initial)
+        self.assertTrue(self.enter("片一", "确认忘掉所有偏好。")["handled"])
+        self.assertEqual(memory.preferences(self.db,"甲","片一")["defaults"], {})
+        self.assertEqual(memory.preferences(self.db,"乙","片乙")["defaults"], {"aspect_ratio":"横屏"})
+        self.assertEqual(memory.preferences(self.db,"甲","之前一")["project"], {"sound":"环境声"})
+
+    def test_question_does_not_apply_settings_or_consume_offer(self):
+        self.seed_sound()
+        offer = self.offer("试问")
+        initial = self.db.total_changes
+        for text in ("这条用横屏？","以后默认用竖屏?","这次换成旁白？","好？","设为默认？",
+                     "确认忘掉声音偏好吗？","不要忘掉我的声音偏好","这次用竖屏吗",
+                     "先略过？","关闭声音提醒？","以后用横屏，行吗？"):
+            with self.subTest(text=text):
+                self.assertTrue(self.enter("试问",text)["handled"])
+                self.assertEqual(memory.current(self.db,"甲","试问"),offer)
+                self.assertEqual(self.db.total_changes,initial)
+
+    def test_explicit_ratio_must_not_degrade_to_a_different_aspect(self):
+        self.enter("旧片", "以后都用竖屏")
+        initial = self.db.total_changes
+        for text in ("这条用16:9","以后默认9：16","请做 1:1 短片","拍一条 16 : 9 的短片，保持人物不变。",
+                     "这次用旁白，画幅改成 21:9","第2镜改成横屏16:9","想拍一支9:16竖屏短片"):
+            with self.subTest(text=text):
+                answer=memory.handle(self.db,"甲","创作","storyboard",text,controls_only=text.startswith("第"))
+                self.assertTrue(answer["handled"])
+                self.assertIn("未开放",answer["reply"])
+                self.assertEqual(self.db.total_changes, initial)
+        for text in ("她说‘画幅用16:9’","比赛比分是16:9","时钟显示9:16","镜头里用16:9的电视",
+                     "第2镜慢一点，改成横屏"):
+            with self.subTest(text=text):
+                answer=memory.handle(self.db,"甲","创作","storyboard",text,controls_only=text.startswith("第"))
+                self.assertFalse(answer["handled"])
+                self.assertEqual(self.db.total_changes, initial)
+        for ratio,orientation in (("4:3","横屏"),("3：4","竖屏")):
+            self.assertTrue(self.enter("创作","这条用"+ratio)["handled"])
+            self.assertEqual(memory.preferences(self.db,"甲","创作")["effective"]["aspect_ratio"],orientation)
+
+    def test_conflicts_are_atomic_but_default_and_project_are_distinct(self):
+        answer = self.enter("片", "以后用环境声，这条用横屏，这条用竖屏")
+        self.assertTrue(answer["handled"])
+        self.assertIn("未改", answer["reply"])
+        self.assertEqual(memory.preferences(self.db,"甲","片")["effective"],{})
+        self.assertTrue(self.enter("片", "以后用横屏，这次用竖屏")["handled"])
+        self.assertEqual(memory.preferences(self.db,"甲","片")["effective"]["aspect_ratio"],"竖屏")
+        self.assertEqual(memory.preferences(self.db,"甲","其他")["effective"]["aspect_ratio"],"横屏")
 
     def test_mixed_story_goes_to_planner_and_defaults_are_user_local(self):
         self.assertTrue(self.enter("片一", "以后都用竖屏")["handled"])

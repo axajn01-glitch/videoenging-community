@@ -10,7 +10,7 @@ LABELS = {"sound": "声音", "aspect_ratio": "画幅"}
 VALUES = {
     "sound": {"环境声": r"环境声(?:音)?|环境音|现场声", "旁白": r"旁白|解说配音",
               "无声": r"静音|无声|不要声音|不加声音|不要音轨"},
-    "aspect_ratio": {"横屏": r"横屏|横版|横画幅|16[:：]9", "竖屏": r"竖屏|竖版|竖画幅|9[:：]16"},
+    "aspect_ratio": {"横屏": r"横屏|横版|横画幅", "竖屏": r"竖屏|竖版|竖画幅"},
 }
 TOPIC_WORD = {"sound": r"声音|音轨|声效|配音|环境声|旁白", "aspect_ratio": r"画幅|比例|横屏|竖屏|横版|竖版"}
 PERMANENT = r"以后|今后|默认|永久|一直用|记住|长期"
@@ -167,18 +167,23 @@ def _view(db, user, project):
             + (f"多次选过：{habits}。" if habits else "") + f"已关闭的提醒：{quiet}。")
 
 
+_FORGET = re.compile(r"(?:请|帮我|确认)?(?:忘掉|忘记|清除|删除)(?:我的?|关于|全部|所有|已保存的|个人|默认|使用|用|声音|画幅|比例|环境声|旁白|横屏|竖屏|和|的)*(?:偏好|记忆|习惯|默认设置|设置)?")
+_CONFIRM = {f"确认忘掉{v}偏好": (k,) for k, v in LABELS.items()}
+_CONFIRM["确认忘掉所有偏好"] = tuple(LABELS)
+
+
+def forget(db, user, topics):
+    """Only a confirmed panel operation or a standalone explicit chat confirmation."""
+    for topic in topics:
+        db.execute("UPDATE memory_settings SET default_value=NULL WHERE user_id=? AND topic=?", (user, topic))
+        db.execute("UPDATE memory_choices SET learn=0 WHERE user_id=? AND topic=?", (user, topic))
+        db.execute("UPDATE memory_offers SET state='forgotten' WHERE user_id=? AND topic=?", (user, topic))
+
+
 def _controls(db, user, project, clause, active):
     topics = [t for t, pattern in TOPIC_WORD.items() if re.search(pattern, clause)]
     if re.fullmatch(r"(?:请|我想)?(?:看看|看一下|查看|显示|列出|查询|我有哪些|我有什么)(?:我的?|当前|个人|全部|所有|创作|已保存的|默认|声音|画幅)*(?:偏好|习惯|记忆|默认设置)", clause):
         return _view(db, user, project)
-    if re.fullmatch(r"(?:请|帮我)?(?:忘掉|忘记|清除|删除)(?:我的?|关于|全部|所有|已保存的|个人|默认|使用|用|声音|画幅|比例|环境声|旁白|横屏|竖屏|和|的)*(?:偏好|记忆|习惯|默认设置|设置)?", clause):
-        if not topics and not re.search(r"记忆|偏好|习惯|默认|全部|所有", clause):
-            return None
-        for topic in topics or LABELS:
-            db.execute("UPDATE memory_settings SET default_value=NULL WHERE user_id=? AND topic=?", (user, topic))
-            db.execute("UPDATE memory_choices SET learn=0 WHERE user_id=? AND topic=?", (user, topic))
-            db.execute("UPDATE memory_offers SET state='forgotten' WHERE user_id=? AND topic=?", (user, topic))
-        return "已忘掉对应的默认偏好和推荐依据。"
     if re.fullmatch(r"(?:请|以后|今后|永久|都|再也|暂时|帮我)*(?:别再|不要再|不再|关闭|关掉|停止|取消|屏蔽|恢复|重新开启|重新打开|开启|打开)(?:给我|再|关于|这个|此类|这类|这项|所有|全部|的|声音|音轨|画幅|比例|环境声|旁白|提醒|提示|建议|弹窗|声音类|了)*", clause) and re.search(r"提醒|提示|建议|弹窗", clause):
         restore = bool(re.search(r"恢复|开启|打开", clause))
         # Closing this popup is local. Only topic-specific or explicitly ongoing commands mute future offers.
@@ -248,12 +253,78 @@ def _mentioned_values(clause):
     return values, remainder
 
 
-def handle(db, user_id, project_id, stage, text):
+def _ratio_words(clause):
+    """An exact composition request is not permission to substitute a different ratio."""
+    unavailable = False
+
+    def replace(m):
+        nonlocal unavailable
+        left, right = clause[:m.start()].strip(), clause[m.end():].strip()
+        if re.search(r"(?:不要|不用|避免|不改成|别用|不是|取消|不选)$", left):
+            return m[0]
+        if re.match(r"(?:的)?(?:电视|屏幕|显示器|相框|照片|钟|比分)", right):
+            return m[0]
+        if not (not left and not right or
+                re.search(r"画幅|宽高比|视频比例|构图比例|横屏|竖屏|(?:用|拍|做|按|拍成|改成|换成|改为|默认|选择|生成|设置为|拍一条|拍一支)$", left) or
+                re.match(r"(?:的)?(?:横屏|竖屏|短片|电影|影片|视频|纪录片|构图|画幅|比例)", right)):
+            return m[0]
+        ratio = {("4", "3"): "横屏", ("3", "4"): "竖屏"}.get(m.groups())
+        if not ratio:
+            unavailable = True
+            return m[0]
+        return ratio
+
+    result = re.sub(r"(?<![\d:：])(\d{1,4})\s*[:：]\s*(\d{1,4})(?![\d:：])", replace, clause)
+    return None if unavailable else result
+
+
+def _setting_question(clause):
+    clause = re.sub(r"(?:行吗|(?<!偏)好吗|可以吗|吗|么|呢)$", "", clause)
+    values, rest = _mentioned_values(clause)
+    return (values and (not rest or CONTROL_WORDS.fullmatch(rest))
+            or re.fullmatch(rf"{ACCEPT}|{SET_DEFAULT}|(?:先|这次|本次)?{DISMISS}",clause)
+            or re.fullmatch(r"(?:关闭|恢复|开启|取消|停用)(?:声音|画幅|全部|所有)?(?:提醒|提示|建议|弹窗)",clause))
+
+
+def handle(db, user_id, project_id, stage, text, *, controls_only=False):
     """Apply explicit controls/preferences. Mixed creative messages continue to the planner."""
     if stage not in {"concept", "storyboard"}:
         raise ValueError("Unknown creative stage")
     stripped = _preference_text(text.strip())
     clauses = [s.strip() for s in re.split(r"[，,。.!！?？；;\n]+", stripped) if s.strip()]
+    # Validate the whole request before writing any clause. Quoted dialogue,
+    # questions and mixed instructions must never confirm deletion.
+    command = text.strip().rstrip("。.!！")
+    if command in _CONFIRM:
+        forget(db, user_id, _CONFIRM[command])
+        return {"handled": True, "reply": "已忘掉对应的默认偏好和推荐依据，本片选择保留。"}
+    for clause in clauses:
+        clean = re.sub(r"(?:行吗|(?<!偏)好吗|可以吗|吗|么|呢)$", "", clause)
+        negative = re.match(r"(?:请)?(?:不|不要|别|暂不|取消)(?=(?:确认)?(?:忘掉|忘记|清除|删除))", clean)
+        if negative and _FORGET.fullmatch(clean[negative.end():]):
+            return {"handled": True, "reply": "已保留原偏好和推荐依据。"}
+        if _FORGET.fullmatch(clean):
+            topics = [label for k, label in LABELS.items() if re.search(TOPIC_WORD[k], clean)]
+            if topics or re.search(r"记忆|偏好|习惯|默认|全部|所有",clause):
+                target = topics[0] if len(topics) == 1 else "所有"
+                return {"handled": True, "reply": f"尚未更改。要清除本人的默认值和推荐依据，请单独发送「确认忘掉{target}偏好」。本片选择会保留。"}
+    normalized = [_ratio_words(c) for c in clauses]
+    if None in normalized:
+        return {"handled": True, "reply": "所选精确比例尚未开放为日用规格，设置未改。请选择竖屏 3:4（480×640）或横屏 4:3（640×480）。"}
+    if re.search(r"[?？]|(?:吗|么|呢)[。.!！]*$", stripped) and any(_setting_question(c) for c in normalized):
+        return {"handled": True, "reply": "设置未改。" + _view(db, user_id, project_id)}
+    if controls_only:
+        return {"handled": False, "reply": ""}
+    clauses = normalized
+    # Conflicting settings within one scope require a choice before any write.
+    # A project override and a different personal default can coexist.
+    declarations = {}
+    for clause in clauses:
+        permanent = bool(re.search(PERMANENT, clause)) and not re.search(THIS_TIME, clause)
+        for topic, value in _mentioned_values(clause)[0].items():
+            key = permanent, topic
+            if declarations.setdefault(key, value) != value:
+                return {"handled": True, "reply": f"同一范围有不同的{LABELS[topic]}要求，请先选定一项。本次设置未改。"}
     replies, only_controls = [], True
     for clause in clauses:
         active = current(db, user_id, project_id)

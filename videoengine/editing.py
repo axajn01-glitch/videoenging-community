@@ -17,6 +17,9 @@ import wave
 
 from benchmark.step2.run import probe_video
 
+from . import edit_clock
+from .publishing import AI_DISCLOSURE
+
 
 FILES = {"video": "rough-cut.mp4", "cover": "cover.jpg", "title": "title.txt", "receipt": "edit.json"}
 SAMPLE_RATE = 24000
@@ -33,6 +36,11 @@ def _run(args):
 
 def _ffmpeg(*args):
     return _run(["ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", "-y", *args])
+
+
+def _movie_metadata(title):
+    """Only newly assembled movies receive this marker; source clips stay untouched."""
+    return "-metadata", f"title={title}", "-metadata", f"comment={AI_DISCLOSURE}"
 
 
 def _sha(path):
@@ -310,12 +318,25 @@ def _face_reaction(path, start, count, fps):
     return None
 
 
-def _timed_cues(shot, fps, motion, frames, *, source=None, start=0, prop=""):
+def _timed_cues(shot, fps, motion, frames, *, source=None, start=0, prop="", indices=None, event=None):
     result = []
     action = " ".join(
         [shot.get("confirmed_shot", ""), shot.get("motion_prompt", ""), *shot.get("motion_beats", [])]
     )
-    for cue in shot.get("sound_cues", []):
+    approved = shot.get("confirmed_shot") or shot.get("action") or action
+    cues=shot.get("sound_cues", [])
+    if source and approved:
+        from .planner import local_sound_text, _sound_events
+        local=local_sound_text(approved)
+        if local!=approved or re.search(r"响起(?:了)?(?:散场|下课|上课|警)?铃|散场铃",local):
+            # Also repair older plans on initial assembly or an explicit full recut.
+            # Protected tracks are never passed to this function.
+            planned=_sound_events(local, [], len(frames)/fps, shot.get("motion_beats",[]))
+            present={row["kind"] for row in planned}
+            cues=[c for c in cues if c["kind"]!="bell" or "bell" in present]
+            if not any(c["kind"]=="bell" for c in cues):
+                cues.extend(c for c in planned if c["kind"]=="bell")
+    for cue in cues:
         kind = cue["kind"]
         if kind not in {"bell", "cup", "door", "footsteps", "wind", "rain"}:
             raise ValueError(f"分镜包含未支持的声音类型：{kind}")
@@ -324,10 +345,20 @@ def _timed_cues(shot, fps, motion, frames, *, source=None, start=0, prop=""):
         method = "storyboard"
         observed = {}
         description = cue.get("description", "")
+        if kind == "cup":
+            contact_cue = re.search(r"台面|桌面|桌上|放回|落下|落桌|着桌|落杯|[碰触撞击]到?桌",description)
+            if (re.search(r"(?:禁止|取消|避免|不要|不再|没有|不|未|别)(?:去|要|再)?(?:拿起|放回|放下|触碰|碰杯|落杯|放杯|落桌)|一直(?:拿|握|举)着|悬在空中",approved)
+                    or (shot.get("retake_from_action") and contact_cue
+                        and not re.search(r"放回|放下|放到|落回|搁回|放在(?:桌|台|原位)|碰桌|落桌|set.{0,15}down",approved,re.I))):
+                continue
         if kind == "bell" and source and re.search(r"抬眼|抬头|转头|转向|望向|闻声|循声|看向|门口", action):
-            face = _face_reaction(source, start, len(frames), fps)
+            count = indices[-1]-start+1 if indices is not None else len(frames)
+            face = _face_reaction(source, start, count, fps)
             if face:
                 onset = face["frame"]
+                if indices is not None:
+                    target = start+onset
+                    onset = min(range(len(indices)),key=lambda i:abs(indices[i]-target))
                 at = max(0, onset - max(1, round(0.12 * fps)))
                 method = "bell_before_sustained_face_region_change"
                 observed = {"motion_onset_seconds": round(onset / fps, 6), "face_observation": face}
@@ -352,21 +383,24 @@ def _timed_cues(shot, fps, motion, frames, *, source=None, start=0, prop=""):
                 onset = min(candidates, key=lambda index: abs(index - at))
                 at = max(0, onset - max(1, round(0.12 * fps)))
                 method = "before_nearby_motion_onset"
-        elif (
-            kind == "cup"
-            and re.search(r"放回|放下|搁回|放到|落回|落桌|放在原", action)
-            and re.search(r"台面|桌面|桌上|放回|落下|落桌|着桌|落杯|[碰触撞击]到?桌", description)
-        ):
-            from .retake import cup_travel
-
-            measurement = (
-                cup_travel(source, start, start + len(frames), fps, prop + " " + action) if source else None
-            )
-            if measurement:
-                at, method = measurement["set_down_frame"], "tracked_cup_base_returns_to_rest"
-                observed = {"cup_observation": measurement}
+        elif kind == "cup" and contact_cue and (event or re.search(r"放回|放下|搁回|放到|落回|落桌|放在原", action)):
+            if event and event.get("kind")=="cup" and indices is not None and event.get("contact_frame") in indices:
+                at = indices.index(event["contact_frame"])
+                method = "tracked_contact_on_display_frame"
+                observed = {"source_frame":event["contact_frame"],"display_frame":at,
+                            "confidence":event["confidence"]}
             else:
-                at, method = _set_down(motion, fps, at)
+                from .retake import cup_travel
+                measurement = (cup_travel(source,start,start+len(frames),fps,prop+" "+action)
+                               if source and indices is None else None)
+                if measurement:
+                    at, method = measurement["set_down_frame"], "tracked_cup_base_returns_to_rest"
+                    observed = {"cup_observation": measurement}
+                else:
+                    at, method = _set_down(motion,fps,at)
+                    if source and indices is not None:
+                        # Preserve the unverified instruction but never assert an unseen impact.
+                        observed = {"muted":True, "reason":"没有测到可靠的触桌动作，未播放预设碰撞声。"}
         result.append(
             {
                 "kind": kind,
@@ -378,6 +412,87 @@ def _timed_cues(shot, fps, motion, frames, *, source=None, start=0, prop=""):
             }
         )
     return result
+
+
+_PROJECTOR_SCOPE = re.compile(
+    r"(?:全片|全程|整片|整部影片|所有镜头|每镜|各镜|每个镜头|[一二三四五六七八九十\d]+镜各)"
+)
+_PROJECTOR_SOUND = re.compile(
+    r"放映机(?:的)?(?:环境|背景|运转|运行|机械|转动|工作|马达|嗡嗡|咔哒|哒哒|噪)?声|"
+    r"放映机(?:嗡嗡|咔哒|哒哒)(?:作响|响)|(?:听到|听得见|听得到)放映机(?:运转|运行)"
+)
+
+
+def _projector_intent(text):
+    """Recognize explicit audible requests only. A cinema or a visible projector isn't one."""
+    decision = None
+    for clause in re.split(r"[，,。；;！!\n]", text):
+        for event in _PROJECTOR_SOUND.finditer(clause):
+            decision = not re.search(
+                r"不要|没有|不需要|不得|禁止|避免|不许|取消|去掉|去除|关闭|听不见|听不到|无(?:需)?$|别加|不加|不再|不应|不允许",
+                clause[:event.start()])
+        if re.search(r"放映机(?:声(?:音)?)?(?:静音|无声|没有声音|停转|关闭)|(?:本镜|此镜|全片|全程)(?:静音|无声)", clause):
+            decision = False
+    return decision
+
+
+def _projector_shots(plan, sound):
+    """Keep the film-wide sound brief separate from the action in its final shot."""
+    if sound == "无声":
+        return set()
+    default = False
+    # A separate whole-film sound brief may not appear in an individual shot.
+    # Avoid interpreting an earlier conversation or a named shot as a global cue.
+    notes = plan.get("creator_notes") or []
+    if notes:
+        last = notes[-1]
+        if isinstance(last, dict):
+            last = last.get("content") if last.get("role", "user") == "user" else None
+        if isinstance(last, str) and (tag := _PROJECTOR_SCOPE.search(last)):
+            brief = last[tag.start():]
+            if not re.search(r"第.{1,4}镜|本镜|此镜", brief):
+                default = bool(_projector_intent(brief))
+    local = []
+    for shot in plan["shots"]:
+        text = shot.get("confirmed_shot") or shot.get("action") or ""
+        scope = _PROJECTOR_SCOPE.search(text)
+        if scope and not re.search(r"第.{1,4}镜|本镜|此镜", text[scope.end():]):
+            choice = _projector_intent(text[scope.start():])
+            if choice is not None:
+                default = choice
+            text = text[:scope.start()]
+        local.append(_projector_intent(text))
+    return {i for i, choice in enumerate(local, 1) if (default if choice is None else choice)}
+
+
+def _apply_projector(tracks, selected, retained):
+    # Preserve the exact layer and fades on each track retained from a prior cut.
+    fresh = selected - retained.keys()
+    active = {i for i, t in retained.items() if t["sound"].get("projector")} | fresh
+    for i in fresh:
+        tracks[i-1]["sound"]["projector"] = {
+            "pulse_hz": 24, "fade_in": i-1 not in active, "fade_out": i+1 not in active
+        }
+
+
+def _mix_projector(audio, start, layer):
+    """Quiet motor and a damped metallic pawl; phase belongs to the film, not the shot."""
+    if layer["pulse_hz"] != 24:
+        raise ValueError("放映机节律与本版处理方式不符。")
+    period = SAMPLE_RATE // 24
+    fade_in, fade_out = layer["fade_in"], layer["fade_out"]
+    for i, base in enumerate(audio):
+        pos = start + i
+        age = (pos % period) / SAMPLE_RATE
+        motor = .005 * math.sin(math.tau * 96 * age) + .002 * math.sin(math.tau * 192 * age)
+        tick = (.024 * math.sin(math.tau * 1660 * age) + .012 * math.sin(math.tau * 2850 * age))
+        tick *= min(1, age * 1800) * math.exp(-370 * age)
+        level = .90 + .10 * math.sin(math.tau * .61 * pos / SAMPLE_RATE)
+        if fade_in:
+            level *= min(1, i / 480)
+        if fade_out:
+            level *= min(1, (len(audio) - 1 - i) / 480)
+        audio[i] = max(-32768, min(32767, base + round((motor + tick) * level * 32767)))
 
 
 def _bed(shot, plan):
@@ -398,21 +513,71 @@ def _bed(shot, plan):
     return "room_tone"
 
 
+
+def _fit_action(first, wanted, limit, event, latest, *, lock_opening=False, timed=False):
+    """Prefer one contiguous take. Protect approved timing before using any spare time."""
+    if not 0 < wanted <= limit or not 0 <= first <= limit-wanted:
+        raise ValueError("自动剪辑的取用范围无效。")
+    if lock_opening and not timed:
+        first = 0
+    end = first + wanted
+    if not event:
+        return first, end, None
+    begin, last = event["start_frame"], event["end_frame"]
+    contact = event.get("contact_frame")
+    if not (0 <= begin <= last < limit and (contact is None or begin <= contact <= last)):
+        return first, end, "动作靠近不可用尾帧，未用混帧或补帧代替。"
+    if timed:
+        return first, end, None if first <= begin <= last < end else "保留已确认的原速表演，选段不足以覆盖整个动作。"
+    # Preserve the arrival before the visible action. Slide only within genuine headroom.
+    latest = min(latest, begin, limit-wanted)
+    if lock_opening:
+        latest = 0
+    first = min(latest, max(first, last+1-wanted))
+    end = first+wanted
+    if end <= last:
+        span = last+1-first
+        if wanted < 4 or span > wanted*1.25:
+            return first, end, "原定镜长放不下完整动作，未强制大幅加速。"
+        end = last+1
+    return first, end, None
+
+
+def _shot_receipt(path, digest):
+    path = path.with_name("receipt.json")
+    if path.is_file():
+        origin = json.loads(path.read_bytes())
+        if origin.get("video", {}).get("sha256")==digest:
+            return origin
+    return {}
+
+
+def _join_allowed(a, b):
+    from . import cut_continuity, storyboard_frames
+    x,y=storyboard_frames.framing(a),storyboard_frames.framing(b)
+    return cut_continuity._continuous(a,b) and (not x or not y or x==y)
+
+
 def _tracks(plan, sources, digests, output_dir, sound, retained=None):
+    from . import action_events, cut_match
     tracks = []
+    specs = []
     cursor = 0
-    for index, (shot, path, digest) in enumerate(zip(plan["shots"], sources, digests), start=1):
-        if retained and index in retained:
+    retained = retained or {}
+    shots = plan["shots"]
+    prop = plan.get("references",{}).get("prop","")
+    # Resolve all the independent windows before evaluating either side of a cut.
+    for index, (shot, path, digest) in enumerate(zip(shots, sources, digests), start=1):
+        if index in retained:
             track = dict(retained[index])
             if track["source_sha256"] != digest or track["sound"]["mode"] != sound:
                 raise ValueError(f"第 {index} 镜与原版绑定的素材或声音不一致。")
-            if track["speed"] != 1.0:
-                raise ValueError("当前剪辑器无法复用该速度设置。")
             rate = Fraction(track["fps"])
-            length = track["out_frame_exclusive"] - track["in_frame"]
+            length = edit_clock.length(track)
             track.update(source=Path(os.path.relpath(path, output_dir)).as_posix(),
                          timeline_start=float(cursor / rate), timeline_end=float((cursor + length) / rate))
             tracks.append(track)
+            specs.append(None)
             cursor += length
             continue
         info = probe_video(path)
@@ -424,58 +589,123 @@ def _tracks(plan, sources, digests, output_dir, sound, retained=None):
             raise ValueError(f"第 {index} 镜的实际画幅或帧率与第一镜不同。请使用本版统一的生成规格。")
         wanted = round(float(shot["duration_seconds"]) * rate)
         frames = _frames(path)
-        action = " ".join(str(shot.get(k) or "") for k in ("confirmed_shot","action","end_state"))
+        action = " ".join(str(shot.get(k) or "") for k in ("confirmed_shot","action","end_state")
+                          if k!="end_state" or not shot.get("retake_from_action"))
+        origin = _shot_receipt(Path(path), digest)
         backend = shot.get("video_model")
-        source_receipt = Path(path).with_name("receipt.json")
-        if backend in (None, "auto") and source_receipt.is_file():
-            origin = json.loads(source_receipt.read_text(encoding="utf-8"))
-            if origin.get("video", {}).get("sha256") == digest:
-                backend = origin.get("video_backend")
+        if backend in (None, "auto"):
+            backend = origin.get("video_backend")
         h3_ending = backend == "h3" and re.search(
             r"放回|放下|松开|松手|落回|走出|出画|离开|空座|\b(?:release|leav|exit|set.{0,12}down)\w*",action,re.I)
         keep_ending = shot.get("return_to_opening") is True or bool(h3_ending)
         quality = {}
-        start, motion = _interval(frames, wanted, keep_ending, quality,
-                                  full_h3_fps=float(rate) if h3_ending else None)
-        # The timing guide is relative to the approved opening, not the source's trim handles.
-        # Keep those frames at their original speed even when there is little motion in them.
-        performance = None
-        if source_receipt.is_file() and shot.get("retake_instruction"):
-            origin = json.loads(source_receipt.read_text(encoding="utf-8"))
-            if origin.get("video", {}).get("sha256") == digest:
-                performance = origin.get("performance_timing")
-        if performance:
+        start, _ = _interval(frames, wanted, keep_ending, quality,
+                             full_h3_fps=float(rate) if h3_ending else None)
+        timing = origin.get("performance_timing") if shot.get("retake_instruction") else None
+        if timing:
             from .performance_timing import measured_opening
-            start, timing_review = measured_opening(path,performance,wanted,float(rate))
-            selected_frames = frames[start:start+wanted]
-            motion = [0.0] + [sum(abs(a-b) for a,b in zip(left,right))/len(left)
-                              for left,right in zip(selected_frames,selected_frames[1:])]
-        cues = [] if sound == "无声" else _timed_cues(
-            shot, float(rate), motion, frames[start:start + wanted], source=path, start=start,
-            prop=plan.get("references",{}).get("prop",""))
-        duration = float(wanted / rate)
-        track = {"shot": index, "title": shot.get("title", ""),
-                 "source": Path(os.path.relpath(path, output_dir)).as_posix(),
-                 "source_sha256": digest, "source_frames": len(frames), "fps": str(rate),
-                 "size": [info["width"], info["height"]], "in_frame": start, "out_frame_exclusive": start + wanted,
-                 "in_seconds": float(start / rate), "out_seconds": float((start + wanted) / rate),
-                 "timeline_start": float(cursor / rate), "timeline_end": float((cursor + wanted) / rate),
-                 "duration_seconds": duration, "speed": 1.0, "picture_treatment": "hard_cut_original_framing",
-                 "selection": ("contiguous_window_fewest_black_then_latest_ending" if keep_ending else
-                               "contiguous_window_fewest_black_then_frozen_frames_then_earliest_opening"),
-                 "sound": {"mode": sound, "bed": _bed(shot, plan) if sound != "无声" else None,
-                           "cues": cues, "narration": shot.get("narration", "") if sound == "旁白" else ""}}
-        if quality:
-            track.update(quality, selection=("latest_contiguous_ending_with_opening_pose"
-                        if "opening_check" in quality else "contiguous_window_before_outlying_end_guide_blend"))
-        if performance:
-            track["selection"] = "original_rate_timed_opening"
-            track["requested_pause_seconds"] = performance["seconds"]
-            track["timing_review"] = timing_review
-        tracks.append(track)
+            start, review = measured_opening(path,timing,wanted,float(rate))
+            quality.update(requested_pause_seconds=timing["seconds"],timing_review=review)
+        selected = origin.get("selected_frame") or shot.get("selected_frame") or {}
+        bound = bool(selected.get("cut_frame") or selected.get("handoff"))
+        # Superseded end_state text must not recreate a contact the new action removed.
+        observed_shot = dict(shot,end_state="") if shot.get("retake_from_action") else shot
+        event = action_events.observe(path, observed_shot, float(rate), len(frames), prop)
+        limit = quality.get("terminal_blend",{}).get("first_excluded_frame",len(frames))
+        opening = quality.get("opening_check",{})
+        latest = opening.get("latest_start_with_opening",limit-wanted)
+        if bound and not timing:
+            latest = 0
+            quality.setdefault("opening_check",{})["latest_start_with_opening"] = 0
+        if event and not timing and not bound:
+            latest = min(latest, max(0, event["start_frame"]-round(.12*float(rate))))
+        # A linked opening and an explicit ending may both be binding even
+        # when the prop is hidden. Retain real handles, but do not infer audio.
+        if (not event and bound and h3_ending and not timing and limit>wanted
+                and all(max(f)>=12 for f in frames[:limit])):
+            event = dict(kind="extent",method="bound_opening_and_requested_ending",
+                         start_frame=0, end_frame=limit-1, contact_frame=None, confidence=0.)
+        start, end, warning = _fit_action(start, wanted, limit, event, latest,
+                                          lock_opening=bound, timed=bool(timing))
+        if warning:
+            quality["edit_warning"] = warning
+        if event:
+            quality["action_event"] = event
+        if bound:
+            quality["source_opening_locked"] = True
+        selection = ("original_rate_timed_opening" if timing else
+                     "bound_opening" if bound else
+                     "latest_contiguous_ending_with_opening_pose" if "opening_check" in quality else
+                     "contiguous_window_before_outlying_end_guide_blend" if "terminal_blend" in quality else
+                     "contiguous_window_fewest_black_then_latest_ending" if keep_ending else
+                     "contiguous_window_fewest_black_then_frozen_frames_then_earliest_opening")
+        tracks.append(dict(shot=index,title=shot["title"],source=Path(os.path.relpath(path,output_dir)).as_posix(),
+                           source_sha256=digest,source_frames=len(frames),fps=str(rate),size=[info["width"], info["height"]],
+                           in_frame=start,out_frame_exclusive=end,timeline_start=float(cursor/rate),
+                           timeline_end=float((cursor+wanted)/rate),duration_seconds=float(wanted/rate),
+                           selection=selection,**quality))
+        specs.append((frames,wanted,latest,limit,timing))
         cursor += wanted
-    return tracks
 
+    for i,(track,spec) in enumerate(zip(tracks,specs)):
+        if spec is None:
+            continue
+        frames,wanted,latest,limit,timing = spec
+        shot = shots[i]
+        first, stop = track["in_frame"],track["out_frame_exclusive"]
+        event = track.get("action_event")
+        contact = event and event.get("contact_frame")
+        fps = Fraction(track["fps"])
+        # A following shot may already have consumed this end frame as its opening.
+        # Its input proof has priority over aesthetic similarity.
+        locked_end = i+1<len(tracks) and tracks[i+1].get("source_opening_locked")
+        if i+1<len(tracks) and specs[i+1] is None:
+            binding = _shot_receipt(Path(sources[i+1]), digests[i+1]).get("selected_frame") or {}
+            locked_end = locked_end or binding.get("cut_frame") or binding.get("handoff")
+        if (not timing and not locked_end and not track.get("edit_warning") and not plan.get("horizontal_flip")
+                and not plan.get("prop_match") and len(tracks)>1):
+            before = (sources[i-1],tracks[i-1]["out_frame_exclusive"]-1) if i and _join_allowed(shots[i-1],shot) else None
+            after = ((sources[i+1],tracks[i+1]["in_frame"]) if i+1<len(tracks)
+                     and _join_allowed(shot,shots[i+1]) else None)
+            fixed = stop-first==wanted
+            lo = first if not fixed else max(0,first-round(.5*float(fps)))
+            must_end = event["end_frame"] if event else stop-1
+            if not event:
+                # Only trade quiet head/tail handles. A fast pan or an early
+                # gesture is never a reason to discard the approved opening.
+                latest = first
+                for n in range(first+1,min(limit-wanted,first+round(.25*float(fps)))+1):
+                    if track.get("source_opening_locked") or _subject_change(frames[first],frames[n])>1:
+                        break
+                    latest=n
+                for n in range(stop-2,max(-1,stop-2-round(.25*float(fps))),-1):
+                    if n<first or _subject_change(frames[stop-1],frames[n])>1:
+                        break
+                    must_end=n
+            hi = stop if not fixed else min(limit,latest+wanted)
+            if (before or after) and lo <= first <= hi-wanted and (latest>first or lo<first or must_end<stop-1):
+                x,y,report = cut_match.align_window(
+                    sources[i],lo,hi-1,previous=before,following=after,length=wanted,preferred=first,fixed=fixed,
+                    head_slack=max(0,latest-lo),tail_slack=max(0,hi-1-must_end),prop=prop)
+                if (lo <= x <= latest and y < hi and y-x+1>=wanted and
+                        y>=must_end and not any(max(f)<12 for f in frames[x:y+1])):
+                    first,stop=x,y+1
+                    track["alignment"] = report
+        if not 0 <= first <= stop-wanted or stop > limit:
+            raise ValueError("自动接点超出有效素材边界。")
+        track.update(in_frame=first,out_frame_exclusive=stop,in_seconds=float(first/fps),
+                     out_seconds=float(stop/fps),speed=(stop-first)/wanted)
+        if stop-first>wanted:
+            track["frame_map"]=edit_clock.map_frames(first,stop,wanted,contact)
+            track["selection"]="fit_action_with_real_frames"
+        indices=edit_clock.selected(track)
+        visible=[frames[n] for n in indices]
+        motion=[0.0]+[sum(abs(a-b) for a,b in zip(l,r))/len(l) for l,r in zip(visible,visible[1:])]
+        cues=[] if sound=="无声" else _timed_cues(shot,float(fps),motion,visible,
+                source=sources[i],start=first,prop=prop,indices=indices,event=event)
+        track["sound"] = dict(mode=sound,bed=_bed(shot,plan) if sound!="无声" else None,cues=cues,
+                              narration=shot.get("narration","") if sound=="旁白" else "")
+    return tracks
 
 def _ambience(samples, profile, seed):
     # Original noise beds. Two overlapping filtered noise bands suggest distant
@@ -579,8 +809,11 @@ def _soundtrack(tracks, temp):
             settings = track["sound"]
             settings.update(sample_rate=SAMPLE_RATE, generator="videoengine_procedural_v1", seed=seed)
             audio = _ambience(samples, settings["bed"], seed)
+            if settings.get("projector"):
+                _mix_projector(audio, round(track["timeline_start"] * SAMPLE_RATE), settings["projector"])
             for i, cue in enumerate(settings["cues"]):
-                _effect(audio, cue, seed + i)
+                if not cue.get("muted"):
+                    _effect(audio, cue, seed + i)
             if settings["narration"]:
                 voice = temp / f"voice-{track['shot']}.wav"
                 with wave.open(str(voice), "rb") as source:
@@ -598,7 +831,7 @@ def _soundtrack(tracks, temp):
 
 def _verify_output(stream, tracks):
     """Check the encoded file against the timeline, including older native sizes."""
-    frames = sum(t["out_frame_exclusive"] - t["in_frame"] for t in tracks)
+    frames = sum(edit_clock.length(t) for t in tracks)
     if not stream or int(stream["nb_frames"]) != frames:
         raise RuntimeError("导出画格数与剪辑时间线不符。")
     width, height = tracks[0]["size"]
@@ -637,6 +870,17 @@ def assemble(plan, sources, output_dir, *, title, sound="环境声", progress=la
             raise ValueError("指定重拍的镜号与原版剪辑不一致。")
         retained = {t["shot"]: t for t in parent["shots"] if t["shot"] not in changed_indices}
         request["revision"] = {"parent_edit_sha256": _sha(parent_path), "changed_indices": sorted(changed_indices)}
+    projector = _projector_shots(plan, sound) - retained.keys()
+    if retained:
+        # A source-only recut may predate the film-wide ambience layer.
+        # Reuse its presence on unchanged sources; never insert five isolated
+        # seconds of new room machinery into a previously quiet soundtrack.
+        for i in changed_indices:
+            old = parent["shots"][i-1]
+            if digests[i-1] == old["source_sha256"] and "projector" not in old["sound"]:
+                projector.discard(i)
+    if projector:
+        request["projector"] = sorted(projector)
     match = _prop_request(plan.get("prop_match"), len(shots))
     if match:
         request["prop_match"] = match
@@ -656,6 +900,7 @@ def assemble(plan, sources, output_dir, *, title, sound="环境声", progress=la
             return dict(FILES)
     progress("正在检查每镜的可用画格与切点。")
     tracks = _tracks(plan, sources, digests, output_dir, sound, retained)
+    _apply_projector(tracks, projector, retained)
     if any((t["size"], t["fps"]) != (tracks[0]["size"], tracks[0]["fps"]) for t in tracks):
         raise ValueError("重拍镜头与保留镜头的画幅或帧率不一致。")
     # Publish receipt last. Incomplete outputs from an interrupted encode can be rebuilt.
@@ -705,9 +950,7 @@ def assemble(plan, sources, output_dir, *, title, sound="环境声", progress=la
             track["horizontal_flip"] = shot_flip
             if shot_flip:
                 track["picture_treatment"] = "hard_cut_horizontal_flip"
-            transform = "hflip," if shot_flip else ""
-            filters.append(f"[{index}:v:0]trim=start_frame={track['in_frame']}:end_frame={track['out_frame_exclusive']},"
-                           f"setpts=PTS-STARTPTS,{transform}setsar=1[v{index}]")
+            filters.append(edit_clock.ffmpeg_filter(index, track))
         filters.append("".join(f"[v{i}]" for i in range(len(tracks))) + f"concat=n={len(tracks)}:v=1:a=0[out]")
         audio_args = ["-an"]
         if sound != "无声":
@@ -717,7 +960,7 @@ def assemble(plan, sources, output_dir, *, title, sound="环境声", progress=la
         progress("正在输出粗剪、封面和标题。")
         _ffmpeg(*inputs, "-filter_complex", ";".join(filters), "-map", "[out]", "-c:v", "libx264", "-crf", "17",
                 "-preset", "veryfast", "-pix_fmt", "yuv420p", "-r", tracks[0]["fps"], *audio_args,
-                "-metadata", f"title={title}", "-movflags", "+faststart", str(temp / FILES["video"]))
+                *_movie_metadata(title), "-movflags", "+faststart", str(temp / FILES["video"]))
         video = temp / FILES["video"]
         expected = _verify_output(probe_video(video), tracks)
         _ffmpeg("-i", str(video), "-ss", str(min(0.5, tracks[0]["duration_seconds"] / 2)),
@@ -728,6 +971,15 @@ def assemble(plan, sources, output_dir, *, title, sound="环境声", progress=la
         receipt = {"request_sha256": request_sha, "title": title, "shots": tracks, "horizontal_flip": flip,
                    "duration_seconds": tracks[-1]["timeline_end"],
                    "output_frames": expected, "sound_mode": sound, "exports": assets}
+        from .cut_match import match_transition
+        receipt["transitions"] = []
+        for pair, (left,right) in enumerate(zip(tracks,tracks[1:])):
+            check = match_transition(sources[pair], sources[pair+1], left, right,
+                                     prop=plan.get("references",{}).get("prop",""),
+                                     left_shot=shots[pair], right_shot=shots[pair+1], allow_correction=False)
+            receipt["transitions"].append(dict(check, left=pair+1, right=pair+2))
+        if any(_sha(path)!=sig for path,sig in zip(sources,digests)):
+            raise ValueError("剪辑时源片已变化，本次未发布。")
         if match:
             receipt["prop_match"] = match
         if source_dir is not None:

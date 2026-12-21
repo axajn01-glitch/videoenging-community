@@ -169,7 +169,7 @@ test("panel reads the explicitly exported cut, edits locally and only saves on r
   tags.value="#新话题"; tags.oninput();
   for (const name of ["复制简介","复制话题","复制视频路径","复制封面路径","复制标题"]) await button(name).onclick();
   assert.deepEqual(writes,["【AI 生成】我的简介","#新话题",publication.paths.video,publication.paths.cover,publication.title]);
-  assert.deepEqual(calls.slice(original+1).map(c=>c.url.split("/").pop()),["paths","paths","paths"]);
+  assert.deepEqual(calls.slice(original+1).map(c=>c.url.split("/").pop()),Array(5).fill("paths"));
   context.answer=()=>success({...publication, copied:true, folder:"Z:/copy"});
   await button("另存发布素材").onclick();
   assert.match(calls.at(-1).url,/\/save-copy$/);
@@ -248,13 +248,36 @@ test("offline browser failure keeps the local draft, title can be selected manua
   assert.deepEqual(preview.querySelectorAll("button").map(b=>b.textContent),["打开抖音创作者中心"]);
 });
 
-test("late path checks cannot overwrite the clipboard after a project change",async()=>{
+test("publication drafts stay local and cannot be copied after the source changes",async()=>{
+  for(const name of ["复制简介","复制话题"]){
+    const {context,button,expand,panel,writes,calls}=await exportPage();
+    context.answer=()=>success({...publication,media:{...publication.media,ai_disclosure:true}});
+    await expand();
+    assert(panel.querySelectorAll("p").some(n=>/已写入 AI 声明/.test(n.textContent)));
+    for (const field of panel.querySelectorAll("textarea")){field.value="仅在本机";field.oninput()}
+    context.answer=()=>({ok:false,status:409,text:async()=>"原件已改变"});
+    await button(name).onclick();
+    assert.equal(calls.at(-1).options.body,undefined);
+    assert.match(calls.at(-1).url,/\/paths$/);
+    assert.deepEqual(writes,[]);
+    assert.equal(panel.children[1].hidden,true);
+    context.answer=()=>success({...publication,media:{...publication.media,ai_disclosure:false}});
+    await button("重新检查").onclick();
+    assert(panel.querySelectorAll("p").some(n=>/未检出 AI 声明/.test(n.textContent)));
+    assert.equal(panel.querySelectorAll("textarea")[0].value,"仅在本机");
+    context.answer=()=>success({...publication,job:"different"});
+    await button(name).onclick();
+    assert.deepEqual(writes,[]);
+  }
+});
+
+for (const name of ["复制封面路径","复制简介","复制话题"]) test("late export checks cannot overwrite the clipboard after a project change: "+name,async()=>{
   const {context,button,expand,run,writes,calls}=await exportPage();
   context.answer=()=>success(publication);
   await expand();
   let finish;
   context.answer=()=>new Promise(resolve=>{ finish=resolve; });
-  const pending=button("复制封面路径").onclick();
+  const pending=button(name).onclick();
   await new Promise(resolve=>setImmediate(resolve));
   const signal=calls.at(-1).options.signal;
   run("nav=()=>{}; stopPolling=()=>{}; projectRead=async()=>{}; openProject('p2')");
@@ -309,4 +332,151 @@ test("opening public pages needs explicit disclosure each time and never transfe
     assert.equal(options.headers["X-Videoengine-Disclosure"],"ai-rights-territory-confirmed");
     assert.equal(options.body,undefined);
   }
+});
+
+// Use the same event handlers as the workbench, without opening the real OS file picker or a browser.
+async function workbench() {
+  const {context,run,el,calls} = await page();
+  const created = tag => ({
+    tag,children:[],dataset:{},style:{},hidden:false,classList:{toggle(){}},
+    contains(node){return this===node||this.children.some(c=>c.contains(node));},
+    querySelectorAll(tag){return this.children.flatMap(c=>[...(c.tag===tag?[c]:[]),...c.querySelectorAll(tag)]);},
+    querySelector(tag){return this.querySelectorAll(tag)[0]||null;},
+    append(...items){this.children.push(...items);},
+    replaceChildren(...items){this.children=items;},
+    setAttribute(k,v){this[k]=v;},addEventListener(k,f){this["on"+k]=f;},
+    showModal(){this.open=true;},close(){this.open=false;},focus(){this.focused=true;},
+    click(){return this.onclick();},
+  });
+  context.document.createElement=created;
+  for (const name of ["desk","desk-body","desk-title","projects","search","shell","terms-panel",
+    "menu-button","scrim","prompt","attach","starters","software","preferences-open","wave"]) {
+    Object.assign(el(name),created("div"));
+  }
+  el("search").value="";
+  el("terms-panel").hidden=true;
+  const commands=[];
+  context.submit=text=>commands.push(text);
+  run(`send=submit; termsAccepted=true; user="u1"; project={id:"p",title:"作品",status:"completed",
+    preferences:{project:{},defaults:{sound:"无声"},effective:{sound:"无声"},muted:["aspect_ratio"]},
+    messages:[1,2].map(n=>({kind:"video",id:n,payload:{job:"j"+n,title:"片"+n,video:{url:"/"+n}}})),
+    versions:[{number:1,job:"j1",active:true},{number:2,job:"j2"}]}`);
+  const children=n=>[n,...n.children.flatMap(children)];
+  const buttons=()=>children(el("desk-body")).filter(n=>n.tag==="button");
+  const click=t=>buttons().find(b=>b.textContent===t).onclick();
+  return {context,run,el,calls,commands,buttons,click};
+}
+
+test("preferences distinguish project and personal scope, confirm erasure, and block while busy", async () => {
+  const {context,run,commands,buttons,click}=await workbench();
+  const requests=[];
+  context.creativeApi=async(path,method,body)=>{
+    assert.equal(path,"projects/p/assist");
+    assert.equal(method,"POST");
+    requests.push(structuredClone(body));
+    return {token:"t",basis:[run("project.status"),null,2,null,null],job:null,data:{},
+      prefs:run("project.preferences"),caps:{models:[]},memory:{values:{},hints:[]}};
+  };
+  await run("api=creativeApi;updateWorkbench=()=>{};openPreferences('sound')");
+  await click("环境声");
+  await click("个人默认");
+  await click("环境声");
+  await click("恢复画幅提醒");
+  await click("忘掉画幅偏好");
+  assert.ok(buttons().find(b=>b.textContent==="应用更改").disabled);
+  await click("保留");
+  await click("忘掉画幅偏好");
+  await click("确认忘掉");
+  assert.equal(requests.length,1);
+  await click("应用更改");
+  assert.deepEqual(requests[1],{action:"settings",token:"t",payload:{
+    project:{sound:"环境声"},defaults:{sound:"环境声"},muted:[],forget:["aspect_ratio"],models:{}}});
+  await run("project.status='rendering';openPreferences()");
+  assert.ok(buttons().find(b=>b.textContent==="竖屏 3:4").disabled);
+  await click("竖屏 3:4");
+  await click("应用更改");
+  assert.deepEqual(requests.map(r=>r.action),["read","settings","read"]);
+  assert.deepEqual(commands,[]);
+});
+
+test("opening export does not submit, and selection stays bound to the specified film",async()=>{
+  const {run,calls,commands,click,buttons}=await workbench();
+  const before=calls.length;
+  run("openExports()");
+  assert.ok(buttons().some(b=>b.textContent==="导出第 1 版"));
+  await click("第 2 版");
+  assert.equal(calls.length,before);
+  assert.deepEqual(commands,[]);
+  await click("导出第 2 版");
+  assert.deepEqual(commands,["导出第 2 版"]);
+  assert.equal(run("project.versions[0].active"),true);
+});
+
+test("shortcuts and local search respect composition, modal, and agreement state",async()=>{
+  const {context,run,commands,el}=await workbench();
+  let modal=false;
+  const handlers={};
+  Object.assign(context.document,{querySelectorAll:()=>[],querySelector:()=>modal,
+    addEventListener(name,fn){handlers[name]=fn;}});
+  run("wireWorkbench();drawList([{id:'p',title:'海边'},{id:'q',title:'车站',active_version:3}])");
+  el("search").value="车";
+  el("search").oninput();
+  assert.equal(el("projects").children.length,1);
+  assert.equal(el("projects").children[0].title,"车站");
+  const event={code:"KeyK",key:"k",ctrlKey:true,preventDefault(){}};
+  handlers.keydown({...event,isComposing:true});
+  assert.ok(!el("desk").open);
+  modal=true;
+  handlers.keydown(event);
+  assert.ok(!el("desk").open);
+  modal=false;
+  handlers.keydown(event);
+  assert.ok(el("desk").open);
+  run("dismissDesk();termsAccepted=false");
+  handlers.keydown(event);
+  assert.ok(!el("desk").open);
+  assert.deepEqual(commands,[]);
+});
+
+test("a late conflict cannot move the previous user's command into another project", async () => {
+  const {context,run,el} = await page();
+  let reply;
+  context.answer = () => new Promise(resolve => { reply = resolve; });
+  const pending = run('api("projects/p/messages","POST",{text:"旧草稿"})');
+  run('++switching; user="new"; project={id:"next"}; handoff=null');
+  el("release-handoff").hidden = true;
+  reply(mismatch({}));
+  await assert.rejects(pending, /尚未提交/);
+  assert.equal(run("handoff"),null);
+  assert.equal(el("release-handoff").hidden,true);
+});
+
+test("pending release launch ignores navigation and replacement of the original handoff", async () => {
+  for (const change of ['++switching; project={id:"next"}; handoff=null', 'showHandoff(pageRelease,"新指令")']) {
+    const {context,run,el} = await page();
+    let reply;
+    context.answer = () => new Promise(resolve => { reply = resolve; });
+    const pending = el("open-release").onclick();
+    run(change);
+    el("prompt").value = "新的输入";
+    reply(success({url:"http://127.0.0.1:8199/",manifest:required.manifest,workspace_id:state.workspace_id}));
+    await pending;
+    assert.equal(context.location.target,undefined);
+    assert.equal(el("prompt").value,"新的输入");
+  }
+});
+
+test("a delayed release selection cannot reopen a handoff after leaving the project", async () => {
+  const {context,run,el} = await page();
+  context.history = {replaceState(){}};
+  context.location.href = "http://127.0.0.1:8181/#project";
+  let reply;
+  context.answer = () => new Promise(resolve => { reply = resolve; });
+  const pending = el("release-choice").onchange({target:{value:required.manifest}});
+  run('++switching; project={id:"next"}; handoff=null');
+  el("release-handoff").hidden = true;
+  reply(success(state));
+  await pending;
+  assert.equal(run("handoff"),null);
+  assert.equal(el("release-handoff").hidden,true);
 });

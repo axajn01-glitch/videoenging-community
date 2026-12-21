@@ -13,6 +13,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 
+AI_DISCLOSURE = "本作品含 AI 生成内容"
 CREATOR = "https://creator.douyin.com/"
 UPLOAD = "https://creator.douyin.com/creator-micro/content/upload"
 LABELS = {"video": "视频", "cover": "封面", "title_file": "标题"}
@@ -159,7 +160,7 @@ def _probe(path):
         raise ValueError("未找到本地 ffprobe，暂时无法核对视频规格。")
     result = subprocess.run(
         [tool, "-v", "error", "-protocol_whitelist", "file", "-f", "mov",
-         "-show_entries", "format=format_name,duration:format_tags=major_brand:stream=codec_name,codec_type,width,height",
+         "-show_entries", "format=format_name,duration:format_tags=major_brand,comment:stream=codec_name,codec_type,width,height",
          "-of", "json", str(path)], capture_output=True, check=True, timeout=12,
         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     )
@@ -172,7 +173,11 @@ def _probe(path):
         raise ValueError("文件缺少有效时长或尺寸。")
     if "mp4" not in fmt["format_name"].split(",") or fmt.get("tags", {}).get("major_brand", "").strip() == "qt":
         raise ValueError("文件容器与导出的 MP4 格式不符。")
+    # A missing tag on a legacy export is advisory. Never alter the file or its receipt.
+    disclosed = fmt.get("tags", {}).get("comment") == AI_DISCLOSURE
     warnings = []
+    if not disclosed:
+        warnings.append("未检测到本工作台的 AI 声明注释，原文件保持不变。公开分享时仍须显著标注 AI 生成内容。")
     if not audio:
         warnings.append("未检测到音轨，请确认是否需要无声影片。")
     if result.stderr.strip():
@@ -180,7 +185,7 @@ def _probe(path):
     return dict(format="MP4", width=video["width"], height=video["height"], duration=duration,
                 video_codec=video["codec_name"], audio_tracks=len(audio),
                 audio_codec=", ".join(s.get("codec_name", "未知") for s in audio),
-                bytes=path.stat().st_size, warnings=warnings)
+                bytes=path.stat().st_size, ai_disclosure=disclosed, warnings=warnings)
 
 
 def _draft(title, script):

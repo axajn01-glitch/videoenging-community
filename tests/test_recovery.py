@@ -1,4 +1,5 @@
 from contextlib import closing
+import json
 from pathlib import Path
 import sqlite3
 import tempfile
@@ -127,6 +128,38 @@ class WorkspaceRecovery(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(self.asset.is_file())
         self.assertFalse((self.home / DB).exists())
         self.assertIn(self.point["point"], self.store.points(self.w.wid))
+
+    async def test_invalid_point_does_not_hide_other_points_or_break_startup(self):
+        with self.w.db() as db:
+            db.execute("INSERT INTO jobs VALUES('j1','p1','{}',NULL,'complete',NULL,'now')")
+        wid = self.w.wid
+        broken = {}
+        for kind in ("time", "version", "counts", "files", "db_sha256", "workspace", "array", "partial"):
+            data = self.w.checkpoint("fixture", "j1")
+            point = data["point"]
+            path = self.store.root / "points" / wid / point / "manifest.json"
+            value = "{" if kind == "partial" else json.dumps([] if kind == "array" else dict(data, **{kind: True}))
+            path.write_text(value, encoding="utf8")
+            broken[point] = (path, digest(path))
+            target = self.root / ("copy-" + kind)
+            with self.assertRaises(RecoveryError):
+                self.store.restore(wid, point, target)
+            self.assertFalse(target.exists())
+            self.assertFalse(self.store.contains_job(wid, point, "j1"))
+
+        reopened = Workspace(self.home, self.store)
+        self.assertEqual(reopened.wid, wid)
+        latest = self.store.points(wid)[0]
+        self.assertNotIn(latest, broken)
+        self.assertTrue(self.store.contains_job(wid, latest, "j1"))
+        page = recovery_web.attach(web.Application(), self.store, self.home, wid, problem="fixture")
+        body = (await page(None)).text
+        self.assertIn(self.point["point"], body)
+        for point, (path, original) in broken.items():
+            self.assertIn(f"<option disabled>{point}", body)
+            self.assertEqual(digest(path), original)
+        recovered = self.store.restore(wid, self.point["point"], self.root / "older")
+        self.assertEqual(digest(recovered / self.asset.relative_to(self.home)), digest(self.asset))
 
     async def test_restore_consistency_and_bad_or_missing_blob(self):
         point = self.point["point"]

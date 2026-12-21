@@ -99,6 +99,28 @@ class PublishTests(unittest.TestCase):
         self.open.assert_not_called()
         self.ws.start.assert_not_called()
 
+    @patch("videoengine.publishing.shutil.which", return_value="ffprobe")
+    def test_ai_marker_read_from_the_actual_mp4_not_the_title_or_chat(self, _):
+        path = self.root / "productions" / "retake" / FILES["video"]
+        original = path.read_bytes()
+        streams = [dict(codec_type="video", codec_name="h264", width=480, height=640)]
+        label = "本作品含 AI 生成内容"
+        for comment, expected in [(None, False), ("未标注", False), (label, True)]:
+            tags = dict(title=label, major_brand="isom")
+            if comment is not None:
+                tags["comment"] = comment
+            body = dict(format=dict(format_name="mov,mp4", duration=20, tags=tags), streams=streams)
+            with self.subTest(comment=comment), patch.object(publishing.subprocess, "run") as probe:
+                probe.return_value = Mock(stdout=json.dumps(body).encode(), stderr=b"")
+                result = self.request(self.url + "assist")["media"]
+                self.assertIn("format_tags=major_brand,comment", probe.call_args.args[0][
+                    probe.call_args.args[0].index("-show_entries") + 1])
+                self.assertIs(result["ai_disclosure"], expected)
+                self.assertEqual(any("AI" in warning for warning in result["warnings"]), not expected)
+                self.assertTrue(any("音轨" in warning for warning in result["warnings"]))
+                self.assertEqual(path.read_bytes(), original)
+        self.open.assert_not_called()
+
     @patch("videoengine.publishing.shutil.which", return_value=None)
     def test_explicit_copy_only_and_no_overwrite(self, _):
         view = self.request(self.url + "assist")

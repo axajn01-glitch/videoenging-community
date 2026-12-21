@@ -17,6 +17,9 @@ class CreationControls(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         self.home = Path(temporary.name) / "workspace"
         self.ws = Workspace(self.home)
+        # This temporary workspace starts with a new, unconfirmed test profile.
+        self.ws.terms.update("default", dict(profile="default", version=self.ws.terms.version,
+                                             accept=True, territory="allowed", rights=True))
         loop = FileEventLoop()
         self.addCleanup(loop.close)
         self.run_handler = loop.run_until_complete
@@ -142,8 +145,9 @@ class CreationControls(unittest.TestCase):
         self.assertEqual(self.send("导出第二版")["kind"], "error")
         self.ws.produce.assert_not_called()
 
-    def test_estimate_uses_only_same_creator_mode_and_trial_format(self):
-        unknown = "首次运行，耗时待测。"
+    @patch("videoengine.ve_params._device_key", return_value="local-group")
+    def test_estimate_uses_only_same_creator_mode_and_trial_format(self, device):
+        unknown = "暂无估计，缺少同设备、同规格的制作记录。"
         with self.ws.db() as db:
             self.assertEqual(preview_estimate(db, self.pid), unknown)
             self.assertEqual(preview_estimate(db, self.pid, 4), unknown)
@@ -157,6 +161,10 @@ class CreationControls(unittest.TestCase):
             note(db, self.pid, "assistant", "完成", "video", {"job": "old"})
             db.execute("UPDATE messages SET created='2025-01-01T00:04:30' WHERE kind='video'")
             self.assertIn("4 分 30 秒", preview_estimate(db, self.pid))
+            for key in ("different-device", None):
+                device.return_value = key
+                self.assertEqual(preview_estimate(db, self.pid), unknown)
+            device.return_value = "local-group"
             self.assertEqual(preview_estimate(db, "other"), unknown)
             self.assertEqual(preview_estimate(db, self.pid, 4), unknown)
             self.assertEqual(preview_estimate(db, self.pid, 1, [{"role": "user", "content": "全片使用 H3"}]), unknown)
@@ -168,6 +176,27 @@ class CreationControls(unittest.TestCase):
                 self.assertEqual(preview_estimate(db, self.pid), unknown)
             db.execute("UPDATE jobs SET plan=NULL, created='incomplete record' WHERE id='old'")
             self.assertEqual(preview_estimate(db, self.pid), unknown)
+
+    def test_confirmation_estimate_filters_actual_duration_size_sound_and_owner_device(self):
+        history = [dict(role="user",content="全片使用 H3")]
+        with self.ws.db() as db, patch("videoengine.ve_params._device_key",return_value="group"), \
+                patch("videoengine.ve_params._duration",return_value=10):
+            shots = ["抬手","落杯"]
+            db.execute("UPDATE projects SET shots=?,outline='两镜' WHERE id=?", (encode(shots), self.pid))
+            for i, (group, size, seconds, sound) in enumerate([
+                    ("elsewhere", [480,640],10,"环境声"), ("group",[640,480],10,"环境声"),
+                    ("group",[480,640],12,"环境声"), ("group",[480,640],10,"无声"),
+                    ("group",[480,640],10,"环境声")]):
+                job = "estimate-"+str(i)
+                insert_job(db,self.pid,job,dict(mode="rough_cut",shots=shots,video_model="h3"))
+                snap = dict(mode="rough_cut",shots=shots,video_model="h3",ve_device_group=group,
+                            preferences={"sound":sound})
+                db.execute("UPDATE jobs SET snapshot=?,state='complete',created='2025-01-01T00:00:00' WHERE id=?",
+                           (encode(snap),job))
+                cuts = [dict(size=size,timeline_start=0,timeline_end=5),dict(size=size,timeline_start=5,timeline_end=seconds)]
+                note(db,self.pid,"assistant","完成","video",dict(job=job,shots=shots,cuts=cuts))
+                db.execute("UPDATE messages SET created='2025-01-01T00:03:30' WHERE kind='video'")
+                self.assertIn("暂无估计" if i<4 else "3 分 30 秒",preview_estimate(db,self.pid,2,history))
 
     def test_named_film_button_after_still_edit_never_selects_a_frame(self):
         self.register_job("first")

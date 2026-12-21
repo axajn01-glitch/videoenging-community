@@ -24,17 +24,17 @@ CHECKS = {
              "installer/tests/test_direct_runtime.py tests/step7_direct.ps1",
     "setup": "tests/step7_preflight.ps1 tests/test_installer_native.py "
              "installer/tests/test-reuse.ps1 installer/tests/test-model-plan.ps1",
-    "switch": "installer/tests/test-activation.ps1 installer/tests/test-channels.ps1 "
+    "switch": "tests/test_local_versions.py installer/tests/test-activation.ps1 installer/tests/test-channels.ps1 "
               "installer/tests/test-launch-lock.ps1 installer/tests/test-launch-lock-timeout.ps1 "
               "installer/entry/test_entry_txn.py installer/entry/test_launch_timeout.py",
     "download": "tests/test_installer_download.py installer/tests/test-model-plan.ps1",
     "profile": "tests/test_step7b_profile.py tests/step7_preflight.ps1",
     "icon": "tests/test_favicon.py",
-    "web": "tests/test_progress_poll.cjs tests/test_release_page.cjs",
+    "web": "tests/test_progress_poll.cjs tests/test_release_page.cjs tests/test_creative.cjs tests/test_draft_core.cjs tests/test_draft_board.cjs tests/test_film_branches.cjs tests/test_cut_ui.cjs tests/test_quick_settings.cjs tests/test_particle_home.cjs tests/test_cadence.cjs tests/test_film_review.cjs tests/test_scene_menu.cjs tests/test_shot_review.cjs tests/test_handoff.cjs tests/test_creator.cjs",
     "export": "tests/test_publishing.py tests/test_creator_center.py",
     "workspace": "tests/test_release_guard.py tests/test_media_job_resume.py tests/test_recovery.py",
-    "memory": "tests/test_memory.py",
-    "creation": "tests/test_h3_routing.py tests/test_first_frame_edit_guides.py tests/test_planner_prompt_roles.py",
+    "memory": "tests/test_memory.py tests/test_assist_api.py tests/test_ve_params.py tests/test_creative_api.py tests/test_parameter_advice.py tests/test_draft_editor.py",
+    "creation": "tests/test_h3_routing.py tests/test_first_frame_edit_guides.py tests/test_planner_prompt_roles.py tests/test_creation_controls.py tests/test_shot_intent.py tests/test_writer_model.py tests/test_beat_grid.py tests/test_visual_match.py tests/test_rolling_cut.py tests/test_cut_desk.py tests/test_cut_limits.py tests/test_handoff.py tests/test_slip_cut.py tests/test_action_events.py tests/test_cut_match.py tests/test_edit_clock.py tests/test_editing.py",
 }
 # These are review scopes, never automatic approval of hardware, licenses or user judgments.
 IMPACT = {
@@ -67,10 +67,17 @@ RULES = [
     (r"^installer/(?:(?:preflight|setup(?:-core)?)\.ps1|SetupLauncher\.cs|native_probe\.py)$",
      "setup switch fetch profile download delivery"),
     (r"^(?:installer/(?:entry/(?:daily\.py|entry_txn\.py|step7\.json)|channels\.ps1|open\.ps1)|"
-     r"videoengine/release_context\.py)$", "switch workspace"),
+     r"videoengine/(?:release_context|local_versions)\.py)$", "switch workspace"),
     (r"^(?:installer/compat_probe|videoengine/compat07)\.py$", "profile setup creation"),
     (r"^web/favicon\.svg$", "icon"),
     (r"^web/(?:app\.js|index\.html|styles\.css)$", "web icon export memory terms"),
+    (r"^videoengine/ve_(?:assist|params)\.py$", "memory web terms routing creation workspace"),
+    (r"^web/(?:cut-desk|film-branches)\.(?:js|css)$", "web creation export"),
+    (r"^web/(?:quick-settings|particle-home|cadence|film-review|scene-menu|shot-review|handoff|creator)\.(?:js|css)$", "web creation export terms memory workspace"),
+    (r"^videoengine/(?:beat_grid|visual_match|rolling_cut|cut_desk|slip_cut|handoff|edit_clock|action_events|cut_match)\.py$", "web creation workspace export routing"),
+    (r"^web/draft-(?:board|core|editor)\.(?:js|css)$", "web memory terms"),
+    (r"^videoengine/draft_editor\.py$", "memory routing terms creation web workspace"),
+    (r"^(?:videoengine/(?:shot_intent|writer_model)|tools/writer_eval)\.py$", "creation memory workspace"),
     (r"^videoengine/app\.py$", "web icon creation workspace memory export terms routing"),
     (r"^videoengine/publishing\.py$", "export"),
     (r"^videoengine/memory\.py$", "memory"),
@@ -294,6 +301,7 @@ def recheck_assets(folder, proof):
 # Unlisted additions are reported as skipped until reviewed.
 OFFLINE = {
     "test_recovery.py": {
+        "test_invalid_point_does_not_hide_other_points_or_break_startup",
         "test_missing_database_does_not_recreate_at_runtime_or_on_start",
         "test_corrupt_or_replaced_database_is_preserved",
         "test_renamed_directory_needs_matching_id",
@@ -326,7 +334,7 @@ def unit(path):
     sys.addaudithook(offline)
     sys.path.insert(0, str(ROOT))
     p = Path(path)
-    if p.name in ("test_recovery.py", "test_workspace.py"):
+    if p.name in ("test_recovery.py", "test_workspace.py", "test_assist_api.py", "test_creative_api.py", "test_parameter_advice.py", "test_draft_editor.py", "test_cut_desk.py", "test_slip_cut.py", "test_handoff.py"):
         from videoengine import offline_loop
         offline_loop.install()
     suite = unittest.defaultTestLoader.discover(str(p.parent), pattern=p.name)

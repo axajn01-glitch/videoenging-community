@@ -1,0 +1,136 @@
+/* Draft order and animatic use the same ice-blue focus colour as the free canvas.
+   Keep the strip's scrolling private: the surrounding editor can stay narrow. */
+.db-board {
+  container: draftstrip / inline-size;
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  min-width:0;
+  gap:9px;
+  margin-block:10px;
+  color:var(--ink,#f2f5fc);
+  font-size:13px;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+  --db-wash:#a6d9ff10;
+  --db-edge:#ffffff20;
+  --db-sub:#afbacb;
+}
+.db-board :is(.db-row,.db-tools,.db-head,.db-check) {
+  display:flex; align-items:center; flex-wrap:wrap; gap:6px; min-width:0;
+}
+.db-board :is(.db-head,.db-tools,.db-row) > * {min-width:0}
+.db-board :is(.db-form,.db-branches,.db-note,.db-screening,.db-tools):empty {display:none}
+.db-board :is(.db-head,.db-tools) > strong {font-weight:600;margin-right:3px}
+.db-board .db-head .db-muted {margin-right:auto}
+.db-board .db-muted,.db-board .db-time,.db-board .db-origin,.db-board .db-camera {font-size:12px;color:var(--db-sub)}
+.db-board .db-time,.db-board .db-no,.db-board .db-segment {font-variant-numeric:tabular-nums}
+.db-board :is(.db-button,.db-warn,.db-step,.db-primary) {
+  display:inline-flex; align-items:center; justify-content:center; font-size:13px; font-weight:500;
+  gap:5px; min-height:32px; padding:4px 10px; line-height:1.45;
+  border-radius:8px; background:#ffffff04; border:1px solid var(--db-edge); color:#e3eaf5;
+}
+.db-board .db-warn {color:#ffc0ac}
+.db-board :is(.db-primary,.db-button[aria-pressed=true],.db-button[aria-expanded=true]) {
+  color:var(--accent); background:var(--db-wash); border-color:#a6d9ff55;
+}
+.db-board .db-step {font:20px/1 "Segoe UI",sans-serif;width:32px}
+.db-board :is(.db-step,.db-primary,.db-warn,.db-button):not(:disabled):hover {background:#d3e8ff13;border-color:#a6d9ff83}
+.db-board :focus-visible {outline:2px solid #c9e8ff;outline-offset:2px}
+.db-board :is(.db-text,select.db-input,input.db-input[type=number]) {
+  min-width:0; max-width:100%; padding:6px 9px; background:#101319; color:var(--ink);
+  border-radius:7px; border:1px solid #ffffff28; font:inherit; margin:0;
+}
+.db-board .db-text {width:100%;display:block;resize:vertical;min-height:66px}
+.db-board input.db-input[type=range] {
+  display:block; padding:0; width:100%; height:24px; cursor:pointer; border:none;
+  background:transparent; min-width:0; accent-color:var(--accent); margin:0;
+}
+.db-board input.db-input[type=number] {width:6.5em}
+.db-board input.db-input[type=checkbox] {width:16px;height:16px;margin:0;accent-color:var(--accent)}
+.db-board .db-strip {
+  display:flex; position:relative; align-items:stretch; gap:14px; padding:8px 6px;
+  overflow:auto hidden; overscroll-behavior-inline:contain; scroll-snap-type:x proximity;
+  background:radial-gradient(circle,#a1c4ee20 .75px,transparent 1px) 0 / 18px 18px,#0f12186b;
+  border-block:1px solid #ffffff09; border-radius:10px;
+}
+.db-board .db-card {
+  display:grid; position:relative; flex:1 0 min(176px,90%); min-width:0; text-align:left;
+  grid-template-rows:auto 1fr auto; grid-template-columns:minmax(0,1fr);
+  gap:6px; padding:9px 11px; color:var(--ink); border-radius:11px; scroll-snap-align:center;
+  background:linear-gradient(145deg,#1e232d,#191d25); border:1px solid var(--db-edge);
+}
+.db-board .db-card:not(:last-child)::after {
+  content:"";position:absolute;top:50%;left:100%;width:16px;border-top:1px solid #657489;
+}
+.db-board .db-card:hover {border-color:#798eab}
+.db-board .db-card[aria-pressed=true] {
+  border-color:var(--accent); background:linear-gradient(135deg,#24354a,#1d2833);box-shadow:0 0 0 3px #a6d9ff0c;
+}
+.db-board .db-card .db-no {font:600 13px/1 Consolas,monospace;color:var(--accent)}
+.db-board .db-card .db-mark {
+  display:grid; place-items:center; margin-left:auto; width:15px; height:15px;
+  border:1px solid #7e8a9a; border-radius:5px;
+}
+.db-board .db-card[aria-pressed=true] .db-mark {background:var(--accent);border-color:transparent}
+.db-board .db-card[aria-pressed=true] .db-mark::after {
+  content:"";width:7px;height:4px;transform:translateY(-1px) rotate(-45deg);border:solid #19344d;border-width:0 0 2px 2px;
+}
+.db-board .db-summary {display:flex;align-items:center;gap:7px;min-height:42px;min-width:0}
+.db-board .db-summary .db-image {flex:0 0 41px;height:54px;background:#12151b;border-radius:4px;overflow:hidden}
+.db-board .db-image {display:grid;place-items:center;min-width:0;min-height:0}
+.db-board .db-image img {display:block;width:100%;height:100%;object-fit:contain;min-height:0;min-width:0}
+.db-board .db-line {
+  display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;
+  font-size:13px; font-weight:500; line-height:1.5; overflow-wrap:anywhere;
+}
+.db-board .db-origin {font-size:11.5px}
+.db-board .db-card[data-insert] {box-shadow:inset -3px 0 0 var(--accent)}
+.db-board .db-card[data-insert] .db-origin,.db-board .db-card[data-branch] .db-origin {color:var(--accent)}
+.db-board :is(.db-form,.db-branches,.db-player) {
+  display:grid; grid-template-columns:minmax(0,1fr); gap:9px; padding:12px;
+  background:#10141b; border:1px solid var(--db-edge); border-radius:12px;
+}
+.db-board .db-form>select {justify-self:start}
+.db-board .db-piece {padding-left:9px;border-left:2px solid #a6d9ff61}
+.db-board .db-options {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:8px}
+.db-board .db-option {
+  min-width:0;display:flex;flex-direction:column;gap:7px;padding:9px;border-radius:10px;
+  border:1px dashed #a6d9ff69;background:#a6d9ff04;
+}
+.db-board .db-option:has(input:checked) {background:var(--db-wash);border-color:var(--accent)}
+.db-board .db-check {font-weight:550;color:#c4e5ff;cursor:pointer;flex:1;margin:0}
+.db-board .db-option .db-text {flex:1 1 auto}
+.db-board .db-option .db-button {font-size:12px;padding:3px 7px;min-height:29px}
+.db-board .db-branches>.db-row .db-button {margin-left:auto}
+.db-board .db-note {color:#ffcfb6;line-height:1.5;font-size:13px}
+.db-board .db-screen {display:grid;gap:15px;grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:center}
+.db-board .db-still .db-image {
+  aspect-ratio:16/10; max-height:30dvh; width:100%; background:#090b0e;
+  border:1px solid #ffffff14; border-radius:8px; overflow:hidden;
+}
+.db-board .db-empty {color:#abb5c4;font-size:12px}
+.db-board .db-info {display:grid;gap:6px}
+.db-board .db-info .db-time,.db-board .db-camera {color:#bbddf7}
+.db-board .db-caption {line-height:1.6;max-height:9.6em;overflow:auto}
+.db-board .db-player>.db-row .db-time {margin-left:auto;white-space:nowrap}
+.db-board .db-track {display:flex;gap:2px;min-width:0;overflow:auto;padding:4px;margin:-4px}
+.db-board .db-range {position:relative;}
+.db-board .db-tick {position:absolute;top:6px;height:12px;width:1px;background:#080c13b0;pointer-events:none}
+.db-board .db-segment {
+  text-align:left; padding:0 6px; height:28px; border-radius:4px; flex-basis:0; min-width:32px;
+  font:12px/1 Consolas,monospace; background:#29333f; color:#c1d2e5;
+}
+.db-board .db-segment[aria-current=true] {background:#a6d9ff;color:#13212d}
+.db-board .db-segment:hover {box-shadow:inset 0 0 0 1px var(--accent)}
+@container draftstrip (max-width: 500px) {
+  .db-board .db-screen {grid-template-columns:minmax(0,1fr);gap:8px}
+  .db-board .db-player,.db-board .db-form,.db-board .db-branches {padding:9px}
+  .db-board .db-strip {gap:11px}
+  .db-board .db-card:not(:last-child)::after {width:13px}
+  .db-board .db-tools {gap:5px}
+  .db-board .db-tools button {padding-inline:8px}
+  .db-board .db-still .db-image {max-height:24dvh}
+}
+@media (prefers-reduced-motion:reduce) {
+  .db-board * {transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}

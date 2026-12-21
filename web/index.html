@@ -3,55 +3,99 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light" />
-    <title>VIDEOENGINE · 本地创作工作台</title>
+    <meta name="color-scheme" content="dark" />
+    <title>videoenging · 本地创作工作台</title>
     <link rel="icon" type="image/svg+xml" sizes="any" href="/ui/favicon.svg" />
     <link rel="stylesheet" href="/ui/styles.css" />
+    <link rel="stylesheet" href="/ui/draft-board.css" />
+    <link rel="stylesheet" href="/ui/draft-editor.css" />
+    <script src="/ui/draft-core.js" defer></script>
+    <script src="/ui/draft-board.js" defer></script>
+    <script src="/ui/draft-editor.js" defer></script>
+    <link rel="stylesheet" href="/ui/film-branches.css" />
+    <link rel="stylesheet" href="/ui/cut-desk.css" />
+    <script src="/ui/film-branches.js" defer></script>
+    <script src="/ui/cut-desk.js" defer></script>
     <script src="/ui/app.js" defer></script>
+    <link rel="stylesheet" href="/ui/quick-settings.css" />
+    <link rel="stylesheet" href="/ui/particle-home.css" />
+    <link rel="stylesheet" href="/ui/cadence.css" />
+    <link rel="stylesheet" href="/ui/film-review.css" />
+    <link rel="stylesheet" href="/ui/scene-menu.css" />
+    <script src="/ui/quick-settings.js" defer></script>
+    <script src="/ui/particle-home.js" defer></script>
+    <script src="/ui/cadence.js" defer></script>
+    <script src="/ui/film-review.js" defer></script>
+    <script src="/ui/scene-menu.js" defer></script>
+    <link rel="stylesheet" href="/ui/shot-review.css" />
+    <script src="/ui/shot-review.js" defer></script>
+    <link rel="stylesheet" href="/ui/handoff.css" />
+    <script src="/ui/handoff.js" defer></script>
+    <link rel="stylesheet" href="/ui/creator.css" />
+    <script src="/ui/creator.js" defer></script>
   </head>
   <body>
-    <div id="shell">
+    <div id="shell" class="compact">
       <aside id="sidebar" aria-label="项目导航">
         <div class="brand">
-          <i aria-hidden="true" class="brand-mark"></i>VIDEOENGINE
+          <img src="/ui/favicon.svg" width="29" height="29" alt="" />videoenging
+          <button class="tool" id="collapse" aria-label="收起侧栏" data-icon="panel"></button>
         </div>
         <button id="new-project" class="new-project">
-          <span aria-hidden="true">＋</span> 新建项目
+          <i data-icon="plus"></i>新建项目<kbd>Ctrl I</kbd>
         </button>
-        <h2 class="side-heading">我的项目</h2>
+        <div class="side-heading">
+          <h2>最近项目</h2>
+          <button class="tool" id="search-toggle" aria-label="搜索项目" data-icon="search"></button>
+        </div>
+        <input id="search" class="field" type="search" autocomplete="off" placeholder="搜索项目" aria-label="搜索项目名称" hidden />
         <nav id="projects" aria-label="切换项目"></nav>
-        <details class="model-license">
-          <summary>MiniMax H3<br>MiniMax-H3-Image</summary>
-          <p>两份模型社区许可禁止在欧盟、英国、韩国和美国使用、复制、修改、分发或展示模型及其输出。请在分享前核对展示地区。</p>
-          <p>每位使用者须遵守相应协议第 V 节及附件 A 的使用限制。本版仅按社区许可范围启用。</p>
-          <p>安装包的 <code>installer/licenses</code> 目录提供两份完整协议和版权声明。</p>
-        </details>
-        <button id="terms-open" class="recovery-link">协议、地区变更与举报</button>
-        <a href="/recovery" class="recovery-link">工作区恢复</a>
-        <a id="selfcheck-link" class="recovery-link" hidden>播放安装自检片</a>
-        <button id="profile-button" class="profile-button">
-          <span class="avatar" id="avatar">本</span
-          ><span
-            ><small>本地用户</small
-            ><strong id="profile-name">本机创作者</strong></span
-          ><span class="chevron" aria-hidden="true">⌄</span>
-        </button>
+        <div class="side-base">
+          <details class="model-license">
+            <summary>MiniMax H3<br>MiniMax-H3-Image</summary>
+            <p>两份模型社区许可禁止在欧盟、英国、韩国和美国使用、复制、修改、分发或展示模型及其输出。请在分享前核对展示地区。</p>
+            <p>每位使用者须遵守相应协议第 V 节及附件 A 的使用限制。本版仅按社区许可范围启用。</p>
+            <p>安装包的 <code>installer/licenses</code> 目录提供两份完整协议和版权声明。</p>
+          </details>
+          <button id="terms-open" class="recovery-link"><i data-icon="shield"></i>协议、地区变更与举报</button>
+          <a href="/recovery" class="recovery-link"><i data-icon="restore"></i>工作区恢复</a>
+          <button class="recovery-link" id="software-mobile"><i data-icon="panel"></i>软件版本</button>
+          <a id="selfcheck-link" class="recovery-link" hidden>播放安装自检片</a>
+        </div>
+        <div class="user-row">
+          <button id="profile-button" class="profile-button">
+            <span class="avatar" id="avatar">本</span>
+            <span><small>本地用户</small><strong id="profile-name">本机创作者</strong></span>
+            <i data-icon="switch"></i>
+          </button>
+          <button id="preferences-open" class="tool" data-icon="sliders" aria-label="创作偏好"></button>
+        </div>
       </aside>
       <button id="scrim" aria-label="关闭项目导航" hidden></button>
       <main>
         <header class="topbar">
-          <button
-            id="menu-button"
-            class="icon-button"
-            aria-label="打开项目导航"
-            aria-expanded="false"
-          >
-            ☰
-          </button>
+          <button id="menu-button" class="tool" data-icon="panel" aria-label="打开项目导航" aria-expanded="false"></button>
+          <span class="wordmark"><img src="/ui/favicon.svg" width="25" height="25" alt="" />videoenging</span>
+          <button class="tool" id="quick-new" data-icon="new" aria-label="新建项目（Ctrl I）"></button>
           <span id="title">新项目</span>
-          <select id="release-choice" aria-label="本次制作使用的版本" hidden></select>
-          <span class="local-status"><i aria-hidden="true"></i><span id="running-release">本地工作台</span></span>
+          <div class="workspace-tools">
+            <button id="creator-tool" hidden>创作草稿</button>
+            <button id="switch-board" aria-controls="storyboard" aria-pressed="false" hidden>
+              <i data-icon="board"></i><span id="switch-label">分镜画布</span>
+            </button>
+            <button class="tool" id="gallery" aria-label="首帧与参考图" data-icon="image" hidden></button>
+            <button class="tool" id="watch" aria-label="看片与成片版本" data-icon="film" hidden></button>
+            <button id="export-open" class="export-button" hidden><i data-icon="export"></i>导出</button>
+          </div>
+          <button id="palette-open" class="tool" data-icon="keyboard" aria-label="快捷操作（Ctrl K）"></button>
+          <button class="local-status" id="software" aria-label="查看软件版本"><i aria-hidden="true"></i>本地运行</button>
         </header>
+        <dialog id="software-dialog" aria-label="软件版本">
+          <div class="dialog-head"><h2>软件版本</h2><button class="tool" data-dismiss data-icon="close" aria-label="关闭"></button></div>
+          <p id="running-release"></p>
+          <button type="button" class="reply-option" id="ve-replay">重播入场动画</button>
+          <select id="release-choice" aria-label="本次制作使用的版本" hidden></select>
+        </dialog>
         <section id="terms-panel" aria-labelledby="terms-heading" hidden tabindex="-1">
           <div class="terms-head">
             <h1 id="terms-heading">模型使用协议</h1>
@@ -103,22 +147,53 @@
             <p id="report-note" role="status"></p>
           </details>
         </section>
-        <div id="scroll">
-          <section id="empty" class="empty">
-            <div class="finder" aria-hidden="true">
-              <i></i><i></i><i></i><i></i><b></b>
+        <div class="signal" aria-hidden="true"><canvas id="wave"></canvas></div>
+        <section id="storyboard" aria-label="分镜画布" hidden>
+          <div class="board-head">
+            <h2>分镜画布</h2><span id="board-caption"></span>
+            <button id="edit-story" type="button" aria-haspopup="dialog" hidden>编辑草稿</button>
+            <button id="continuity" type="button" aria-haspopup="dialog" hidden>连续性检查</button>
+            <div class="board-nav">
+              <button class="tool" id="board-back" data-icon="chevronLeft" aria-label="上一镜"></button>
+              <span id="board-position"></span>
+              <button class="tool" id="board-next" data-icon="chevronRight" aria-label="下一镜"></button>
             </div>
-            <h1>想拍什么？</h1>
-            <p>从一个故事、一段动作，或一张参考图开始。</p>
-            <figure id="selfcheck-preview" hidden>
-              <video controls muted playsinline preload="metadata" aria-label="本机安装自检片"></video>
-              <figcaption>本机安装自检片 · AI 生成</figcaption>
-            </figure>
+          </div>
+          <div id="board-stage">
+            <div id="plane">
+              <div id="board-space">
+                <svg id="shot-links" width="1" height="1" aria-hidden="true"></svg>
+                <div id="splice-pins"></div>
+                <div id="board-track" role="group" aria-label="按镜号排列的分镜，左右键切换，回车显示详情，Esc 收起"></div>
+              </div>
+            </div>
+            <div id="info-dock" hidden>
+              <div id="shot-info" aria-live="polite" hidden></div>
+              <div id="board-note" role="status"></div>
+              <button type="button" id="detail-close" class="tool" aria-label="收起镜头详情（Esc）">×</button>
+            </div>
+          </div>
+          <div id="board-bottom">
+            <div class="gesture"><span>拖动卡片整理位置</span><span>拖空白处平移</span><span>滚轮缩放</span><span>单击详情 · 双击看片</span></div>
+            <div id="board-tools" role="group" aria-label="画布视图工具">
+              <button type="button" id="zoom-out" aria-label="缩小" title="缩小">−</button>
+              <button type="button" id="mag" aria-label="恢复原始比例" title="恢复 100%">100%</button>
+              <button type="button" id="zoom-in" aria-label="放大" title="放大">+</button>
+              <span class="divider"></span>
+              <button type="button" id="frame-all" aria-label="适应全局" title="适应全局"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 3H3v4m10-4h4v4M3 13v4h4m10-4v4h-4"/><rect x="7" y="7" width="6" height="6" rx="1"/></svg></button>
+              <button type="button" id="arrange" aria-label="按镜号重新排列" title="按镜号重新排列"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="4" width="6" height="12" rx="1.4"/><rect x="12" y="4" width="6" height="12" rx="1.4"/></svg>整理画布</button>
+            </div>
+          </div>
+        </section>
+        <div id="scroll">
+          <section id="empty" class="empty" hidden>
+            <h1>今天想拍什么？</h1>
           </section>
           <div id="messages" class="thread" aria-label="创作对话"></div>
           <div class="thread" id="live" role="status" aria-live="polite"></div>
         </div>
         <div class="composer-area">
+          <div id="takes" role="group" aria-label="当前制作进度，选择镜号查看分镜" hidden></div>
           <div id="reminder" class="reminder" hidden></div>
           <div id="sync-note" class="reminder" role="status" hidden></div>
           <div id="error" class="error" role="alert" hidden></div>
@@ -127,59 +202,75 @@
             <button type="button" id="open-release">用指定版本打开此项目</button>
           </div>
           <form id="composer">
+            <div id="shot-reference" hidden></div>
             <label class="sr-only" for="prompt">创作指令</label>
             <textarea
               id="prompt"
               rows="2"
               maxlength="8000"
-              placeholder="描述你的短片…"
+              placeholder="描述一个故事、镜头或动作…"
               autocomplete="off"
             ></textarea>
             <div class="composer-tools">
-              <button
-                type="button"
-                id="attach"
-                class="attach"
-                title="采用一张参考图"
-              >
-                <span aria-hidden="true">＋</span> 参考图
-              </button>
+              <button type="button" id="ve-assist" class="chip" aria-haspopup="dialog">创作助手</button>
+              <button type="button" id="ve-models" class="chip" aria-haspopup="dialog">本地模型</button>
+              <button type="button" id="attach" class="chip" aria-label="添加参考图"><i data-icon="imagePlus"></i>参考图</button>
+              <button type="button" id="aspect" class="chip" aria-label="画幅偏好"><i data-icon="aspect"></i><span id="aspect-label">画幅</span></button>
+              <button type="button" id="direct" class="chip" hidden><i data-icon="spark"></i>分镜修改</button>
+              <button type="button" id="sound" class="chip" aria-label="声音偏好"><i data-icon="sound"></i><span id="sound-label">声音</span></button>
               <input
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
                 id="file"
                 hidden
               />
-              <button
-                type="submit"
-                id="send"
-                aria-label="发送消息"
-                title="发送消息"
-              >
-                ↑
-              </button>
+              <span id="send-keys" aria-hidden="true">Enter 发送　Shift + Enter 换行</span>
+              <button type="submit" id="send" aria-label="发送消息" data-icon="arrow"></button>
             </div>
           </form>
+          <div id="starters" hidden>
+            <button data-outline="story"><i data-icon="spark"></i>构思故事</button>
+            <button data-outline="shots"><i data-icon="clap"></i>拆解分镜</button>
+            <button data-outline="frame"><i data-icon="focus"></i>设计首帧</button>
+          </div>
         </div>
       </main>
     </div>
+    <dialog id="selfcheck-preview" aria-label="本机安装自检片">
+      <div class="dialog-head"><h2>本机安装自检片 · AI 生成</h2><button class="tool" data-dismiss data-icon="close" aria-label="关闭"></button></div>
+      <video controls muted playsinline preload="none" aria-label="本机安装自检片"></video>
+    </dialog>
+    <dialog id="desk" aria-labelledby="desk-title">
+      <div class="dialog-head"><h2 id="desk-title"></h2><button class="tool" data-dismiss data-icon="close" aria-label="关闭"></button></div>
+      <div id="desk-body"></div>
+    </dialog>
+    <div id="tip" role="tooltip" hidden></div>
     <dialog id="profiles">
       <div class="dialog-head">
         <h2>本地用户</h2>
-        <button id="close-profiles" class="icon-button" aria-label="关闭">
-          ×
-        </button>
+        <button id="close-profiles" class="tool" aria-label="关闭" data-icon="close"></button>
       </div>
       <p>各用户的项目和个人习惯分别保存。</p>
       <div id="profile-list"></div>
       <form id="new-profile">
-        <input
+        <input class="field"
           maxlength="48"
           aria-label="新用户名称"
           placeholder="新用户名称"
           required
         /><button>添加</button>
       </form>
+    </dialog>
+    <dialog id="ve-entrance" aria-label="videoenging · 第一帧">
+      <div id="ve-opening">
+      <canvas id="ve-vista" aria-hidden="true"></canvas>
+      <div class="label"><b></b>FIRST FRAME</div>
+      <div id="ve-identity"><h1><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#b6ddff" d="M0 5h7.4l7.1 14.7-3.8 7.4zM12 5h7.2l1.7 3.6-3.7 7.5zM24.6 5H32L21.3 27h-7.4z"/></svg>videoenging</h1>
+      <button id="ve-go" autofocus type="button">开始<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10h15M11 4l6 6-6 6"/></svg></button></div>
+      <div id="ve-film" aria-hidden="true"><span id="ve-clock">00:00:00:00</span><i></i></div>
+      <button type="button" id="ve-skip">跳过动画 <kbd>Esc</kbd></button>
+      </div>
+      <div id="ve-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     </dialog>
   </body>
 </html>

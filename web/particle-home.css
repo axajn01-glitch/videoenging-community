@@ -1,0 +1,304 @@
+/* The canvas is decorative only. The original still and the editor stay
+   mounted even when motion is unavailable, throttled or interrupted. */
+.signal .tidal-field {
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  mix-blend-mode:screen;
+  mask-image:linear-gradient(transparent,#000 15%,#000 87%,#0004);
+}
+.signal[data-motion]:not([data-motion="pointer"]) #wave {opacity:.38}
+.signal[data-motion="pointer"] .tidal-field {mask-image:linear-gradient(transparent,#000 17%,#000 83%,transparent)}
+.is-home:not(.reviewing-terms) .signal[data-motion]:not([data-motion="pointer"]) {
+  background:
+    radial-gradient(ellipse 58% 48% at 76% 64%,#396eab4d,transparent),
+    radial-gradient(ellipse 48% 54% at 15% 59%,#548dd049,transparent);
+}
+.is-home #composer:focus-within {
+  border-color:#a6d9ff91;
+  box-shadow:0 15px 48px #030a1850,0 0 0 3px #acd8ff0c,inset 0 1px #c3e2fc22;
+}
+
+@media (prefers-reduced-motion:no-preference) and (min-height:421px) {
+  #shell.particle-delivered:not(.is-home):not(.on-board) .signal {
+    display:block;
+    animation:particle-gather var(--ve-review) var(--ve-shift) both;
+    transform-origin:50% 94%;
+  }
+  #shell.particle-delivered:not(.is-home) #composer {
+    animation:editor-settle var(--ve-card) var(--ve-ease) both;
+  }
+
+  /* An undulating fringe resolves into the 22px board grid. Only the
+     compositor runs here. No film capture or mounted animation canvas. */
+  #shell.on-board #board-stage::before {
+    content:"";
+    position:absolute;
+    inset:0;
+    pointer-events:none;
+    background:radial-gradient(circle,#89c1ff 1px,transparent 1.5px) 0 0 / 11px 11px;
+    mask-image:radial-gradient(ellipse 60% 57% at 23% 104%,#000 38%,transparent 84%),
+               radial-gradient(ellipse 47% 65% at 88% 101%,#000 48%,transparent);
+    animation:ridge-to-grid var(--ve-review) var(--ve-ease) both;
+    transform-origin:center bottom;
+  }
+  .on-board #shot-links {animation:links-arrive var(--ve-card) var(--ve-ease)}
+}
+
+@keyframes particle-gather {
+  from {opacity:.56;transform:scale(1)}
+  46% {opacity:.76}
+  to {opacity:0;transform:scale(.13,.07);visibility:hidden}
+}
+@keyframes editor-settle {
+  from {transform:translateY(var(--editor-rise))}
+  to {transform:translateY(0)}
+}
+@keyframes ridge-to-grid {
+  from {opacity:.58;transform:translateY(3%) scaleY(.54)}
+  to {opacity:0;transform:translateY(0) scaleY(1);visibility:hidden}
+}
+@keyframes links-arrive {
+  from {opacity:.14}
+  to {opacity:1}
+}
+
+/* Keep the idle mesh visible when the empty prompt has autofocus. */
+.is-home:not(.reviewing-terms) main .signal[data-motion]:not([data-motion="pointer"]) #wave{opacity:.24;transform-origin:center bottom}
+.is-home:not(.reviewing-terms) main:has(#composer:focus-within) .signal{opacity:.87;transform:none}
+.is-home:not(.reviewing-terms) main:has(#prompt:not(:placeholder-shown)) .signal{opacity:.53}
+.is-home .signal:not([data-motion="pointer"]) .tidal-field{mix-blend-mode:normal;mask-image:linear-gradient(transparent,#000 17%,#000 92%,#000b)}
+#ve-entrance {
+  position:fixed;inset:0;box-sizing:border-box;width:100%;height:100dvh;
+  max-width:none;max-height:none;padding:0;margin:0;border:0;border-radius:0;
+  box-shadow:none;background:transparent;color:#f6f9ff;overflow:hidden;
+  animation:none;--mono:"SFMono-Regular",Consolas,monospace;
+}
+#ve-entrance::backdrop{background:transparent;backdrop-filter:none}
+#ve-entrance button{color:inherit;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0}
+#ve-entrance button:focus-visible{outline:2px solid #b6dbff;outline-offset:4px}
+#ve-entrance #ve-opening,#ve-entrance #ve-vista{position:absolute;inset:0;width:100%;height:100%;border:0;overflow:hidden}
+#ve-entrance #ve-opening{background:#0c1016}
+#ve-entrance #ve-vista,#ve-entrance #ve-corners{pointer-events:none}
+#ve-entrance #ve-corners{position:absolute;z-index:3;opacity:.8}
+#ve-entrance #ve-corners i{position:absolute;width:clamp(14px,2vw,18px);aspect-ratio:1;border:solid #e8f6ffe3;border-width:1.5px 0 0 1.5px}
+#ve-entrance #ve-corners i:nth-child(1){top:0;left:0}
+#ve-entrance #ve-corners i:nth-child(2){top:0;right:0;transform:rotate(90deg)}
+#ve-entrance #ve-corners i:nth-child(3){bottom:0;right:0;transform:rotate(180deg)}
+#ve-entrance #ve-corners i:nth-child(4){bottom:0;left:0;transform:rotate(270deg)}
+#ve-entrance #ve-identity{position:absolute;left:50%;top:48.5%;transform:translate(-50%,-50%);text-align:center;white-space:nowrap;display:flex;align-items:center;flex-direction:column;gap:clamp(18px,3.4vh,34px)}
+#ve-entrance h1{display:flex;align-items:center;gap:.20em;font:700 min(var(--ve-word-size,4.83vw),10vh,96px)/1.08 "Segoe UI",Arial,sans-serif;letter-spacing:-.055em;margin:0;text-shadow:0 3px 45px #011120b3}
+#ve-entrance h1 svg{width:1.05em;transform:translateY(.01em);filter:drop-shadow(0px 4px 18px #c1e2ff26)}
+#ve-entrance #ve-go{position:relative;overflow:hidden;font-size:clamp(14px,1.9vw,15px);font-weight:600;min-width:clamp(117px,16vw,125px);height:clamp(43px,5.8vw,46px);border-radius:25px;letter-spacing:1px;color:#071427;padding:0 21px 0 28px;gap:18px;background:linear-gradient(116deg,#eaf3fb 12%,white 36%,#cde6ff 60%,#a4cdf4);background-size:200% 100%;background-position:70%;box-shadow:inset 0 1px 1px white,0 2px 30px #08203773}
+#ve-entrance #ve-go:is(:hover,:focus-visible){background-position:0%}
+#ve-entrance .label{position:absolute;left:clamp(16px,3vw,60px);top:clamp(12px,4vh,46px);height:34px;display:flex;align-items:center;gap:12px;font:clamp(10px,1.4vw,11px) var(--mono);letter-spacing:.15em;color:#b7c1d0}
+#ve-entrance .label b{background:#b8dfff;box-shadow:0 0 10px #95c0f888;width:6px;height:6px;border-radius:50%}
+#ve-entrance #ve-skip{position:absolute;right:clamp(16px,3vw,60px);bottom:clamp(12px,4vh,46px);height:34px;color:#a9b3c1;font-size:12px}
+#ve-entrance #ve-skip:hover{color:white}
+#ve-entrance kbd{font:11px var(--mono);color:#bdc9d9;border:1px solid #ffffff30;border-radius:5px;padding:3px 5px}
+#ve-entrance #ve-film{position:absolute;bottom:clamp(12px,4vh,46px);left:clamp(16px,3vw,60px);height:34px;display:flex;align-items:center;gap:17px;font:11px var(--mono);letter-spacing:.06em;color:#94a1b4}
+#ve-entrance #ve-film i{display:block;height:8px;width:clamp(0px,calc(30vw - 180px),72px);background:repeating-linear-gradient(90deg,#74869eaa 0 1px,transparent 1px 6px);mask:linear-gradient(90deg,black,transparent)}
+@media(max-height:420px){
+  #ve-entrance #ve-identity{gap:12px}
+  #ve-entrance #ve-go{height:36px}
+  #ve-entrance #ve-film,#ve-entrance .label{display:none}
+}
+
+#software-dialog .ve-auto-intro {
+  display:flex;align-items:center;gap:9px;color:#bdc9d9;cursor:pointer;
+  margin-block:12px 0;font-size:13px;line-height:1.5
+}
+#ve-auto-intro{accent-color:#bedcff;width:16px;height:16px;margin:0;cursor:pointer}
+@media(prefers-reduced-motion:no-preference) {
+  #ve-entrance #ve-go {
+    transition:background-position var(--ve-morph) var(--ve-ease),transform var(--ve-hover) var(--ve-ease)
+  }
+  #ve-entrance #ve-go svg{transition:transform var(--ve-icon) var(--ve-ease)}
+  #ve-entrance #ve-go:is(:hover,:focus-visible){transform:translateY(-2px)}
+  #ve-entrance #ve-go:is(:hover,:focus-visible) svg{transform:translateX(4px)}
+  #ve-entrance #ve-go:active{transform:scale(.97)}
+  #ve-entrance #ve-go::before {
+    content:"";position:absolute;pointer-events:none;inset:-20% 0;
+    background:linear-gradient(115deg,transparent 35%,#fff9 47%,#fff3 54%,transparent 66%);
+    transform:translateX(-100%)
+  }
+  #ve-entrance #ve-go:is(:hover,:focus-visible)::before {animation:ve-glint var(--ve-card) var(--ve-ease) both}
+  @keyframes ve-glint{to{transform:translateX(100%)}}
+}
+
+@media(prefers-reduced-motion:reduce){
+  #ve-entrance *,#ve-entrance *::before,#ve-entrance *::after{transition:none!important;animation:none!important}
+}
+
+/* Keep the mountain silhouette. Only the mist and animated points take on
+   the selected palette; media, the moon and the intro artwork stay intact. */
+html[data-ve-theme] .is-home:not(.reviewing-terms) .signal[data-motion]:not([data-motion="pointer"]) {
+  background:
+    radial-gradient(ellipse 58% 48% at 76% 64%,color-mix(in srgb,var(--ve-glow) 18%,transparent),transparent),
+    radial-gradient(ellipse 48% 54% at 15% 59%,color-mix(in srgb,var(--ve-accent) 13%,transparent),transparent);
+}
+/* Tint the combined surface so a pointer-only patch and its matching
+   terrain always have the same exposure. */
+html[data-ve-mode="light"] .signal {mix-blend-mode:multiply;opacity:.52}
+html[data-ve-mode="light"] .signal .tidal-field {mix-blend-mode:multiply}
+
+/* The luminous edge sits under the composer, never over messages or media. */
+html[data-ve-theme] {
+  --ice:color-mix(in srgb,var(--ve-accent) 56%,white);
+  --haze:color-mix(in srgb,var(--ve-glow) 67%,#c7a2eb);
+  --edge:color-mix(in srgb,var(--ve-accent) 68%,#ffb4cb);
+}
+html[data-ve-theme=glacier][data-ve-mode=dark] {
+  --haze:color-mix(in srgb,var(--ve-accent) 24%,#a185fc);
+  --edge:color-mix(in srgb,var(--ve-accent) 26%,#f69cc5);
+  --ice:color-mix(in srgb,var(--ve-accent) 30%,#9ceaff);
+}
+html[data-ve-theme] .ve-chat-glow {
+  --exposure:1;
+  position:absolute;
+  z-index:-1;
+  inset:auto 0 0;
+  height:min(9dvh,90px);
+  overflow:hidden;
+  pointer-events:none;
+  contain:paint;
+  mask-image:linear-gradient(to top,black 64%,transparent);
+  opacity:calc(var(--ve-glo-strength,.72) * var(--exposure) * .82);
+  background:linear-gradient(to top,color-mix(in srgb,var(--ice) 38%,transparent),transparent 32%);
+}
+html[data-ve-mode="light"] .ve-chat-glow {--exposure:.64;--ice:var(--ve-accent)}
+html[data-ve-theme] :is(main:has(#composer:focus-within),.va-preview:focus-within) .ve-chat-glow {
+  opacity:calc(var(--ve-glo-strength,.72) * var(--exposure));
+}
+.ve-pool-back,.ve-pool-front {
+  position:absolute;
+  inset:0 -14%;
+  transform-origin:50% 100%;
+}
+.ve-pool-back {
+  /* Overscan keeps a skewed pool continuous right to the bottom edge. */
+  bottom:-18%;
+  background:
+    radial-gradient(ellipse 26% 84% at 10% 91%,var(--edge) 8%,transparent 94%),
+    radial-gradient(ellipse 31% 74% at 91% 89%,var(--edge) 4%,transparent 98%),
+    radial-gradient(ellipse 38% 58% at 32% 93%,var(--haze) 19%,transparent),
+    radial-gradient(ellipse 44% 78% at 63% 93%,var(--haze) 5%,transparent);
+}
+.ve-pool-front {
+  background:
+    radial-gradient(ellipse 20% 28% at 14% 103%,white,transparent 95%),
+    radial-gradient(ellipse 18% 33% at 86% 109%,white 12%,transparent),
+    radial-gradient(ellipse 47% 24% at 52% 106%,var(--ice) 36%,transparent),
+    radial-gradient(ellipse 32% 64% at 39% 123%,var(--ve-glow) 27%,transparent),
+    radial-gradient(ellipse 24% 58% at 70% 105%,var(--haze),transparent);
+}
+/* Separate, bounded light fronts rise from the lower edge. */
+.ve-flare {
+  position:absolute;left:var(--ve-origin);bottom:0;width:42%;height:86%;
+  opacity:0;transform-origin:50% 100%;
+  mask-image:linear-gradient(to top,transparent,black 21%);
+  background:
+    radial-gradient(ellipse 50% 90% at 50% 100%,white 0%,var(--ice) 24%,transparent 91%),
+    radial-gradient(ellipse 50% 90% at 50% 100%,transparent 32%,var(--ve-glow) 53%,transparent 98%);
+}
+.ve-flare[data-send="1"] {left:50%}
+/* A thin, uneven light source follows the existing radius. Soft spill sits
+   on both sides of the stroke without covering the editor or taking focus. */
+.ve-editor-rim {
+  --rim-a:color-mix(in srgb,var(--ve-accent) 62%,var(--ice));
+  --rim-b:color-mix(in srgb,var(--ve-accent) 67%,var(--haze));
+  --rim-core:color-mix(in srgb,var(--rim-a) 47%,white);
+  --rim-level:.40;
+  position:absolute;
+  inset:-1px;
+  pointer-events:none;
+  border-radius:inherit;
+  opacity:calc(var(--ve-glo-strength,.72) * var(--rim-level));
+  box-shadow:
+    0 0 5px color-mix(in srgb,var(--rim-a) 52%,transparent),
+    -4px 0 16px -3px color-mix(in srgb,var(--rim-a) 40%,transparent),
+    6px 1px 20px -5px color-mix(in srgb,var(--rim-b) 43%,transparent),
+    inset 0 0 11px -3px color-mix(in srgb,var(--rim-a) 28%,transparent);
+}
+@supports (mask-composite:exclude) {
+  .ve-editor-rim::after {
+    content:"";
+    position:absolute;
+    inset:0;
+    border-radius:inherit;
+    padding:1.5px;
+    background:linear-gradient(110deg,var(--rim-b),var(--rim-core) 17%,var(--rim-a) 37%,
+      color-mix(in srgb,var(--rim-a) 57%,transparent) 55%,var(--rim-b) 76%,var(--rim-core) 93%,var(--rim-a));
+    mask:linear-gradient(white 0 0) content-box,linear-gradient(white 0 0);
+    mask-composite:exclude;
+  }
+}
+html[data-ve-mode=light] .ve-editor-rim {
+  --rim-a:var(--ve-accent);
+  --rim-b:var(--ve-glow);
+  --rim-core:color-mix(in srgb,var(--rim-a) 80%,var(--base));
+}
+@media(hover:hover) {
+  :hover > .ve-editor-rim {--rim-level:.61}
+}
+:focus-within > .ve-editor-rim {--rim-level:1}
+@media(prefers-reduced-motion:no-preference) {
+  .ve-editor-rim:not([data-still]) {transition:opacity var(--ve-morph) var(--ve-ease)}
+}
+.ve-editor-rim[hidden],html[data-ve-glo=off] .ve-editor-rim,
+body:has(dialog[open]) #shell .ve-editor-rim {display:none}
+.ve-beam-rail {
+  position:absolute;inset:auto 12px -8px;height:15px;
+  overflow:hidden;pointer-events:none;
+  mask-image:linear-gradient(90deg,transparent,black 6% 94%,transparent);
+  opacity:calc(var(--ve-glo-strength,.72) * .74);
+}
+:focus-within > .ve-beam-rail {opacity:var(--ve-glo-strength,.72)}
+.ve-beam {
+  position:absolute;bottom:7px;left:0;width:31%;height:2px;
+  transform:translate3d(110%,0,0);
+  background:linear-gradient(90deg,transparent,var(--ve-glow) 28%,white 52%,var(--ice) 68%,transparent);
+}
+.ve-beam::before {
+  content:"";position:absolute;inset:-6px 0;
+  background:radial-gradient(ellipse closest-side,var(--ice),transparent);
+  opacity:.68;
+}
+html[data-ve-mode=light] .ve-beam {
+  background:linear-gradient(90deg,transparent,var(--ve-accent) 52%,transparent);
+}
+html[data-ve-theme] #shell:is(.is-home,.reviewing-terms,.on-board) :is(.ve-chat-glow,.ve-beam-rail),
+html[data-ve-theme] body:has(dialog[open]) #shell :is(.ve-chat-glow,.ve-beam-rail),
+html[data-ve-glo="off"] :is(.ve-chat-glow,.ve-beam-rail),
+:is(.ve-chat-glow,.ve-beam-rail)[hidden] {display:none}
+@media(prefers-reduced-motion:no-preference) {
+  html:not([data-ve-motion="reduced"]) :is(.ve-chat-glow,.ve-beam-rail):not([data-still]) {
+    transition:opacity var(--ve-panel) var(--ve-ease);
+  }
+  html:not([data-ve-motion="reduced"]) .ve-chat-glow:not([data-still]) .ve-pool-back {
+    animation:ve-tide-far calc(2.45 * var(--ve-pulse)) ease-in-out infinite alternate;
+  }
+  html:not([data-ve-motion="reduced"]) .ve-chat-glow:not([data-still]) .ve-pool-front {
+    animation:ve-tide-near calc(1.55 * var(--ve-pulse)) ease-in-out infinite alternate;
+  }
+  html:not([data-ve-motion="reduced"]) .ve-beam-rail:not([data-still]) .ve-beam {
+    animation:ve-edge-pass calc(1.42 * var(--ve-pulse)) linear infinite alternate;
+  }
+  @keyframes ve-tide-far {
+    from {transform:translate3d(-6%,0,0) scale(1.06,.74) skewY(.45deg)}
+    48% {transform:translate3d(.5%,0,0) scale(.96,1.15) skewY(-.12deg)}
+    to {transform:translate3d(7%,0,0) scale(1,.89) skewY(-.43deg)}
+  }
+  @keyframes ve-tide-near {
+    from {transform:translate3d(7%,0,0) scale(.98,1.17)}
+    57% {transform:translate3d(0,0,0) scale(1.03,.71)}
+    to {transform:translate3d(-6%,0,0) scale(1.06,1.25)}
+  }
+  @keyframes ve-edge-pass {
+    from {transform:translate3d(-41%,0,0)}
+    to {transform:translate3d(264%,0,0)}
+  }
+}
+@media(forced-colors:active),(prefers-reduced-transparency:reduce) {
+  .ve-chat-glow,.ve-beam-rail,.ve-editor-rim {display:none!important}
+}

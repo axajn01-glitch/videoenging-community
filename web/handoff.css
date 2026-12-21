@@ -1,0 +1,31 @@
+#desk[data-panel=handoff] {width:min(820px,96vw);max-height:94dvh;overflow:auto;padding:20px 24px;background:#181b20;color:#eff3f8}
+#desk[data-panel=handoff] :is(button,input) {font-size:13px}
+#desk[data-panel=handoff] :is(button,input):focus-visible {outline:2px solid #9ed2ff;outline-offset:3px}
+#desk[data-panel=handoff] [hidden] {display:none!important}
+#desk[data-panel=handoff] .hf-info {font-size:13px;line-height:1.65;color:#bac4d0;margin:7px 0;overflow-wrap:anywhere}
+#desk[data-panel=handoff] .hf-info[role=status] {color:#fac580}
+.hf-button {min-height:34px;padding:7px 11px;border:1px solid #45515d;border-radius:8px;color:#dfe8ef;background:#232932}
+.hf-button:disabled {opacity:.45;cursor:not-allowed}
+.hf-button:hover:not(:disabled),.hf-button[aria-pressed=true] {background:#1c3850;border-color:#91ccff;color:#d6edff}
+.hf-modes,.hf-bar,.hf-tools,.hf-footer,.hf-confirm {display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:9px 0}
+.hf-confirm p {width:100%}
+.hf-modes button {flex:1 0 94px}
+.hf-primary {background:#a7dcff;color:#122331}
+.hf-view {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.hf-view p {grid-column:1/-1}
+.hf-view figure {margin:0;overflow:hidden;border-radius:9px;background:#0a0c0f}
+.hf-view img {display:block;object-fit:contain;width:100%;height:clamp(130px,27dvh,310px)}
+.hf-view figcaption {font-size:12px;background:#212730;padding:8px;text-align:center;color:#dce6ed}
+.hf-bar input[type=range] {flex:1;min-width:110px;accent-color:#9ed2ff}
+.hf-bar output {min-width:3ch;font-variant-numeric:tabular-nums}
+.hf-options input[type=text] {display:block;width:100%;padding:10px;border:1px solid #45515d;background:#11171b;color:inherit;border-radius:8px}
+.hf-options label {display:flex;gap:7px;align-items:center;font-size:13px;margin:12px 0;color:#ffd397}
+.hf-notes button {margin:3px 8px 3px 0}
+.hf-footer,.hf-confirm {justify-content:flex-end;border-top:1px solid #ffffff1c;padding-top:12px}
+.hf-tools .hf-button {color:#9ed2ff;background:transparent}
+@media (max-width:520px) {
+  #desk[data-panel=handoff] {padding:13px}
+  .hf-modes button {flex-basis:42%}
+  .hf-bar input[type=range] {flex-basis:65%;order:-1}
+  .hf-bar output {order:-1}
+}
