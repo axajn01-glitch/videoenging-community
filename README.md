@@ -2,9 +2,9 @@
 
 Windows 本地 AI 视频引擎。用中文构思分镜、生成首帧与视频、处理声音和剪辑，也能单独重拍一个镜头并恢复旧项目。
 
-## 1.6.6-rc.23 · Windows 公开体验版
+## 1.6.6-rc.23 · direct.11 · Windows 预发布版
 
-Windows 体验版与本次源码均为 rc.23。[下载 Windows x64 安装包](https://github.com/axajn01-glitch/videoenging-community/releases/download/v1.6.6-rc.23/videoenging-1.6.6-rc.23-direct.7-windows-x64.zip) · [新电脑安装指南](installer/INSTALL.md)
+**[下载 Windows x64 安装包（ZIP，4.66 MB）](https://github.com/axajn01-glitch/videoenging-community/releases/download/v1.6.6-rc.23-direct.11/videoenging-1.6.6-rc.23-direct.11-windows-x64.zip)** · [新电脑安装指南](https://github.com/axajn01-glitch/videoenging-community/blob/v1.6.6-rc.23-direct.11/installer/INSTALL.md) · [对应源码](https://github.com/axajn01-glitch/videoenging-community/tree/v1.6.6-rc.23-direct.11)
 
 **卸载**　从 Windows「设置 → 应用 → 已安装的应用」选择「videoenging 测试版」卸载，或在开始菜单打开「卸载 videoenging 测试版」。默认保留项目、成片、模型和运行组件。
 
@@ -21,15 +21,17 @@ Windows 体验版与本次源码均为 rc.23。[下载 Windows x64 安装包](ht
 
 ## 新电脑安装
 
-**[下载 Windows x64 体验版（ZIP）](https://github.com/axajn01-glitch/videoenging-community/releases/download/v1.6.6-rc.23/videoenging-1.6.6-rc.23-direct.7-windows-x64.zip)**　·　[版本说明与 SHA-256](https://github.com/axajn01-glitch/videoenging-community/releases/tag/v1.6.6-rc.23)　·　[安装指南](installer/INSTALL.md)
+**[下载 direct.11 Windows x64 安装包（ZIP）](https://github.com/axajn01-glitch/videoenging-community/releases/download/v1.6.6-rc.23-direct.11/videoenging-1.6.6-rc.23-direct.11-windows-x64.zip)** · [版本说明](https://github.com/axajn01-glitch/videoenging-community/releases/tag/v1.6.6-rc.23-direct.11) · [SHA-256 校验表](https://github.com/axajn01-glitch/videoenging-community/releases/download/v1.6.6-rc.23-direct.11/SHA256-DIRECT.txt) · [安装指南](https://github.com/axajn01-glitch/videoenging-community/blob/v1.6.6-rc.23-direct.11/installer/INSTALL.md)
 
-`1.6.6-rc.23 · direct.7` 是预发布版。完整解压 ZIP，在 `VIDEOENGINE-Windows-x64` 中双击 `Setup.exe`。已有正式安装可继续使用原入口。请勿用源码包代替安装包。
+**首次安装**　完整解压 ZIP，在 `VIDEOENGINE-Windows-x64` 中双击 `Setup.exe`。选择安装位置，核对地区和许可，确认后开始安装。安装器会按需联网下载缺少的组件和模型。自检通过后点击「启动软件」。
+
+**之前装到一半，不用删除旧文件。** 关闭旧安装器，从本页下载 direct.11，解压到新文件夹。运行新版 `Setup.exe` 时选回原安装位置，保持「仅从上游下载缺项」未勾选。安装器会检查已有文件和下载断点，只复用能通过校验的内容。已有正式版可照常从原入口启动。
 
 建议 Windows 11 x64、16 GB 内存、8 GB NVIDIA 显卡。首次安装会先复用校验通过的本地文件，缺项经确认后联网获取。建议预留至少 100 GiB，另留创作空间。请先核对[使用范围与组件权利](installer/THIRD_PARTY.md#report)。仅适用于许可允许的地区和用途。公开版未在全新电脑上复验从联网安装到生成的完整流程。
 
 **开源范围**　自有代码按 [MIT](LICENSE) 许可，第三方文件按[各自许可](installer/THIRD_PARTY.md)提供。仓库不提供 13 项生产权重、完整运行环境和私人项目。模型须自行合法取得，不能确认 W006 或 W007 权利时停止对应安装。已有安装无需重装。
 
-[安装与本地使用](installer/INSTALL.md) · [许可清单](installer/licenses/DELIVERY/README.md) · [验证范围](docs/management/STATUS.md#next) · [问题反馈](https://github.com/axajn01-glitch/videoenging-community/issues/new)
+[安装与本地使用](https://github.com/axajn01-glitch/videoenging-community/blob/v1.6.6-rc.23-direct.11/installer/INSTALL.md) · [许可清单](installer/licenses/DELIVERY/README.md) · [安装验证范围](https://github.com/axajn01-glitch/videoenging-community/blob/v1.6.6-rc.23-direct.11/docs/management/STATUS.md#rc23-direct11) · [问题反馈](https://github.com/axajn01-glitch/videoenging-community/issues/new)
 
 ## 使用前请读
 
@@ -51,9 +53,9 @@ Windows 体验版与本次源码均为 rc.23。[下载 Windows x64 安装包](ht
 
 本文件定义产品与验收条件。工作依赖见[工作步骤](工作步骤.md)，各版本结论及当前任务只在[验收状态表](docs/management/STATUS.md)维护。[管理索引](docs/management/README_MANAGEMENT.md) · [决策记录](docs/management/DECISIONS.md) · [证据索引](docs/management/KNOWLEDGE_INDEX.md)
 
-**Windows x64 · 1.6.6-rc.23 · 直取介质 direct.7 公开体验版**　发布辅助属于正式产品范围。导出后可在本地整理所选影片、封面和标题，准备文案并核对影片规格。用户点击官方入口后，才会打开抖音网页。已有安装请继续使用开始菜单中的 VIDEOENGINE，无须重装。
+**Windows x64 · 1.6.6-rc.23 · 直取介质 direct.11 预发布版**　发布辅助属于正式产品范围。导出后可在本地整理所选影片、封面和标题，准备文案并核对影片规格。用户点击官方入口后，才会打开抖音网页。已有安装请继续使用开始菜单中的 VIDEOENGINE，无须重装。
 
-新装请核对 [直取版安装指南](installer/INSTALL.md) 和 [组件清单](installer/licenses/DELIVERY/README.md)。安装程序只在本地使用已有合格原件或经同意按锁定版本从上游取得运行组件。原私有分卷不得随新包公开。
+新装请核对 [直取版安装指南](https://github.com/axajn01-glitch/videoenging-community/blob/v1.6.6-rc.23-direct.11/installer/INSTALL.md) 和 [组件清单](installer/licenses/DELIVERY/README.md)。安装程序只在本地使用已有合格原件或经同意按锁定版本从上游取得运行组件。原私有分卷不得随新包公开。
 
 同一候选介质提供两种硬件配置。8 GB 主线沿用 v1.6.4 的 A1–A7 与画质条件。日用入口使用 stable 通道，候选安装包使用 preview 通道。请在[独立仓库](https://github.com/axajn01-glitch/videoenging-community)按提交核对源码，实际接管与公开发行状态见[验收状态表](docs/management/STATUS.md#next)。
 
@@ -73,8 +75,8 @@ videoenging 是面向普通创作者的免费开源本地视频引擎。用户�
 
 - **安装版**　解压匹配的完整介质，双击 `Setup.exe`。安装前确认硬件、许可、下载量和空间。自检后从该安装的工作台查看新生成的短片。新旧安装并存时，先核对入口、`active.json`、实际服务和安装回执，避免旧标签页把任务交给另一版本。
 - **8 GB 主线**　使用标准配置。首次安装需通过真实自检。安装版与开发工作区、测试通道分开管理。
-- **6 GB 兼容**　RTX 3060 Laptop 6 GB 保留驱动 546.30，安装器按硬件选用 `compat6-cu128`，部署后执行兼容探针。候选整合了原 07-B 的注意力修复。异机已证范围为补丁辅助安装、红球自检和蓝球单镜短试拍。普通时长和多镜仍待验证。[配置说明](installer/INSTALL.md#07b-gpu)
-- **中国大陆网络接续**　当前候选内置与模型表绑定的分段校验、国内源测速、切源和续传。上游限定选项会关闭镜像与本地复用。外部 07-C.2 只用于指纹匹配的历史 07、07 修订版和 07-B。[接续说明](installer/INSTALL.md#07-c)
+- **6 GB 兼容**　RTX 3060 Laptop 6 GB 保留驱动 546.30，安装器按硬件选用 `compat6-cu128`，部署后执行兼容探针。候选整合了原 07-B 的注意力修复。异机已证范围为补丁辅助安装、红球自检和蓝球单镜短试拍。普通时长和多镜仍待验证。[配置说明](https://github.com/axajn01-glitch/videoenging-community/blob/v1.6.6-rc.23-direct.11/installer/INSTALL.md#07b-gpu)
+- **中国大陆网络接续**　当前候选内置与模型表绑定的分段校验、国内源测速、切源和续传。上游限定选项会关闭镜像与本地复用。外部 07-C.2 只用于指纹匹配的历史 07、07 修订版和 07-B。[接续说明](https://github.com/axajn01-glitch/videoenging-community/blob/v1.6.6-rc.23-direct.11/installer/INSTALL.md#07-c)
 - **资源**　[锁定清单](installer/models.json)中 13 项共 70,776,463,775 字节（65.92 GiB），另计运行组件及 [FFmpeg](installer/ffmpeg-upstream.json)。优先复用已核验文件，补齐缺失数据后校验完整 SHA-256。下载源或分卷方式不改变模型和创作规格。
 
 ### 在本机打开创作工作台
