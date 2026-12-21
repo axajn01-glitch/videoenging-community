@@ -1,11 +1,15 @@
-# videoenging 1.6.6-rc.1 · Windows x64 安装与使用
+# videoenging 1.6.6-rc.23 · Windows x64 安装与使用
 
 这是 Windows 公开体验版。已有正式安装时，继续从原入口使用。无需为观看旧片、接续项目、补充验收记录或尝试另一种显存配置重新安装。当前验收范围见同版源码中的 docs/management/STATUS.md。
 
-## 安装公开体验版 direct.6
+## 安装公开体验版 direct.7
 
-1. 在[版本页](https://github.com/axajn01-glitch/videoenging-community/releases/tag/v1.6.6-rc.1)下载 [Windows x64 安装包](https://github.com/axajn01-glitch/videoenging-community/releases/download/v1.6.6-rc.1/videoenging-1.6.6-rc.1-direct.6-windows-x64.zip) 和 `SHA256-DIRECT.txt`。GitHub 自动生成的 Source code 是源码，不含安装程序。
-2. 在下载目录打开 PowerShell，执行 `Get-FileHash -Algorithm SHA256 .\videoenging-1.6.6-rc.1-direct.6-windows-x64.zip`。与版本页及校验表中的同名条目比较，摘要不符时停止。
+新电脑建议使用 Windows 11 x64、16 GB 内存和独立显存 8 GB 的 NVIDIA 显卡，另留至少 100 GiB 可用空间及创作空间。安装前检查驱动、系统 tar.exe 及 [Microsoft VC++ v14 x64](https://learn.microsoft.com/zh-cn/cpp/windows/latest-supported-vc-redist) 14.44.35211.0 或更高版本。已有更新版本无需降级。RTX 3060 Laptop 6 GB 只验证过短试拍，详见下方兼容说明。
+
+首次打开安装器后，选择当前用户可写的独立目录。点击「安装并自检」后，安装器会核对硬件和已有文件，按确认的来源获取缺项并生成自检片。保留网络连接，若中断请从原路径继续。成功后从「VIDEOENGINE 测试版」进入，查看「本地运行」的版本并播放「安装自检」。
+
+1. 在[版本页](https://github.com/axajn01-glitch/videoenging-community/releases/tag/v1.6.6-rc.23)下载 [Windows x64 安装包](https://github.com/axajn01-glitch/videoenging-community/releases/download/v1.6.6-rc.23/videoenging-1.6.6-rc.23-direct.7-windows-x64.zip) 和 `SHA256-DIRECT.txt`。GitHub 自动生成的 Source code 是源码，不含安装程序。
+2. 在下载目录打开 PowerShell，执行 `Get-FileHash -Algorithm SHA256 .\videoenging-1.6.6-rc.23-direct.7-windows-x64.zip`。与版本页及校验表中的同名条目比较，摘要不符时停止。
 3. 完整解压到单独的可写短路径，进入 `VIDEOENGINE-Windows-x64`，双击 `Setup.exe`，保留同目录文件。阅读协议并确认地区和使用权后再点击「安装并自检」。预览版不接管正式入口。
 
 首次准备建议预留至少 100 GiB，另留创作空间。模型和运行组件不在这个小型 ZIP 内。首次缺少组件时需要联网，准备完成后可离线创作。
@@ -37,7 +41,7 @@
 ## 选择文件
 
 - **现有安装**　继续使用开始菜单的「VIDEOENGINE」。日用入口有独立的版本登记与回退工具。不要将测试版解压到正式安装目录。需要回退时先等制作结束，使用与该次升级配套的回退工具，保留原工作区和仍在共享的安装槽。
-- **新电脑**　使用 videoenging-1.6.6-rc.1-direct.6-windows-x64.zip 和同版 SHA256-DIRECT.txt。核对 SHA-256，解压到单独的短路径，双击 Setup.exe。不要混入旧分卷、旧补丁或另一版应用。预览安装不会接管正式入口。
+- **新电脑**　使用 videoenging-1.6.6-rc.23-direct.7-windows-x64.zip 和同版 SHA256-DIRECT.txt。核对 SHA-256，解压到单独的短路径，双击 Setup.exe。不要混入旧分卷、旧补丁或另一版应用。预览安装不会接管正式入口。
 - 首次准备建议留 100 GiB 以上及创作空间，以安装器的容量检查为准。Windows x64 需要系统自带 tar.exe 及通过微软签名验证的 [VC++ v14 x64](https://learn.microsoft.com/zh-cn/cpp/windows/latest-supported-vc-redist) 14.44.35211.0 或以上版本。保留新版系统运行库。新电脑需要能访问官方上游。下载中断可在原目录重新检查，未确认的来源或摘要不匹配时停止安装。
 - 先查阅 [联网与许可说明](licenses/DIRECT.txt) 和 [各组件的版权及源码条件](licenses/DELIVERY/README.md)。模型与 FFmpeg 独立获取，主模型、驱动和制作规格不变。直取版不含第三方运行整包。原用户合法持有的匹配归档仅供本机复用。无须查找或分享旧包。
 - 当前已进行离线文件对照、安装器分支及中断恢复验证。由于未重新下载和部署完整环境，新机从互联网首次安装到成片的全流程仍待验证。
@@ -77,6 +81,8 @@ Windows x64，16 GB 级系统内存。安装前保存工作，退出占用独显
 
 遇到旧网页版本不符，请先保留输入，使用提示的指定版本重新打开并核对项目。原盘不可用时先恢复原目录。数据库异常可在恢复页选择校验过的恢复点并还原到新位置，保留原件。遇到数据格式高于旧程序时，使用兼容版本或升级前的恢复点，勿强行写入。
 
-卸载前先保存工作并退出服务。从安装介质中的 `tools/uninstall` 双击 `Uninstall-VIDEOENGINE.cmd`，选择含 `versions` 的安装根目录，核对清单。只清旧版时保留活动槽、未完成和无法确认的目录。全部卸载会移除所选程序及其模型路径。若还要续传，先保留该槽。请保留项目、成片、恢复点和回执。
+卸载前先保存工作并退出工作台。从 Windows「设置 → 应用 → 已安装的应用」选择「videoenging 测试版」卸载，或在开始菜单打开「卸载 videoenging 测试版」。默认保留项目、成片、模型和运行组件。核对安装路径和版本后再确认。只有勾选移除模型与运行组件并再次确认，才会清理所选安装的相应文件。不会主动删除工作区和恢复点。
+
+如系统未登记卸载入口，双击解压目录中的 `tools/uninstall/Uninstall-VIDEOENGINE.cmd`，选择含 `versions` 的安装根目录。只清旧版时保留当前版本、未完成和无法确认的目录。遇到共享依赖或版本不符，请保留原目录并核对安装记录。
 
 构建方法见 `installer/BUILD.md`，模型、运行组件来源和许可见 `installer/THIRD_PARTY.md`、`installer/licenses` 与运行清单。

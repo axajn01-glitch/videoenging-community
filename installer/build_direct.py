@@ -1,4 +1,4 @@
-"""Build a preview from pinned A1 or direct.5 media and a clean source commit, offline."""
+"""Build a preview from pinned rc.1 direct.6 media and a clean source commit, offline."""
 import argparse
 from pathlib import Path
 import json
@@ -12,12 +12,11 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'installer'))
 import build_release as base
 sys.path.insert(0,str(ROOT/'tools'))
-from verify_delivery import (DIRECT5_SHA, DIRECT_FILES, LOCAL, MAX_ARCHIVE, NEW_APPLICATION, NOTICES,
+from verify_delivery import (DIRECT6_SHA, DIRECT_FILES, LOCAL, MAX_ARCHIVE, NEW_APPLICATION, NOTICES,
                              PINS, REVIEWED_EDITS,
                              REVISION, SETUP_SHA, TEXT, VERSION, guide, read_small, review_source, verify, verify_assets)
 
 PREFIX='VIDEOENGINE-Windows-x64/'
-APP='efed25940b1358e1615c8a374155035676cc1d57a9aa8061656d4232af4b4cbb'
 INVENTORY='installer/runtime-inventory.json'
 INVENTORY_SHA='473aff5e8150c6337112cfb59ac6a31132cd06baa2eebe84d3818afb47c4d20e'
 STEM=f'videoenging-{VERSION}-{REVISION}-windows-x64'
@@ -27,11 +26,33 @@ BOOT=base.LICENSE_FILES | set(base.BOOT_FILES) | DIRECT | EXTRA | {'installer/bu
 TESTS={'installer/tests/'+f for f in ('test_direct_runtime.py','test_wheel_source.py','check_wheel_records.py','test_origins.py')}
 ADDED=TESTS | NEW_APPLICATION | {'tests/step7_direct.ps1','installer/build_direct.py','tools/verify_delivery.py',
                'videoengine/publishing.py','web/favicon.svg'}
-EDITABLE={'README.md','工作步骤.md','installer/INSTALL.md','installer/THIRD_PARTY.md','installer/BUILD.md','installer/setup-core.ps1','installer/preflight.ps1',
-          'installer/setup-ui.ps1','tools/uninstall/Uninstall-VIDEOENGINE.ps1','installer/open.ps1','installer/channels.ps1',
-          'web/app.js','web/index.html','web/styles.css','videoengine/app.py','videoengine/media.py','videoengine/h3.py',
-          'videoengine/frames.py','videoengine/planner.py','tests/step7_preflight.ps1'}
-MAINTENANCE=REVIEWED_EDITS
+MAINTENANCE={
+    "README.md",
+    "installer/BUILD.md",
+    "installer/INSTALL.md",
+    "installer/THIRD_PARTY.md",
+    "installer/build_direct.py",
+    "installer/build_release.py",
+    "installer/licenses/DELIVERY/COMPONENTS.csv",
+    "installer/licenses/DELIVERY/README.md",
+    "installer/licenses/DELIVERY/SHA256.txt",
+    "installer/setup-core.ps1",
+    "installer/setup-ui.ps1",
+    "tools/uninstall/Uninstall-VIDEOENGINE.ps1",
+    "tools/verify_delivery.py",
+    "videoengine/app.py",
+    "videoengine/editing.py",
+    "videoengine/media.py",
+    "videoengine/memory.py",
+    "videoengine/planner.py",
+    "videoengine/publishing.py",
+    "videoengine/recovery.py",
+    "web/app.js",
+    "web/favicon.svg",
+    "web/index.html",
+    "web/styles.css",
+    "工作步骤.md",
+}
 
 
 def git(*a):
@@ -115,17 +136,26 @@ def source_archive(commit):
 
 
 def previous_media(media,notices,from_direct):
-    if from_direct:
-        check(media.stat().st_size==4168690,'Unexpected direct.5 size')
-        raw=read_small(media)
-        check(sha(raw)==DIRECT5_SHA,'Use the pinned direct.5 Windows ZIP')
-        verify(raw,read_small(notices))
-        files=unpack(raw)
-        return unpack(files[PREFIX+'app.zip']),files[PREFIX+'Setup.exe'],MAINTENANCE
-    original=read_small(media/'app.zip')
-    exe=read_small(media/'Setup.exe')
-    check(sha(original)==APP and sha(exe)==SETUP_SHA,'Use the verified A1 application and launcher')
-    return unpack(original),exe,EDITABLE
+    check(from_direct and media.stat().st_size==4187960,'Unexpected direct.6 size')
+    raw=read_small(media)
+    check(sha(raw)==DIRECT6_SHA,'Use the pinned direct.6 Windows ZIP')
+    files=unpack(raw)
+    check(sha(files[PREFIX+'Setup.exe'])==SETUP_SHA,'Previous launcher mismatch')
+    return unpack(files[PREFIX+'app.zip']),files[PREFIX+'Setup.exe'],MAINTENANCE
+
+
+def update_notices(previous):
+    """Update only our application metadata and index in the pinned public notice archive."""
+    from verify_delivery import NOTICES_SHA
+    check(sha(previous)=='0c781fe241c773c181f114f4f526a46a8721c3b200071af9f869355df23b1735',
+          'Use the rc.1 notices archive')
+    files=unpack(previous)
+    for key in ('README.md','COMPONENTS.csv'):
+        files[key]=files[key].replace(b'1.6.6-rc.1',VERSION.encode())
+    files['SHA256.txt']=''.join(f'{sha(files[k])}  {k}\n' for k in sorted(files) if k!='SHA256.txt').encode()
+    raw=archive(files)
+    check(sha(raw)==NOTICES_SHA,'Rebuilt notice archive mismatch')
+    return raw
 
 
 def build(media,notices,commit,*,from_direct=False):
@@ -155,10 +185,10 @@ def build(media,notices,commit,*,from_direct=False):
            for role,name,fmt,size in [('app','app.zip','zip',sum(map(len,app.values()))),
                                      ('runtime','runtime-plan.json','direct-v1',lock['archive']['expanded_bytes'])]]
     spec=dict(schema=1,version=VERSION,delivery_revision=REVISION,channel='preview',
-              packages=packs,source_commit=commit,notices_sha256=sha(read_small(notices)))
+              packages=packs,source_commit=commit,notices_sha256=sha(notices))
     outer['manifest.json']=encoded(spec)
     raw=archive(outer,PREFIX)
-    result=verify(raw,read_small(notices))
+    result=verify(raw,notices)
     result.update(manifest_sha256=sha(outer['manifest.json']),bytes=len(raw),packages=packs)
     return raw,result
 
@@ -166,7 +196,7 @@ def build(media,notices,commit,*,from_direct=False):
 def release_assets(blob,proof,notices):
     commit=proof['source_commit']
     data={STEM+'.zip':blob,STEM.removesuffix('windows-x64')+'source.zip':source_archive(commit),
-          'DIRECT-INSTALL.md':guide(proof),NOTICES:read_small(notices)}
+          'DIRECT-INSTALL.md':guide(proof),NOTICES:notices}
     check(sha(data[NOTICES])==proof['notices_sha256'],'Notices changed during build')
     data['SHA256-DIRECT.txt']=''.join(f'{sha(data[k])}  {k}\n' for k in sorted(data)).encode()
     return data
@@ -174,18 +204,17 @@ def release_assets(blob,proof,notices):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
-    inputs=parser.add_mutually_exclusive_group(required=True)
-    inputs.add_argument('--a1',type=Path)
-    inputs.add_argument('--from-direct',type=Path,help='Pinned direct.5 Windows ZIP')
+    parser.add_argument('--from-direct',type=Path,required=True,help='Pinned rc.1 direct.6 Windows ZIP')
     parser.add_argument('--assets',action='store_true',help='Emit and verify the five review assets')
     parser.add_argument('--notices',type=Path,required=True)
     parser.add_argument('--output',type=Path,required=True)
     parser.add_argument('--source-commit',required=True)
     a=parser.parse_args()
-    blob,result=build(a.a1 or a.from_direct,a.notices,a.source_commit,from_direct=bool(a.from_direct))
+    notices=update_notices(read_small(a.notices))
+    blob,result=build(a.from_direct,notices,a.source_commit,from_direct=True)
     if a.assets:
         check(not a.output.exists() or not any(a.output.iterdir()),'Choose an empty output directory')
-    outputs=release_assets(blob,result,a.notices) if a.assets else {STEM+'.zip':blob}
+    outputs=release_assets(blob,result,notices) if a.assets else {STEM+'.zip':blob}
     a.output.mkdir(parents=True,exist_ok=True)
     for name,content in outputs.items():
         with (a.output/name).open('xb') as out:

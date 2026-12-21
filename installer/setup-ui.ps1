@@ -135,6 +135,13 @@ function Update-VEWorker {
             $u.Result=Read-VEJson $resultPath
             $u.State.Text='自检片已生成。正在打开本地聊天工作台。'
             $u.Log.Text="安装收据  $($u.Result.Receipt)" + [Environment]::NewLine + "自检片  $($u.Result.SelfCheck)" + [Environment]::NewLine + '下次可从开始菜单打开 VIDEOENGINE。'
+            if ($u.Result.PSObject.Properties['UninstallAvailable']) {
+                if ($u.Result.UninstallAvailable) {
+                    $u.Log.Text += [Environment]::NewLine + '如需卸载，在 Windows「已安装的应用」中选择「videoenging 测试版」。'
+                } else {
+                    $u.Log.Text += [Environment]::NewLine + '请保留安装包，卸载入口在 tools\uninstall 文件夹中。'
+                }
+            }
             $u.Consent.Enabled=$false
             $u.Browse.Enabled=$false
             $u.Upstream.Enabled=$false

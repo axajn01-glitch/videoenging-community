@@ -1,10 +1,10 @@
-# videoenging 1.6.6-rc.1 Windows 安装包 · 第三方软件与模型
+# videoenging 1.6.6-rc.23 Windows 安装包 · 第三方软件与模型
 
-**direct.6 的交付范围**　[组件表](licenses/DELIVERY/COMPONENTS.csv)的 312 行中，A001–A006 列出实际交付的程序和资源。其余 306 行记录外部依赖、模型与历史运行环境各层级的来源和限制。安装介质和源码均不附带 13 项生产权重、完整运行包、旧分卷、用户数据、第三方 DLL 或 FFmpeg 程序。本地发布辅助没有引入平台 SDK。安装前阅读[联网说明](licenses/DIRECT.txt)、[Python 组件来源](direct/WHEELS.md)、[其余来源](direct/ORIGINS.md)及下文的模型使用条件。
+**direct.7 的交付范围**　[组件表](licenses/DELIVERY/COMPONENTS.csv)的 312 行中，A001–A006 列出实际交付的程序和资源。其余 306 行记录外部依赖、模型与历史运行环境各层级的来源和限制。安装介质和源码均不附带 13 项生产权重、完整运行包、旧分卷、用户数据、第三方 DLL 或 FFmpeg 程序。本地发布辅助没有引入平台 SDK。安装前阅读[联网说明](licenses/DIRECT.txt)、[Python 组件来源](direct/WHEELS.md)、[其余来源](direct/ORIGINS.md)及下文的模型使用条件。
 
 项目原创工作台、安装器及构建脚本采用 [MIT](../LICENSE)。安装介质中只有本项目的 `Setup.exe` 是独立可执行文件，其源码位于 `app.zip` 和同版源码包中的 `installer/SetupLauncher.cs`。安装程序调用 Windows 系统环境。`app.zip` 内的 `installer/runtime-inventory.json` 仅用于核对运行环境。下表中的 `third_party` 文件可在解压应用或源码后查阅。
 
-**声明附件**　保留[许可索引](licenses/DELIVERY/README.md)、[版权声明](licenses/NOTICE)和同版 `videoenging-1.6.6-rc.1-notices.zip`。附件内 `NOTICES.csv` 的 226 条记录对应 174 份去重文本，`NATIVE.csv` 的 430 项为历史原生库、字体等文件的核对记录。附件只提供文本与清单。核对 [SHA256.txt](licenses/DELIVERY/SHA256.txt) 及附件内部摘要，另以发行校验表核对整包。任何差量交付都应保留声明和完整包的校验依据。
+**声明附件**　保留[许可索引](licenses/DELIVERY/README.md)、[版权声明](licenses/NOTICE)和同版 `videoenging-1.6.6-rc.23-notices.zip`。附件内 `NOTICES.csv` 的 226 条记录对应 174 份去重文本，`NATIVE.csv` 的 430 项为历史原生库、字体等文件的核对记录。附件只提供文本与清单。核对 [SHA256.txt](licenses/DELIVERY/SHA256.txt) 及附件内部摘要，另以发行校验表核对整包。任何差量交付都应保留声明和完整包的校验依据。
 
 ## 随应用提供的内容
 

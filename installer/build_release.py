@@ -38,7 +38,7 @@ BOOT_FILES = (
     "README.md", "工作步骤.md", "installer/BUILD.md", "installer/INSTALL.md",
     "installer/setup.ps1", "installer/setup-core.ps1", "installer/setup-ui.ps1",
     "installer/open.ps1", "installer/channels.ps1", "installer/environment.ps1", "installer/preflight.ps1", "installer/models.json",
-    "installer/ffmpeg-upstream.json",
+    "installer/ffmpeg-upstream.json", "installer/uninstall-entry.ps1",
     "tools/uninstall/Uninstall-VIDEOENGINE.cmd", "tools/uninstall/Uninstall-VIDEOENGINE.ps1",
 )
 APP_FILES = (

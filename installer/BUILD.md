@@ -1,33 +1,22 @@
-# 构建 videoenging 1.6.6-rc.1 · Windows x64
+# 构建 videoenging 1.6.6-rc.23 · Windows x64
 
-## 从已验证的 direct.5 构建 direct.6 预览介质
+## 从 rc.1 公开预览包构建 direct.7
 
-本次保留应用版本与启动器，增加本机协议确认、地域限制、风险提示、投稿前核对与举报说明。介质修订号单独递增。已有的 direct.5、正式入口与工作区保持原样。以下命令使用本地 Git、Python 3.11 或更新版本，不调用安装程序、联网下载或执行推理。
-
-使用已审查的干净提交。输入为已有的 direct.5 Windows ZIP 和对应许可附件，保留两者原件。基线提交为 `fcad0548c2ab8906bfc44158524b24478190966b`，Windows ZIP SHA-256 为 `f46e1d01a35bf761aa8324957e77ff8fcfcbaa9eb2ac40d58d00a0a1cd8140e1`。示例中 `$previous` 指向输入目录，`$out` 位于获准的构建目录。请按实际路径调整，输出目录须为空。
+使用本版本的干净 Git 检出、Python 3.11 或更高版本和 Git。先从 [rc.1 发布页](https://github.com/axajn01-glitch/videoenging-community/releases/tag/v1.6.6-rc.1) 取得原版 Windows ZIP 和 notices ZIP，按旧校验表确认后放入 $previous。保留旧文件。$out 须为空或尚不存在。构建过程离线完成，不执行安装、不下载生产模型。
 
 ```powershell
 $commit = git rev-parse --verify HEAD
-if ($LASTEXITCODE -ne 0) { throw '缺少来源提交。' }
-$previous = '.\.videoengine\release-rc\direct.5'
-$package = Join-Path $previous 'videoenging-1.6.6-rc.1-direct.5-windows-x64.zip'
+$previous = '.\.videoengine\release-rc\direct.6'
+$out = Join-Path '.\.videoengine\release-rc' "direct.7-$commit"
+$package = Join-Path $previous 'videoenging-1.6.6-rc.1-direct.6-windows-x64.zip'
 $notices = Join-Path $previous 'videoenging-1.6.6-rc.1-notices.zip'
-$out = Join-Path '.\.videoengine\release-rc' "direct.6-$commit"
-python -I -B -X utf8 installer/build_direct.py --source-commit $commit --from-direct $package --notices $notices --assets --output $out
-if ($LASTEXITCODE -ne 0) { throw '构建未通过，保留原介质。' }
-python -I -B -X utf8 tools/verify_delivery.py --assets $out --source-commit $commit
-if ($LASTEXITCODE -ne 0) { throw '附件回读失败，停止交付。' }
+python -IBX utf8 installer/build_direct.py --source-commit $commit --from-direct $package --notices $notices --assets --output $out
+if ($LASTEXITCODE -ne 0) { throw '构建未通过。' }
+python -IBX utf8 tools/verify_delivery.py --assets $out --source-commit $commit
+if ($LASTEXITCODE -ne 0) { throw '附件回读失败。' }
 ```
 
-**基线与增量。** 构建器先核对旧介质的完整 SHA-256、预览清单、启动程序、应用、取得计划、组件锁及许可，再对照所选提交逐文件检查。外层仍为 55 个文件。应用在 direct.5 原 142 个文件上仅增加 `videoengine/terms.py` 和 `videoengine/safety.py` 两个模块。逐字节核对原取得计划、模型锁与双协议。不得夹带新增权重或运行包。旧版 A1 的已核验目录仍可通过 `--a1 <目录>` 替代 `--from-direct <ZIP>`。两条路线都只读小型介质，不读取模型或完整运行包。
-
-**审核变化。** `tools/verify_delivery.py` 的 `REVIEWED_EDITS` 列出可修改文件，`NEW_APPLICATION` 列出新增应用模块，`NEW_SOURCE` 列出这些模块及对应测试。保留其余原件的路径和内容指纹。即使已提交，未审查的笔记、脚本和其他附件也会被拒绝。后续迭代以已核验的上一版介质和源码为输入，用 `fingerprint` 按新批准的可变集合计算基线指纹，逐项审核新增、改名和删除。不可用待发布树自身的摘要自动替换旧基线。不要绕过用户目录、密钥、锁定摘要或 Git 对照检查。
-
-**附件与来源。** `--assets` 生成 Windows ZIP、源码 ZIP、原许可 ZIP、`DIRECT-INSTALL.md` 和 `SHA256-DIRECT.txt`。源码包按提交树逐项核对普通文件与 Git 对象，包含维护工具与测试，不采集工作区内的未跟踪文件。打包前仍须检查提交内的资料已脱敏。应用包只取审定的成员。未传 `--assets` 时只生成 Windows ZIP，可用 `python -I -B -X utf8 tools/verify_delivery.py <Windows ZIP> <许可 ZIP>` 核验。
-
-**交付边界。** 五件目录单独校验。另行制作的差量和差量校验表放在该目录之外，按[工作步骤](../工作步骤.md#maintenance)验证复原结果。校验器检查 ZIP 结构、许可原文与引用、安装许可确认、工作台提示与投稿确认的必要字段、应用清单、源码及安装指南。它不代替界面可见性、实际用户授权或相应设备验证。旧 direct.3、direct.4 和 direct.5 五件可用 `--assets <原目录>` 只读核对，历史摘要表也必须与已确认的原件相符。
-
-**候选交付。** 核对 `manifest.json` 的 preview 通道、介质修订、`source_commit` 和 `runtime-plan.json`。在 GitHub 的独立候选草稿中按原名附上五件，远端回读后比较原始记录中的 `index_sha256`、各附件摘要及目标提交。核验命令附带 `--source-commit` 时交叉检查当前 HEAD 的所有文件与源码 ZIP。省略时仅检查五件间的一致性及锁定摘要。只有内容与部署影响匹配时才沿用原验收，实机与真人范围见[验收方法](../docs/management/QUALITY.md)。`installer/entry/daily.py` 仅接受原始 A1 应用，普通预览介质不能借此接管正式入口。合并和公开发布由用户决定。
+旧包 SHA-256 为 36723cdd5a7d8526bc78297e70040c6a206d2ae0ff7b7bbb78a04f0c22ae394e。沿用已锁定的启动器、运行组件取得计划和库存。更新许可附件的自有程序版本及校验索引，第三方原文不变。构建器只从已提交的源码读取应用内容。交付时另行确认 SHA256-DIRECT.txt、分支和标签，保留公开预览标记。首次安装与硬件验证范围见 [安装指南](INSTALL.md)。
 
 ## 历史私有整包复现方法
 
@@ -76,3 +65,7 @@ if ($LASTEXITCODE -ne 0) { throw '分卷构建或回读校验失败。' }
 `verified.json` 记录实际清单、应用成员、运行包、传输文件、文件哈希与全新安装空间估算。空间估算不含原始下载分卷、还原 ZIP、解压介质或后续作品。安装器会按可复用项目重新计算。打包和回读验证只涵盖文件和版本一致性，安装自检、模型运行、创作质量及独立使用仍按项目说明书分别判定。
 
 旧版 `Step7B-Run.cmd` 涉及额外生成测试，`benchmark/step8r/build_release.py` 面向历史 8 GB 候选。两者不用于本次统一候选构建。
+
+## 用户级卸载验收
+
+在隔离目录运行 `tests/test-uninstall.ps1`，核对 Windows 登记、快捷方式归属、确认后版本变化、保留资料及中断续传。测试登记只写模拟目录。实机验收需在测试账户的「已安装的应用」检查版本、取消和默认卸载，随后复装验证模型复用。文件系统禁止创建链接时，记录实际跳过的项目。

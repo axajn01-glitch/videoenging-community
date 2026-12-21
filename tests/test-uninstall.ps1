@@ -10,8 +10,13 @@ function Get-VEInstalledShortcutRoot { return $null }
 
 $tempRoot = [IO.Path]::GetFullPath([IO.Path]::GetTempPath()).TrimEnd('\')
 $testRoot = Join-Path $tempRoot ('ve-uninstall-test-' + [guid]::NewGuid().ToString('N'))
+if (Test-Path -LiteralPath $testRoot) { throw 'Unexpected existing fixture path' }
 $savedRegistry = $env:VIDEOENGINE_REGISTRY_DIR
+$savedPrograms = $env:VIDEOENGINE_PROGRAMS_DIR
+$savedDesktop = $env:VIDEOENGINE_DESKTOP_DIR
 $env:VIDEOENGINE_REGISTRY_DIR = Join-Path $testRoot 'isolated-registry'
+$env:VIDEOENGINE_PROGRAMS_DIR = Join-Path $testRoot 'isolated-programs'
+$env:VIDEOENGINE_DESKTOP_DIR = Join-Path $testRoot 'isolated-desktop'
 $encoding = [Text.UTF8Encoding]::new($false)
 $junction = $null
 $longFile = $null
@@ -33,12 +38,12 @@ function Set-TestFile($Path, $Value = 'test bytes') {
 function Set-TestJson($Path, $Value) {
     Set-TestFile $Path (ConvertTo-Json $Value -Depth 5)
 }
-function New-TestSlot($Root, $Hash, [switch]$Active) {
+function New-TestSlot($Root, $Hash, [switch]$Active, $Version = '1.6-step7') {
     $leaf = $Hash.Substring(0, 24)
     $slot = Join-Path $Root ("versions\" + $leaf)
     $installTime = '2026-01-01T12:00:01.0000000Z'
     $receipt = @{
-        version = '1.6-step7'
+        version = $Version
         manifest = $Hash
         root = $slot
         selfcheck = Join-Path $slot 'selfcheck\verified.json'
@@ -82,6 +87,8 @@ function New-TestPartial($Root, $Media) {
 try {
     [void][IO.Directory]::CreateDirectory($testRoot)
     [void][IO.Directory]::CreateDirectory($env:VIDEOENGINE_REGISTRY_DIR)
+    [void][IO.Directory]::CreateDirectory($env:VIDEOENGINE_PROGRAMS_DIR)
+    [void][IO.Directory]::CreateDirectory($env:VIDEOENGINE_DESKTOP_DIR)
     $root = Join-Path $testRoot 'install with [literal] name'
     $activeSlot = New-TestSlot $root ('a'*64) -Active
     $oldSlot = New-TestSlot $root ('b'*64)
@@ -92,7 +99,16 @@ try {
     Set-TestFile $unknown
     Set-TestFile $sharedModel
     $hardLink = Join-Path $activeSlot 'cache\existing-model.bin'
-    New-Item -ItemType HardLink -Path $hardLink -Target $sharedModel -ErrorAction Stop | Out-Null
+    try {
+        New-Item -ItemType HardLink -Path $hardLink -Target $sharedModel -ErrorAction Stop | Out-Null
+        $sharedLabel = 'hardlink and junction cleanup'
+    } catch {
+        if (!($_.Exception -is [UnauthorizedAccessException] -or
+            ($_.Exception -is [ComponentModel.Win32Exception] -and $_.Exception.NativeErrorCode -eq 5))) { throw }
+        Write-Host 'SKIP actual hardlink (access denied on fixture volume); using an independent cache copy.'
+        [IO.File]::Copy($sharedModel, $hardLink)
+        $sharedLabel = 'independent cache cleanup'
+    }
     $longDirectory = Join-Path $activeSlot ('cache\' + ('nested' * 14))
     [void][IO.Directory]::CreateDirectory($longDirectory)
     $longFile = '\\?\' + $longDirectory + '\' + ('long' * 40) + '.dat'
@@ -155,7 +171,7 @@ try {
     }
     Assert-Test ([IO.File]::Exists($unknown)) 'Preserved unverified slot'
     Assert-Test (![IO.File]::Exists($longFile)) 'Removed a runtime file longer than MAX_PATH'
-    Assert-Test ([IO.File]::ReadAllText($sharedModel) -eq 'test bytes') 'Preserved shared model through hardlink and junction cleanup'
+    Assert-Test ([IO.File]::ReadAllText($sharedModel) -eq 'test bytes') "Preserved shared model through $sharedLabel"
     Assert-Test (!(Get-VEUninstallPlan -Root $root).HasWork) 'Second plan has no remaining work'
     Invoke-VEUninstall -Root $root | Out-Null
 
@@ -179,6 +195,10 @@ try {
     Set-TestFile $partial.Marker ('4'*64)
     $plan = Get-VEUninstallPlan -Root $partialRoot -ManifestPath $partial.Manifest
     Assert-Test ($plan.PartialSlots -contains $partial.Slot) 'Media and marker identify unfinished slot'
+    $part = Join-Path $partial.Slot 'packages\direct\component.part'
+    Set-TestFile $part
+    Invoke-VEUninstall -Root $partialRoot -ManifestPath $partial.Manifest -KeepCache | Out-Null
+    Assert-Test ([IO.File]::Exists($part) -and [IO.File]::Exists($partial.Marker)) 'Retaining partial downloads keeps their ownership markers'
     Invoke-VEUninstall -Root $partialRoot -ManifestPath $partial.Manifest | Out-Null
     Assert-Test (![IO.File]::Exists((Join-Path $partial.Slot 'cache\pending-model.bin'))) 'Verified unfinished download removed'
     Assert-Test ([IO.File]::Exists($partial.Manifest)) 'Release media retained'
@@ -233,15 +253,119 @@ try {
     Assert-Test ([IO.File]::Exists((Join-Path $pending.Slot 'cache\pending-model.bin'))) 'Resumable download retained'
     Assert-Test ([IO.File]::Exists((Join-Path $damaged 'cache\test-model.bin'))) 'Damaged inactive slot retained'
     Assert-Test ([IO.File]::Exists($activeFile) -and [IO.File]::Exists($stable)) 'Activation and channel registration retained'
+
+    # Windows Settings and Start menu use isolated stand-ins for this test.
+    . (Join-Path (Split-Path -Parent $PSScriptRoot) 'installer/uninstall-entry.ps1')
+    $entryRoot = Join-Path $testRoot 'preview [test] 安装'
+    $entryHash = '8'*64
+    $otherHash = ('8'*24) + ('9'*40)
+    $entryVersion = '1.6.6-rc.23'
+    $entrySlot = New-TestSlot $entryRoot $entryHash -Active -Version $entryVersion
+    $entryActive = Join-Path $entryRoot 'active.json'
+    $entryState = [IO.File]::ReadAllText($entryActive) | ConvertFrom-Json
+    $entryState | Add-Member NoteProperty manifest $entryHash
+    $entryState | Add-Member NoteProperty channel 'preview'
+    $entryState | Add-Member NoteProperty root $entryRoot
+    Set-TestJson $entryActive $entryState
+    Set-TestJson $previewRecord $entryState
+    $stableBefore = [IO.File]::ReadAllText($stable)
+    $project = Join-Path $entryRoot 'workspace\my-film.mp4'
+    Set-TestFile $project 'my film'
+    $entryHelper = Join-Path $entryRoot 'installer\uninstall-entry.ps1'
+    $entryScript = Join-Path $entryRoot 'installer\Uninstall-VIDEOENGINE.ps1'
+    Set-TestFile $entryHelper
+    Set-TestFile $entryScript
+    $registration = Join-Path $env:VIDEOENGINE_REGISTRY_DIR 'uninstall-preview.json'
+    $startLink = Join-Path $env:VIDEOENGINE_PROGRAMS_DIR '卸载 videoenging 测试版.lnk'
+    Register-VEUninstallEntryPoints -Root $entryRoot -Manifest $entryHash -Version $entryVersion -Channel 'preview' | Out-Null
+    $entry = [IO.File]::ReadAllText($registration) | ConvertFrom-Json
+    Assert-Test ($entry.DisplayName -match 'videoenging' -and $entry.DisplayVersion -eq $entryVersion) 'Installed apps lists the preview and version'
+    Assert-Test ($entry.InstallLocation -eq $entryRoot -and $entry.Manifest -ceq $entryHash -and $entry.Channel -eq 'preview') 'Registration identifies the correct installation'
+    Assert-Test ($entry.UninstallString.Contains('"' + $entryScript + '"') -and $entry.UninstallString.Contains('-FromWindows') -and $entry.UninstallString.Contains($entryHash)) 'Uninstall command quotes the script and identifies the build'
+    Assert-Test ([IO.File]::Exists($startLink)) 'Start menu contains a preview uninstall shortcut'
+    $shell = New-Object -ComObject WScript.Shell
+    $linkArgs = $shell.CreateShortcut($startLink).Arguments
+    Assert-Test ($linkArgs.Contains('"' + $entryScript + '"') -and $linkArgs.Contains('-FromWindows') -and $linkArgs.Contains($entryHash)) 'The shortcut launches the same build-specific uninstaller'
+    $confirmed = Get-VEUninstallPlan -Root $entryRoot
+    Assert-Test ($confirmed.ActiveManifest -ceq $entryHash) 'Confirmed plan identifies the full active manifest'
+    Assert-TestDenied { Invoke-VEUninstall -Root $entryRoot -ExpectedManifest $otherHash -ConfirmedPlan $confirmed } 'A stale Windows entry cannot uninstall a build with the same slot prefix'
+
+    # Replace the active build between confirmation and execution. Its own
+    # receipt is valid, and the directory and visible version are unchanged.
+    $receiptFile = Join-Path $entrySlot 'install-receipt.json'
+    $receiptBefore = [IO.File]::ReadAllText($receiptFile)
+    $changed = $receiptBefore | ConvertFrom-Json
+    $changed.manifest = $otherHash
+    $changed.license_acceptance.manifest = $otherHash
+    Set-TestJson $receiptFile $changed
+    $entryState.manifest = $otherHash
+    Set-TestJson $entryActive $entryState
+    Assert-Test ((Get-VEUninstallPlan -Root $entryRoot).ActiveManifest -ceq $otherHash) 'Replacement build has a valid independent plan'
+    Assert-TestDenied { Invoke-VEUninstall -Root $entryRoot -ExpectedManifest $entryHash -ConfirmedPlan $confirmed } 'Changed manifest after confirmation stops uninstall'
+    Assert-Test ([IO.File]::Exists((Join-Path $entrySlot 'app\videoengine\app.py')) -and [IO.File]::Exists((Join-Path $entrySlot 'cache\test-model.bin'))) 'Changed build and its cache stay intact'
+    Assert-Test ([IO.File]::Exists($registration) -and [IO.File]::Exists($startLink)) 'Refused removal preserves both entry points'
+    Set-TestFile $receiptFile $receiptBefore
+    $entryState.manifest = $entryHash
+    Set-TestJson $entryActive $entryState
+
+    # The helper is already loaded by the time uninstall removes its files.
+    [IO.File]::Delete($entryScript)
+    [IO.File]::Delete($entryHelper)
+    $runtimeHash = '9'*64
+    Set-TestJson (Join-Path $entrySlot 'state\direct-owner.json') @{manifest=$entryHash;plan=$runtimeHash;root=$entrySlot}
+    $proofs = @('state\direct-runtime.json',('state\'+$runtimeHash+'.ok'),('state\transfers\runtime-'+('b'*32)+'.json'))
+    foreach ($file in $proofs) { Set-TestFile (Join-Path $entrySlot $file) }
+    Invoke-VEUninstall -Root $entryRoot -KeepCache -ExpectedManifest $entryHash -ConfirmedPlan $confirmed | Out-Null
+    foreach ($file in $proofs) {
+        Assert-Test ([IO.File]::ReadAllText((Join-Path $entrySlot $file)) -ceq 'test bytes') "KeepCache preserves $file"
+    }
+    & {
+        . (Join-Path (Split-Path -Parent $PSScriptRoot) 'installer/setup-core.ps1')
+        $InstallDirectory = $entryRoot
+        $reinstall = @{Slot=$entrySlot;Cache=(Join-Path $entrySlot 'cache');Manifest=@{channel='preview'};Sha256=$entryHash}
+        $target = Initialize-VEDirectCache $reinstall @{sha256=$runtimeHash}
+        Assert-Test ($target -eq (Join-Path $entrySlot 'packages/direct')) 'Same-build reinstall recognizes the retained cache'
+    }
+    Assert-Test ([IO.File]::ReadAllText((Join-Path $entrySlot 'cache\test-model.bin')) -eq 'test bytes') 'KeepCache preserves the model'
+    Assert-Test (![IO.Directory]::Exists((Join-Path $entrySlot 'app')) -and ![IO.File]::Exists((Join-Path $entryRoot 'VIDEOENGINE.exe'))) 'KeepCache still removes the application'
+    Assert-Test ([IO.File]::ReadAllText($project) -eq 'my film' -and [IO.File]::Exists((Join-Path $entrySlot 'selfcheck\shot.mp4'))) 'Project and verification media survive uninstall'
+    Assert-Test (![IO.File]::Exists($previewRecord) -and ![IO.File]::Exists($registration) -and ![IO.File]::Exists($startLink)) 'Uninstall clears only its own release and Windows entries'
+    Assert-Test ([IO.File]::ReadAllText($stable) -ceq $stableBefore) 'Other channel registration is unchanged'
+
+    # An older installation cannot delete entries now assigned to another root.
+    Set-TestFile (Join-Path $alternate 'VIDEOENGINE.exe')
+    Set-TestFile (Join-Path $alternate 'installer\Uninstall-VIDEOENGINE.ps1')
+    Set-TestFile (Join-Path $alternate 'installer\uninstall-entry.ps1')
+    Register-VEUninstallEntryPoints -Root $alternate -Manifest $entryHash -Version $entryVersion -Channel 'preview' | Out-Null
+    $otherRegistration = [IO.File]::ReadAllText($registration)
+    $otherLink = (Get-FileHash -LiteralPath $startLink).Hash
+    Remove-VEUninstallEntryPoints -Root $entryRoot -Manifest $entryHash | Out-Null
+    Remove-VEUninstallEntryPoints -Root $alternate -Manifest $otherHash | Out-Null
+    Assert-Test ([IO.File]::ReadAllText($registration) -ceq $otherRegistration) 'A different installation or manifest preserves the Windows registration'
+    Assert-Test ((Get-FileHash -LiteralPath $startLink).Hash -ceq $otherLink) 'A different installation or manifest preserves the Start menu shortcut'
+    $changedLink = $shell.CreateShortcut($startLink)
+    $changedLink.TargetPath = Join-Path $alternate 'VIDEOENGINE.exe'
+    $changedLink.Save()
+    $foreignLinkHash = (Get-FileHash -LiteralPath $startLink).Hash
+    Assert-Test ($foreignLinkHash -cne $otherLink) 'Shortcut target changed independently of the registration'
+    $changedHelper = Join-Path $alternate 'installer\uninstall-entry.ps1'
+    Set-TestFile $changedHelper 'different file'
+    Remove-VEUninstallEntryPoints -Root $alternate -Manifest $entryHash | Out-Null
+    Assert-Test ((Get-FileHash -LiteralPath $startLink).Hash -ceq $foreignLinkHash) 'A changed shortcut target is preserved even if its arguments match'
+    Assert-Test ([IO.File]::ReadAllText($changedHelper) -ceq 'different file') 'Modified helper retained on cleanup'
+    Assert-Test (![IO.File]::Exists((Join-Path $alternate 'installer\Uninstall-VIDEOENGINE.ps1')) -and ![IO.File]::Exists($registration)) 'Unchanged uninstaller and matching registration cleaned up'
     Write-Host "PASS: $checks install-removal assertions ($($PSVersionTable.PSVersion))."
 } finally {
     $env:VIDEOENGINE_REGISTRY_DIR = $savedRegistry
+    $env:VIDEOENGINE_PROGRAMS_DIR = $savedPrograms
+    $env:VIDEOENGINE_DESKTOP_DIR = $savedDesktop
     # If the test aborted before unlinking the junction, remove the link itself.
     if ($junction -and [IO.Directory]::Exists($junction)) { [IO.Directory]::Delete($junction, $false) }
     $verified = [IO.Path]::GetFullPath($testRoot)
     if ([IO.Path]::GetDirectoryName($verified) -eq $tempRoot -and
         [IO.Path]::GetFileName($verified) -match '^ve-uninstall-test-[a-f0-9]{32}$' -and
-        [IO.Directory]::Exists($verified)) {
+        [IO.Directory]::Exists($verified) -and
+        !([IO.File]::GetAttributes($verified) -band [IO.FileAttributes]::ReparsePoint)) {
         if ($longFile -and $longFile.StartsWith(('\\?\'+$verified+'\')) -and [IO.File]::Exists($longFile)) {
             [IO.File]::Delete($longFile)
         }

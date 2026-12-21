@@ -34,9 +34,16 @@ class DeliveryTests(TestCase):
         self.assertNotIn("AGENTS.md", verify.REVIEWED_EDITS)
 
     def test_only_reviewed_files_may_change(self):
-        for name in ("installer/setup-ui.ps1", "installer/setup-core.ps1", "videoengine/app.py", "web/app.js"):
+        for name in ("installer/BUILD.md", "installer/INSTALL.md", "videoengine/app.py", "web/app.js"):
             self.assertIn(name, build.MAINTENANCE)
-        self.assertEqual(verify.NEW_APPLICATION, {"videoengine/terms.py", "videoengine/safety.py"})
+        self.assertEqual(len(verify.NEW_APPLICATION), 41)
+        self.assertEqual(verify.sha("\n".join(sorted(verify.NEW_APPLICATION)).encode()), "238ecb514b6105c2e175d311cd83f6eb3fb3da9ef69768022d3fef9410ea3714")
+        self.assertTrue({"web/particle-home.css", "web/quick-settings.js", "videoengine/shot_intent.py"} <= verify.NEW_APPLICATION)
+        self.assertTrue({"installer/setup-ui.ps1", "installer/setup-core.ps1",
+                         "tools/uninstall/Uninstall-VIDEOENGINE.ps1"} <= build.MAINTENANCE)
+        self.assertIn("installer/uninstall-entry.ps1", build.BOOT)
+        self.assertFalse({"videoengine/terms.py",
+                          "videoengine/safety.py"} & build.MAINTENANCE)
         self.assertLessEqual(verify.NEW_APPLICATION, build.ADDED)
         self.assertLessEqual(verify.NEW_APPLICATION, verify.NEW_SOURCE)
         for name in ("installer/models.json", "installer/direct/wheels.lock.json",
@@ -46,11 +53,11 @@ class DeliveryTests(TestCase):
             self.assertNotIn(name, build.MAINTENANCE)
         bad = self.root / "bad.zip"
         bad.write_bytes(b"incorrect base")
-        with self.assertRaisesRegex(ValueError, "direct.5 size"):
+        with self.assertRaisesRegex(ValueError, "direct.6 size"):
             build.previous_media(bad, None, True)
         with patch.object(bad.__class__, "stat") as size, patch.object(build, "read_small", return_value=b"old"):
-            size.return_value.st_size = 4168690
-            with self.assertRaisesRegex(ValueError, "pinned direct.5"):
+            size.return_value.st_size = 4187960
+            with self.assertRaisesRegex(ValueError, "pinned direct.6"):
                 build.previous_media(bad, None, True)
 
     def test_application_requires_terms_and_safety_without_extra_weights(self):
@@ -176,7 +183,7 @@ class DeliveryTests(TestCase):
         def check(files, comment):
             source = build.archive(files, "videoenging/", comment)
             with patch.object(build, "source_archive", return_value=source):
-                outputs = build.release_assets(outer, proof, notices)
+                outputs = build.release_assets(outer, proof, notices.read_bytes())
             for name, body in outputs.items():
                 (out / name).write_bytes(body)
             with patch.object(verify, "verify", return_value=proof), patch.object(verify, "review_source"):

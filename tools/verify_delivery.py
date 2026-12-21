@@ -14,38 +14,155 @@ import subprocess
 import zipfile
 from pathlib import Path
 
-NOTICES = "videoenging-1.6.6-rc.1-notices.zip"
-NOTICES_SHA = "0c781fe241c773c181f114f4f526a46a8721c3b200071af9f869355df23b1735"
+NOTICES = "videoenging-1.6.6-rc.23-notices.zip"
+NOTICES_SHA = "9b576673274c5a060f52024dc195deed172eb5fbb94f1b2f940997c54722653d"
 SETUP_SHA = "3f566baedd6251fe9289a2e356c97dd2da53e3937beff9b31b4aeeda10400aa0"
-DIRECT3_SHA = "216a180eb457b5d8e8f4c300ad59ad04921951aa9b40cf39b99e5c54601dc1d9"
-DIRECT4_SHA = "8d9ad264951f12102593231111a547c0ff1f67012bbb7d870b68ed4ed558d908"
-DIRECT5_SHA = "f46e1d01a35bf761aa8324957e77ff8fcfcbaa9eb2ac40d58d00a0a1cd8140e1"
-VERSION = "1.6.6-rc.1"
-REVISION = "direct.6"
-HISTORICAL = {
-    "direct.3": (DIRECT3_SHA, "daf2a6bf59900967524138faa8f400009baab3cadd67f822b5833757904b4dec"),
-    "direct.4": (DIRECT4_SHA, "175bbfcee4be4323213408edd7aa6c44210f75415e9cb963b6e82d603f180021"),
-    "direct.5": (DIRECT5_SHA, "52f621a5b834308ffd41d5f20b74161b9f97028b81e73c9dc4c76ca8835a66e3"),
-}
-# Derived from pinned direct.5 app / source members, never from the working tree.
+DIRECT6_SHA = "36723cdd5a7d8526bc78297e70040c6a206d2ae0ff7b7bbb78a04f0c22ae394e"
+VERSION = "1.6.6-rc.23"
+REVISION = "direct.7"
+HISTORICAL = {}
+# Release metadata, reviewed packaging tools and Windows setup/uninstall changes since ea9affc.
 REVIEWED_EDITS = {
-    "README.md", "工作步骤.md", "docs/management/QUALITY.md", "docs/management/DECISIONS.md",
-    "docs/management/STATUS.md", "installer/INSTALL.md", "installer/THIRD_PARTY.md",
-    "installer/BUILD.md", "installer/build_direct.py", "tools/verify_delivery.py",
-    "installer/tests/test_build_direct.py", "tools/maintenance.py", "tests/test_maintenance.py",
-    "tools/release_gate.py", "tests/test_release_gate.py",
-    "installer/setup-ui.ps1", "installer/setup-core.ps1", "tests/step7_direct.ps1",
-    "videoengine/app.py", "web/index.html", "web/styles.css", "web/app.js",
-    "tests/test_progress_poll.cjs", "tests/test_release_page.cjs", "tests/test_creator_center.py",
-    "tests/test_publishing.py", "tests/test_workspace.py", "tests/test_recovery.py",
+    "README.md",
+    "docs/management/STATUS.md",
+    "installer/BUILD.md",
+    "installer/INSTALL.md",
+    "installer/THIRD_PARTY.md",
+    "installer/build_direct.py",
+    "installer/build_release.py",
+    "installer/licenses/DELIVERY/COMPONENTS.csv",
+    "installer/licenses/DELIVERY/README.md",
+    "installer/licenses/DELIVERY/SHA256.txt",
+    "installer/setup-core.ps1",
+    "installer/setup-ui.ps1",
+    "installer/tests/test_build_direct.py",
+    "tests/test-uninstall.ps1",
+    "tools/maintenance.py",
+    "tools/uninstall/Uninstall-VIDEOENGINE.ps1",
+    "tools/verify_delivery.py",
+    "工作步骤.md",
 }
-NEW_APPLICATION = {"videoengine/terms.py", "videoengine/safety.py"}
-NEW_SOURCE = NEW_APPLICATION | {"tests/test_terms.py", "tests/test_safety.py"}
-APP_FINGERPRINT = "3c8025d45b2a27513f3a7cfe99c00fedad5596c3b2e8fb2588366dd8496c0fdb"
-# direct.5 source (88f82010…) with only the reviewed local path in AGENTS.md
-# redacted as in community commit 0a6f200. AGENTS.md remains byte-pinned.
-SOURCE_FINGERPRINT = "0bf08f52adc3466fe9d8f48de314fdcb5ceb324c3a2c0be6fdf85ed03c9c60c0"
-OUTER_NAMES_SHA = "55e20b5fe89e1e3dc8d993b5eca726fa33262472ceca9f6eafce2c331ba5dc2f"
+NEW_APPLICATION = {
+    "installer/uninstall-entry.ps1",
+    "videoengine/action_events.py",
+    "videoengine/beat_grid.py",
+    "videoengine/cut_desk.py",
+    "videoengine/cut_match.py",
+    "videoengine/draft_editor.py",
+    "videoengine/edit_clock.py",
+    "videoengine/handoff.py",
+    "videoengine/local_versions.py",
+    "videoengine/rolling_cut.py",
+    "videoengine/shot_intent.py",
+    "videoengine/slip_cut.py",
+    "videoengine/ve_assist.py",
+    "videoengine/ve_params.py",
+    "videoengine/visual_match.py",
+    "videoengine/writer_model.py",
+    "web/cadence.css",
+    "web/cadence.js",
+    "web/creator.css",
+    "web/creator.js",
+    "web/cut-desk.css",
+    "web/cut-desk.js",
+    "web/draft-board.css",
+    "web/draft-board.js",
+    "web/draft-core.js",
+    "web/draft-editor.css",
+    "web/draft-editor.js",
+    "web/film-branches.css",
+    "web/film-branches.js",
+    "web/film-review.css",
+    "web/film-review.js",
+    "web/handoff.css",
+    "web/handoff.js",
+    "web/particle-home.css",
+    "web/particle-home.js",
+    "web/quick-settings.css",
+    "web/quick-settings.js",
+    "web/scene-menu.css",
+    "web/scene-menu.js",
+    "web/shot-review.css",
+    "web/shot-review.js",
+}
+NEW_SOURCE = {
+    "installer/uninstall-entry.ps1",
+    "tests/test_action_events.py",
+    "tests/test_assist_api.py",
+    "tests/test_beat_grid.py",
+    "tests/test_cadence.cjs",
+    "tests/test_creative.cjs",
+    "tests/test_creative_api.py",
+    "tests/test_creator.cjs",
+    "tests/test_cut_desk.py",
+    "tests/test_cut_limits.py",
+    "tests/test_cut_match.py",
+    "tests/test_cut_ui.cjs",
+    "tests/test_draft_board.cjs",
+    "tests/test_draft_core.cjs",
+    "tests/test_draft_editor.py",
+    "tests/test_edit_clock.py",
+    "tests/test_film_branches.cjs",
+    "tests/test_film_review.cjs",
+    "tests/test_handoff.cjs",
+    "tests/test_handoff.py",
+    "tests/test_local_versions.py",
+    "tests/test_parameter_advice.py",
+    "tests/test_particle_home.cjs",
+    "tests/test_quick_settings.cjs",
+    "tests/test_rolling_cut.py",
+    "tests/test_scene_menu.cjs",
+    "tests/test_shot_intent.py",
+    "tests/test_shot_review.cjs",
+    "tests/test_slip_cut.py",
+    "tests/test_ve_params.py",
+    "tests/test_visual_match.py",
+    "tests/test_writer_model.py",
+    "tools/writer_eval.py",
+    "videoengine/action_events.py",
+    "videoengine/beat_grid.py",
+    "videoengine/cut_desk.py",
+    "videoengine/cut_match.py",
+    "videoengine/draft_editor.py",
+    "videoengine/edit_clock.py",
+    "videoengine/handoff.py",
+    "videoengine/local_versions.py",
+    "videoengine/rolling_cut.py",
+    "videoengine/shot_intent.py",
+    "videoengine/slip_cut.py",
+    "videoengine/ve_assist.py",
+    "videoengine/ve_params.py",
+    "videoengine/visual_match.py",
+    "videoengine/writer_model.py",
+    "web/cadence.css",
+    "web/cadence.js",
+    "web/creator.css",
+    "web/creator.js",
+    "web/cut-desk.css",
+    "web/cut-desk.js",
+    "web/draft-board.css",
+    "web/draft-board.js",
+    "web/draft-core.js",
+    "web/draft-editor.css",
+    "web/draft-editor.js",
+    "web/film-branches.css",
+    "web/film-branches.js",
+    "web/film-review.css",
+    "web/film-review.js",
+    "web/handoff.css",
+    "web/handoff.js",
+    "web/particle-home.css",
+    "web/particle-home.js",
+    "web/quick-settings.css",
+    "web/quick-settings.js",
+    "web/scene-menu.css",
+    "web/scene-menu.js",
+    "web/shot-review.css",
+    "web/shot-review.js",
+}
+APP_FINGERPRINT = "c491bc9cb1c6884f2f1ac2e8dea8a28626eca7b44fc73e2d07c1659b3b087f04"
+SOURCE_FINGERPRINT = "78ee8d679440d62572ed12ec103108ec98dc5a71ea9cd07ecb15829757fd17fe"
+OUTER_NAMES_SHA = "6fc0674eefdd6289ac1ece41f948f0e7873c6103001d019e2ce01f3ea886834f"
 PLAN_SHA = "e778871ac9b8caac7b1d40c8b25629cae0d9eddbee13662f10acd5f5b5703f42"
 MAX_ARCHIVE = 32 * 1024**2  # small direct media only, not the full runtime
 DIRECT_FILES = {"installer/direct/" + name for name in (
@@ -57,7 +174,7 @@ PINS = {
     "installer/direct/origins.json": "6efb796db391f95e7e3d63a643fb14b272ee6a7377f5da69a1510313e8721ea9",
     "installer/direct/wheels.lock.json": "8dc2d71dddc31964f021b9d77aa11cd156058792a7a9f3a1c01abc759e566069",
     "installer/runtime-inventory.json": "473aff5e8150c6337112cfb59ac6a31132cd06baa2eebe84d3818afb47c4d20e",
-    "web/favicon.svg": "6a5fe4aca4db294dcbb412482cfadec70f954fd8c66e71a6a5e45b547e5d909b",
+    "web/favicon.svg": "716489e8b44a6f72874a5efca1a6bb6ca224587d82520303385bacee22dc8f50",
     "installer/SetupLauncher.cs": "d8a0e8bf38321e222b9c4e61aab9a22fc63faf24797c44287a1ccc1ce1083f0e",
     "installer/models.json": "5beeeff365c9555d477d4b7ee6c03871c8bca0cffdb95dd1da2afcf9bf3e6cf2",
     "installer/build_runtime.lock.json": "378b94dbf8aaf190190b7d1e1f4cff4fed2dae9f0059bffe1c322600e3b6ef60",
@@ -229,7 +346,11 @@ def guide(proof):
     return f"""# videoenging {VERSION} · Windows x64 · {REVISION}
 
 这是 Windows x64 公开体验版（Pre-release）。现有用户继续从开始菜单的 VIDEOENGINE 打开原工作区。
-本次增加本地用户确认、地域限制、创作风险提示与投稿前确认。原有安装无需重装，旧项目与成片无需转换。
+本次加入分镜画布、镜头接续、剪辑对照、外观与交互动效。请勿覆盖原安装。
+
+新电脑请准备 Windows x64、支持的 NVIDIA 独显、系统 tar.exe 和微软签名的 VC++ v14 x64 14.44.35211.0 或以上版本。安装完成后，从「VIDEOENGINE 测试版」进入，播放「安装自检」。
+
+卸载前先保存工作并退出工作台。从 Windows「设置 → 应用 → 已安装的应用」选择「videoenging 测试版」卸载，或在开始菜单打开「卸载 videoenging 测试版」。默认保留项目、成片、模型和运行组件。若系统没有列出该应用，请用安装包内的 tools/uninstall/Uninstall-VIDEOENGINE.cmd。
 
 1. 在版本页下载 Windows ZIP 和 SHA256-DIRECT.txt。使用 PowerShell 的 `Get-FileHash -Algorithm SHA256` 比较同名文件摘要，不一致时停止。
 2. 阅读源码包中的 installer/INSTALL.md、installer/THIRD_PARTY.md 和两份 MiniMax 许可，尤其是第 V 节和附件 A。先确认适用地区、用途、联网来源和授权。
@@ -283,6 +404,9 @@ def verify(outer, notices):
     app = read_zip(files["app.zip"], direct=True)
     if revision == REVISION:
         review_application(app)
+        for path in ("installer/setup-core.ps1", "installer/setup-ui.ps1", "installer/uninstall-entry.ps1",
+                     "tools/uninstall/Uninstall-VIDEOENGINE.cmd", "tools/uninstall/Uninstall-VIDEOENGINE.ps1"):
+            check(path in files and files[path] == app[path], "uninstaller or setup mismatch " + path)
         check_plan_baseline(plan)
         check_disclosures(app)
     check(runtime[0]["expanded_bytes"] == json.loads(app["installer/build_runtime.lock.json"])["archive"]["expanded_bytes"],

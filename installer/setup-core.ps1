@@ -805,7 +805,7 @@ function Assert-VEUnchangedEntry($Initial, $Current, $InitialIdentity=$null) {
 
 function Publish-VEInstalledEntry($Release, $InstallState, $Prior) {
     # Keep the launch files and activation records together under the channel switch lock.
-    # Only the two small scripts and the launcher are staged. Never copy the runtime here.
+    # Stage only the shared scripts and launcher. Never copy the runtime here.
     $shared = Join-Path $Release.root 'installer'
     [void][IO.Directory]::CreateDirectory($shared)
     if (([IO.File]::GetAttributes($shared) -band [IO.FileAttributes]::ReparsePoint)) {
@@ -814,6 +814,14 @@ function Publish-VEInstalledEntry($Release, $InstallState, $Prior) {
     $entries = [ordered]@{}
     foreach ($file in @('channels.ps1','open.ps1')) {
         $entries[(Join-Path $shared $file)] = Join-Path $PSScriptRoot $file
+    }
+    if ($Release.channel -eq 'preview') {
+        $appDir = Join-Path (Join-Path $Release.root $Release.slot) 'app'
+        $helper = Join-Path $appDir 'installer\uninstall-entry.ps1'
+        if ([IO.File]::Exists($helper)) {
+            $entries[(Join-Path $shared 'uninstall-entry.ps1')] = $helper
+            $entries[(Join-Path $shared 'Uninstall-VIDEOENGINE.ps1')] = Join-Path $appDir 'tools\uninstall\Uninstall-VIDEOENGINE.ps1'
+        }
     }
     $entries[(Join-Path $Release.root 'VIDEOENGINE.exe')] = Join-Path $ReleaseDirectory 'Setup.exe'
     $changes = [Collections.Generic.List[object]]::new()
@@ -1018,7 +1026,17 @@ function Install-VERelease {
         $release=[pscustomobject]@{channel=$channel;root=$InstallDirectory;slot=$active.slot;manifest=$r.Sha256;
             version=$active.version;gpu_uuid=$active.gpu_uuid;profile=$active.profile;workspace=$work;recovery=$recovery}
         Publish-VEInstalledEntry $release $active $prior
-        Write-VEReport 'result.json' ([pscustomobject]@{Ready=$true; Launcher=$launcher; SelfCheck=(Join-Path $self 'shot.mp4'); Receipt=(Join-Path $r.Slot 'install-receipt.json')})
+        $uninstall = $false
+        if ($release.channel -eq 'preview') {
+            try {
+                . (Join-Path $InstallDirectory 'installer\uninstall-entry.ps1')
+                Register-VEUninstallEntryPoints -Root $InstallDirectory -Manifest $release.manifest -Version $release.version -Channel $release.channel
+                $uninstall = $true
+            } catch {
+                Write-Warning "无法登记卸载入口。可从安装包的 tools\uninstall 进行卸载。$($_.Exception.Message)"
+            }
+        }
+        Write-VEReport 'result.json' ([pscustomobject]@{Ready=$true; UninstallAvailable=$uninstall; Launcher=$launcher; SelfCheck=(Join-Path $self 'shot.mp4'); Receipt=(Join-Path $r.Slot 'install-receipt.json')})
         Write-VEStatus '安装和真实短镜头自检已完成。'
     } finally {
         if ($switchLock) { $switchLock.Dispose() }

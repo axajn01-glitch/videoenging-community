@@ -1,6 +1,7 @@
 ﻿#requires -Version 5.1
 [CmdletBinding()]
-param([string]$InstallDirectory, [string]$ManifestPath, [switch]$Preview, [switch]$ObsoleteOnly)
+param([string]$InstallDirectory, [string]$ManifestPath, [switch]$Preview, [switch]$ObsoleteOnly,
+      [switch]$FromWindows, [string]$ExpectedManifest)
 
 $ErrorActionPreference = 'Stop'
 
@@ -222,6 +223,7 @@ function Get-VEUninstallPlan {
     $media = if ($ManifestPath) { Get-VEUninstallMedia $ManifestPath }
     $slots = @()
     $identities = @()
+    $versionLabels = @()
     $partial = @()
     $unverified = @()
     if ($ObsoleteOnly -and !$active) { throw '当前安装目录没有已激活的版本，无法仅清理过时版本。' }
@@ -286,7 +288,8 @@ function Get-VEUninstallPlan {
             if ($ObsoleteOnly) { continue }
         }
         $slots += $slot
-        $identities += "$manifest|$isActive|$($partial -contains $slot)"
+        $identities += "$manifest|$isActive|$($partial -contains $slot)|$version"
+        $versionLabels += "$version  ·  versions\$id"
         foreach ($name in @('app','cache','packages','state')) {
             if ($null -ne (Get-VEUninstallAttributes (Join-Path $slot $name))) { $hasWork = $true }
         }
@@ -294,6 +297,7 @@ function Get-VEUninstallPlan {
     if ($active -and !$activeFound) { throw '无法根据本次安装记录核对当前版本。' }
     if (!$slots.Count -and !$ObsoleteOnly) { throw '未找到与本目录匹配的安装收据或组件校验标记。' }
     return [pscustomobject]@{ Root=$root; Slots=$slots; HasWork=$hasWork; HasActive=($null -ne $active -and !$ObsoleteOnly)
+        ActiveManifest=$active.manifest; VersionLabels=$versionLabels
         PartialSlots=$partial; UnverifiedSlots=$unverified; ScopeIdentity=(($identities | Sort-Object) -join ';') }
 }
 
@@ -339,9 +343,11 @@ function Assert-VEUninstallDataSafe($Slots, $Workspace, $Recovery) {
 }
 
 function Invoke-VEUninstall {
-    param([Parameter(Mandatory=$true)][string]$Root, [string]$ManifestPath, [switch]$ObsoleteOnly, $ConfirmedPlan)
+    param([Parameter(Mandatory=$true)][string]$Root, [string]$ManifestPath, [switch]$ObsoleteOnly, $ConfirmedPlan,
+          [switch]$KeepCache, [string]$ExpectedManifest)
     $ErrorActionPreference = 'Stop'
     $plan = Get-VEUninstallPlan -Root $Root -ManifestPath $ManifestPath -ObsoleteOnly:$ObsoleteOnly
+    if ($ExpectedManifest) { Assert-VERegisteredUninstall $plan $ExpectedManifest }
     if (!$plan.HasWork) { return $plan }
     if (!$ConfirmedPlan) { $ConfirmedPlan = $plan }
     $root = $plan.Root
@@ -371,6 +377,7 @@ function Invoke-VEUninstall {
             }
         }
         $plan = Get-VEUninstallPlan -Root $Root -ManifestPath $ManifestPath -ObsoleteOnly:$ObsoleteOnly
+        if ($ExpectedManifest) { Assert-VERegisteredUninstall $plan $ExpectedManifest }
         if ($plan.Root -ne $ConfirmedPlan.Root -or $plan.ScopeIdentity -ne $ConfirmedPlan.ScopeIdentity) {
             throw '确认后安装版本或清理范围已改变。请重新核对目录和版本。'
         }
@@ -379,6 +386,7 @@ function Invoke-VEUninstall {
         $activation=Join-Path $root 'active.json'
         if ($null -ne (Get-VEUninstallAttributes $activation)) {
             $active=Read-VEUninstallRecord $activation
+            if ($ExpectedManifest -and $active.manifest -cne $ExpectedManifest) { throw '安装记录已改变，已停止卸载。' }
             Assert-VEUninstallDataSafe $plan.Slots $active.workspace $active.recovery
         }
         foreach ($channel in 'stable','preview') {
@@ -406,7 +414,10 @@ function Invoke-VEUninstall {
         foreach ($slot in $plan.Slots) {
             Assert-VEPlainPath $slot $true
             $long = '\\?\' + $slot + '\'
-            foreach ($name in @('app','cache','packages')) { Remove-VEUninstallEntry ($long+$name) $long }
+            $payloads = @('app')
+            if (!$KeepCache -or $plan.PartialSlots -notcontains $slot) { $payloads += 'packages' }
+            if (!$KeepCache) { $payloads += 'cache' }
+            foreach ($name in $payloads) { Remove-VEUninstallEntry ($long+$name) $long }
         }
         if ($plan.HasActive) {
             Remove-VEInstalledShortcut -Root $root
@@ -429,6 +440,10 @@ function Invoke-VEUninstall {
             }
         }
         foreach ($slot in $plan.Slots) {
+            # A retained cache also needs its owner, runtime proof, transfer
+            # receipts and markers for same-build reinstall. The app marker
+            # alone cannot skip verification of the missing app files.
+            if ($KeepCache) { continue }
             $long = '\\?\' + $slot + '\'
             $state = $long+'state'
             if ($plan.PartialSlots -contains $slot) {
@@ -453,6 +468,10 @@ function Invoke-VEUninstall {
             foreach ($name in 'stable','preview','running-stable','running-preview') {
                 $reg=Join-Path $registry ($name+'.json')
                 if ([IO.File]::Exists($reg) -and (Read-VEUninstallRecord $reg).root -eq $root) { [IO.File]::Delete($reg) }
+            }
+            if ($active.manifest -cmatch '^[a-f0-9]{64}$' -and
+                (Get-Command -Name Remove-VEUninstallEntryPoints -CommandType Function -ErrorAction SilentlyContinue)) {
+                Remove-VEUninstallEntryPoints -Root $root -Manifest $active.manifest
             }
         }
         return $plan
@@ -493,20 +512,102 @@ function Find-VETestInstallFolder {
     }
 }
 
-function Show-VETestUninstaller([string]$Root, [string]$Media, [switch]$ObsoleteOnly) {
+function Show-VEUninstallConfirmation($Plan, [bool]$OldOnly) {
+    Add-Type -AssemblyName System.Drawing
+    $form = [Windows.Forms.Form]::new()
+    try {
+        $action = if ($OldOnly) { '清理旧版' } else { '卸载' }
+        $form.Text = 'videoenging · ' + $action
+        $form.StartPosition = 'CenterScreen'
+        $form.FormBorderStyle = 'FixedDialog'
+        $form.MaximizeBox = $false
+        $form.MinimizeBox = $false
+        $form.BackColor = [Drawing.Color]::White
+        $form.Font = [Drawing.Font]::new('Microsoft YaHei UI',10)
+        $form.AutoScaleDimensions = [Drawing.SizeF]::new(96,96)
+        $form.AutoScaleMode = 'Dpi'
+        $form.ClientSize = [Drawing.Size]::new(540,410)
+        $title = [Windows.Forms.Label]::new()
+        $title.SetBounds(24,18,492,36)
+        $title.Font = [Drawing.Font]::new($form.Font.FontFamily,15,[Drawing.FontStyle]::Bold)
+        $title.Text = if ($OldOnly) {'清理已替换的旧版本？'} else {'卸载 videoenging？'}
+        $intro = [Windows.Forms.Label]::new()
+        $intro.SetBounds(26,63,486,48)
+        $intro.Text = '请先保存草稿并等待制作结束。继续后将关闭此安装的后台进程，移除下列版本的程序和安装临时文件。'
+        $scope = [Windows.Forms.TextBox]::new()
+        $scope.SetBounds(26,116,488,98)
+        $scope.Multiline = $true
+        $scope.ReadOnly = $true
+        $scope.ScrollBars = 'Vertical'
+        $scope.TabStop = $false
+        $scope.BackColor = [Drawing.Color]::FromArgb(244,246,249)
+        $scope.Text = (@($Plan.Root) + @($Plan.VersionLabels)) -join [Environment]::NewLine
+        $drop = [Windows.Forms.CheckBox]::new()
+        $drop.SetBounds(26,224,488,32)
+        $drop.Text = '同时移除此安装专用的模型和运行组件'
+        $drop.Checked = $false
+        $drop.TabIndex = 1
+        $hint = [Windows.Forms.Label]::new()
+        $hint.SetBounds(26,263,488,76)
+        $hint.ForeColor = [Drawing.Color]::FromArgb(65,77,93)
+        $hint.Text = "默认保留模型和运行组件。移除后，再次安装可能需要重新下载。$([Environment]::NewLine)始终保留个人工作区、成片、恢复记录、验收记录和外部模型。"
+        if (@($Plan.UnverifiedSlots).Count) { $hint.Text += ' 未核实的版本也将保留。' }
+        $cancel = [Windows.Forms.Button]::new()
+        $cancel.SetBounds(298,350,102,36)
+        $cancel.Text = '取消'
+        $cancel.DialogResult = 'Cancel'
+        $cancel.TabIndex = 0
+        $go = [Windows.Forms.Button]::new()
+        $go.SetBounds(412,350,102,36)
+        $go.Text = $action
+        $go.ForeColor = [Drawing.Color]::FromArgb(166,43,37)
+        $go.TabIndex = 2
+        $go.Add_Click({
+            if ($drop.Checked) {
+                $choice = [Windows.Forms.MessageBox]::Show($form,
+                    '已选择同时移除专用模型和运行组件。这些文件无法直接恢复，确定继续吗？',
+                    $form.Text,'YesNo','Warning','Button2')
+                if ($choice -ne 'Yes') { return }
+            }
+            $form.DialogResult = 'OK'
+        })
+        $form.Controls.AddRange([Windows.Forms.Control[]]@($title,$intro,$scope,$drop,$hint,$cancel,$go))
+        $form.CancelButton = $cancel
+        $form.ActiveControl = $cancel
+        if ($form.ShowDialog() -ne 'OK') { return }
+        return [pscustomobject]@{ KeepCache = !$drop.Checked }
+    } finally { $form.Dispose() }
+}
+
+function Assert-VERegisteredUninstall($Plan, [string]$ExpectedManifest) {
+    if ($ExpectedManifest -cnotmatch '^[0-9a-f]{64}$' -or !$Plan.HasActive -or
+        $Plan.ActiveManifest -cne $ExpectedManifest) {
+        throw '当前安装与卸载入口记录不一致。请从已安装的应用重新选择对应版本。'
+    }
+}
+
+function Show-VETestUninstaller([string]$Root, [string]$Media, [switch]$ObsoleteOnly,
+                                [switch]$Registered, [string]$ExpectedManifest) {
+    if ($Registered -and (!$Root -or $Media -or $ObsoleteOnly -or !$ExpectedManifest)) {
+        throw '请从已安装的应用中选择要卸载的版本。'
+    }
+    if (!$Registered -and $ExpectedManifest) { throw '仅已登记的卸载入口支持按版本卸载。' }
     Add-Type -AssemblyName System.Windows.Forms
     [Windows.Forms.Application]::EnableVisualStyles()
     $caption = 'VIDEOENGINE 版本清理'
-    if (!$Root) { $Root = Find-VETestInstallFolder }
     while ($true) {
         if (!$Root) { $Root = Select-VETestInstallFolder }
         if (!$Root) { return }
         $plan = $null
         $oldOnly=$ObsoleteOnly.IsPresent
         try { $plan = Get-VEUninstallPlan -Root $Root -ManifestPath $Media -ObsoleteOnly:$oldOnly }
-        catch { $reason = $_.Exception.Message }
+        catch {
+            if ($Registered) { throw }
+            $reason = $_.Exception.Message
+        }
+        if ($Registered) { Assert-VERegisteredUninstall $plan $ExpectedManifest }
 
-        if ((!$plan -or @($plan.UnverifiedSlots).Count -gt 0) -and !$Media -and
+        if (!$Registered -and (!$plan -or @($plan.UnverifiedSlots).Count -gt 0) -and !$Media -and
             [IO.Directory]::Exists([IO.Path]::Combine($Root,'versions'))) {
             $decision = [Windows.Forms.MessageBox]::Show(
                 ("有版本缺少可核实的安装收据。如果安装曾经中断，可用当时解压的发行清单识别。{0}{0}现在选择 Setup.exe 旁的 manifest.json 吗？{0}选择「否」将只处理已有收据能识别的版本。" -f [Environment]::NewLine),
@@ -529,7 +630,7 @@ function Show-VETestUninstaller([string]$Root, [string]$Media, [switch]$Obsolete
             $Media = $null
             continue
         }
-        if (!$oldOnly -and $plan.HasActive -and $plan.Slots.Count -gt 1) {
+        if (!$Registered -and !$oldOnly -and $plan.HasActive -and $plan.Slots.Count -gt 1) {
             $decision=[Windows.Forms.MessageBox]::Show('本目录含当前版与旧版。是否仅清理已替换的旧版本？选择“否”将进入整个安装的卸载确认。',$caption,'YesNoCancel','Question','Button1')
             if ($decision -eq 'Cancel') { return }
             if ($decision -eq 'Yes') {
@@ -538,6 +639,7 @@ function Show-VETestUninstaller([string]$Root, [string]$Media, [switch]$Obsolete
             }
         }
         if (!$plan.HasWork) {
+            if ($Registered) { throw '没有待卸载的已登记程序。' }
             $choose = [Windows.Forms.MessageBox]::Show(("此目录没有可核实且仍需卸载的测试组件。{0}{1}{0}{0}需要选择另一个安装目录吗？" -f [Environment]::NewLine,$plan.Root),
                 $caption, 'YesNo', 'Information', 'Button2')
             if ($choose -ne 'Yes') { return }
@@ -547,24 +649,14 @@ function Show-VETestUninstaller([string]$Root, [string]$Media, [switch]$Obsolete
             continue
         }
 
-        $scope=if ($oldOnly) {'即将清理以下已替换版本：'} else {'即将卸载以下已核实的 VIDEOENGINE 版本：'}
-        $lines = @($scope) + @($plan.Slots) + @('',
-            '卸载会关闭该安装的后台进程并移除程序、运行组件和该版本安装的模型。请先保存正在进行的工作。',
-            '个人工作区、恢复数据、已生成的验收记录及安装目录外的模型将保留。')
-        if (@($plan.UnverifiedSlots).Count -gt 0) { $lines += '另有无法核实的版本目录，将保留。' }
-        $lines += @('', '「是」开始卸载，「否」选择另一目录，「取消」退出。')
-        $decision = [Windows.Forms.MessageBox]::Show(($lines -join [Environment]::NewLine),
-            $caption, 'YesNoCancel', 'Warning', 'Button3')
-        if ($decision -eq 'Cancel') { return }
-        if ($decision -eq 'No') {
-            $Root = Select-VETestInstallFolder $Root
-            if (!$Root) { return }
-            $Media = $null
-            continue
-        }
-        Write-Host "正在卸载已核实的测试组件，请保持窗口打开……"
-        Invoke-VEUninstall -Root $plan.Root -ManifestPath $Media -ObsoleteOnly:$oldOnly -ConfirmedPlan $plan | Out-Null
-        $status = "已完成此目录内可核实测试组件的卸载。{0}{1}{0}{0}已有作品和验收记录可在原安装目录查看。" -f [Environment]::NewLine,$plan.Root
+        $consent = Show-VEUninstallConfirmation $plan $oldOnly
+        if (!$consent) { return }
+        Write-Host "正在移除已核实的组件，请保持窗口打开……"
+        Invoke-VEUninstall -Root $plan.Root -ManifestPath $Media -ObsoleteOnly:$oldOnly -ConfirmedPlan $plan `
+            -KeepCache:$consent.KeepCache -ExpectedManifest $ExpectedManifest | Out-Null
+        $result = if ($oldOnly) { '旧版本清理完成。' } else { '卸载完成。' }
+        $status = "{0}{1}{2}{1}{1}已保留个人工作区、恢复和验收记录。" -f $result,[Environment]::NewLine,$plan.Root
+        if ($consent.KeepCache) { $status += ' 已保留本机模型和运行组件。' }
         if (@($plan.UnverifiedSlots).Count -gt 0) { $status += ' 未核实的版本目录已保留。' }
         [void][Windows.Forms.MessageBox]::Show($status, $caption, 'OK', 'Information')
         return
@@ -573,10 +665,23 @@ function Show-VETestUninstaller([string]$Root, [string]$Media, [switch]$Obsolete
 
 if ($MyInvocation.InvocationName -ne '.') {
     try {
+        if ($FromWindows) {
+            if ($Preview -or $InstallDirectory -or $ManifestPath -or $ObsoleteOnly -or
+                $ExpectedManifest -cnotmatch '^[a-f0-9]{64}$') { throw '无效的卸载入口。' }
+            $homeRoot = [IO.Path]::GetDirectoryName($PSScriptRoot)
+            . (Join-Path $PSScriptRoot 'uninstall-entry.ps1')
+            Show-VETestUninstaller -Root $homeRoot -Registered -ExpectedManifest $ExpectedManifest
+            return
+        }
+        if ($ExpectedManifest) { throw '请从已安装的应用中打开卸载入口。' }
         if ($Preview) {
             if (!$InstallDirectory) { throw '预览需要指定 -InstallDirectory。' }
             Get-VEUninstallPlan -Root $InstallDirectory -ManifestPath $ManifestPath -ObsoleteOnly:$ObsoleteOnly
-        } else { Show-VETestUninstaller $InstallDirectory $ManifestPath -ObsoleteOnly:$ObsoleteOnly }
+        } else {
+            $entry = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..\installer\uninstall-entry.ps1'))
+            if ([IO.File]::Exists($entry)) { . $entry }
+            Show-VETestUninstaller $InstallDirectory $ManifestPath -ObsoleteOnly:$ObsoleteOnly
+        }
     } catch {
         [Console]::Error.WriteLine($_.Exception.Message)
         if (!$Preview) {

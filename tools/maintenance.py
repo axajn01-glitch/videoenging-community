@@ -22,7 +22,7 @@ CHECKS = {
     "delivery": "installer/tests/test_build_direct.py installer/tests/test_release_assets.py",
     "fetch": "installer/tests/test_origins.py installer/tests/test_wheel_source.py "
              "installer/tests/test_direct_runtime.py tests/step7_direct.ps1",
-    "setup": "tests/step7_preflight.ps1 tests/test_installer_native.py "
+    "setup": "tests/test-uninstall.ps1 tests/step7_preflight.ps1 tests/test_installer_native.py "
              "installer/tests/test-reuse.ps1 installer/tests/test-model-plan.ps1",
     "switch": "tests/test_local_versions.py installer/tests/test-activation.ps1 installer/tests/test-channels.ps1 "
               "installer/tests/test-launch-lock.ps1 installer/tests/test-launch-lock-timeout.ps1 "
@@ -47,6 +47,7 @@ IMPACT = {
     "creation": "A2 A3 A4 A6 output-quality",
 }
 RULES = [
+    (r"^(?:installer/uninstall-entry\.ps1|tools/uninstall/Uninstall-VIDEOENGINE\.(?:ps1|cmd))$", "setup switch delivery gate"),
     (r"^(?:tools/maintenance\.py|\.gitignore|\.gitattributes|\.github/workflows/[^/]+\.ya?ml)$", "automation gate"),
     (r"^tools/release_gate\.py$", "gate"),
     (r"^installer/tests/test-direct-media\.ps1$", "setup fetch"),
@@ -370,6 +371,8 @@ def command(test, extra=()):
 # These PowerShell scripts predate JSON output. Require their actual final
 # assertions, not merely a zero exit code and a line of text.
 PS_MARKERS = {
+    "tests/test-uninstall.ps1": (r"(?:SKIP actual hardlink [^\r\n]*\r?\n)?(?:SKIP actual junction [^\r\n]*\r?\n)?"
+                                 r"PASS: [1-9]\d* install-removal assertions \([0-9.]+\)\."),
     "tests/step7_direct.ps1": r"Direct installer checks passed: [1-9]\d* \(isolated fixtures only\)",
     "installer/tests/test-model-plan.ps1": r"[1-9]\d* synthetic model budget checks passed",
     "installer/tests/test-reuse.ps1": r"Reuse checks passed: [1-9]\d*; link published: (?:True|False)",

@@ -1,5 +1,5 @@
 编号,组件或文件,版本或识别依据,许可依据,转发时的声明与源码规则,新应用介质,索引
-A001,videoenging 工作台及启动器,1.6.6-rc.1 系列，精确构建见 manifest.json,MIT,保留声明,随应用,LICENSE
+A001,videoenging 工作台及启动器,1.6.6-rc.23 系列，精确构建见 manifest.json,MIT,保留声明,随应用,LICENSE
 A002,ViMax,1.2.0 fd4b72e7,MIT,保留声明,随应用,third_party/vimax/
 A003,pico facefinder,7d550c78,MIT,保留声明,随应用,third_party/pico/
 A004,H3 工作流,ea4ff39a,MIT,保留声明,随应用,H3-workflow.txt
