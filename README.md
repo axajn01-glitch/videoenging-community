@@ -2,9 +2,11 @@
 
 Windows 本地 AI 视频引擎。用中文构思分镜、生成首帧与视频、处理声音和剪辑，也能单独重拍一个镜头并恢复旧项目。
 
-## 1.6.6-rc.23 · direct.11 · Windows 预发布版
+## Windows x64 · 启动器 1.0.0 预发布版
 
-**[下载 Windows x64 安装包（ZIP，4.66 MB）](https://github.com/axajn01-glitch/videoenging-community/releases/download/v1.6.6-rc.23-direct.11/videoenging-1.6.6-rc.23-direct.11-windows-x64.zip)** · [新电脑安装指南](https://github.com/axajn01-glitch/videoenging-community/blob/v1.6.6-rc.23-direct.11/installer/INSTALL.md) · [对应源码](https://github.com/axajn01-glitch/videoenging-community/tree/v1.6.6-rc.23-direct.11)
+**[下载 videoenging-Setup.exe（4.85 MB）](https://github.com/axajn01-glitch/videoenging-community/releases/download/launcher-v1.0.0-preview.1/videoenging-Setup.exe)** · [安装与迁移指南](https://github.com/axajn01-glitch/videoenging-community/blob/launcher-v1.0.0-preview.1/installer/launcher/INSTALL.md) · [版本说明](https://github.com/axajn01-glitch/videoenging-community/releases/tag/launcher-v1.0.0-preview.1) · [源码](https://github.com/axajn01-glitch/videoenging-community/tree/launcher-v1.0.0-preview.1)
+
+双击 EXE 即可。启动器会自动检查并获取最新的兼容预览安装包，内置 1.6.6-rc.23 direct.11。首次缺少模型和运行组件时需联网下载。安装后可从开始菜单的「videoenging 启动器（预览）」检查更新。
 
 **卸载**　从 Windows「设置 → 应用 → 已安装的应用」选择「videoenging 测试版」卸载，或在开始菜单打开「卸载 videoenging 测试版」。默认保留项目、成片、模型和运行组件。
 
@@ -21,17 +23,21 @@ Windows 本地 AI 视频引擎。用中文构思分镜、生成首帧与视频�
 
 ## 新电脑安装
 
-**[下载 direct.11 Windows x64 安装包（ZIP）](https://github.com/axajn01-glitch/videoenging-community/releases/download/v1.6.6-rc.23-direct.11/videoenging-1.6.6-rc.23-direct.11-windows-x64.zip)** · [版本说明](https://github.com/axajn01-glitch/videoenging-community/releases/tag/v1.6.6-rc.23-direct.11) · [SHA-256 校验表](https://github.com/axajn01-glitch/videoenging-community/releases/download/v1.6.6-rc.23-direct.11/SHA256-DIRECT.txt) · [安装指南](https://github.com/axajn01-glitch/videoenging-community/blob/v1.6.6-rc.23-direct.11/installer/INSTALL.md)
+**[下载 Windows x64 启动器（EXE）](https://github.com/axajn01-glitch/videoenging-community/releases/download/launcher-v1.0.0-preview.1/videoenging-Setup.exe)** · [SHA-256 校验表](https://github.com/axajn01-glitch/videoenging-community/releases/download/launcher-v1.0.0-preview.1/SHA256SUMS.txt) · [安装指南](https://github.com/axajn01-glitch/videoenging-community/blob/launcher-v1.0.0-preview.1/installer/launcher/INSTALL.md)
 
-**首次安装**　完整解压 ZIP，在 `VIDEOENGINE-Windows-x64` 中双击 `Setup.exe`。选择安装位置，核对地区和许可，确认后开始安装。安装器会按需联网下载缺少的组件和模型。自检通过后点击「启动软件」。
+**首次安装**　只需下载上面的 EXE。双击，选择安装位置，阅读协议，核对地区和使用权，确认后安装。若缺少微软运行库，请在微软窗口确认。生成自检通过后点击「启动软件」。本版未做商业代码签名，请核对下载来源和文件摘要。
 
-**之前装到一半，不用删除旧文件。** 关闭旧安装器，从本页下载 direct.11，解压到新文件夹。运行新版 `Setup.exe` 时选回原安装位置，保持「仅从上游下载缺项」未勾选。安装器会检查已有文件和下载断点，只复用能通过校验的内容。已有正式版可照常从原入口启动。
+**之前装到一半**　不用删除旧文件。关闭旧安装器，运行新 EXE，选回原安装位置，保持「仅从上游下载缺项」未勾选。安装器会复用能通过核验的原件和下载断点。正式版用户仍可照常从原入口启动。
+
+**换电脑**　已有合法取得的模型时，可在「迁移资源」中选择移动硬盘或已连接的 Windows 共享目录。保留原有文件夹结构，安装位置与来源分开。通过校验的模型无需重复下载，其他缺项仍可能需要联网。不要公开共享私人资料或受限权重。
+
+**备用 ZIP**　需要原版安装介质时可[下载 direct.11 ZIP](https://github.com/axajn01-glitch/videoenging-community/releases/download/v1.6.6-rc.23-direct.11/videoenging-1.6.6-rc.23-direct.11-windows-x64.zip)，完整解压后双击其中的 `Setup.exe`。[ZIP 校验与说明](https://github.com/axajn01-glitch/videoenging-community/releases/tag/v1.6.6-rc.23-direct.11)
 
 建议 Windows 11 x64、16 GB 内存、8 GB NVIDIA 显卡。首次安装会先复用校验通过的本地文件，缺项经确认后联网获取。建议预留至少 100 GiB，另留创作空间。请先核对[使用范围与组件权利](installer/THIRD_PARTY.md#report)。仅适用于许可允许的地区和用途。公开版未在全新电脑上复验从联网安装到生成的完整流程。
 
 **开源范围**　自有代码按 [MIT](LICENSE) 许可，第三方文件按[各自许可](installer/THIRD_PARTY.md)提供。仓库不提供 13 项生产权重、完整运行环境和私人项目。模型须自行合法取得，不能确认 W006 或 W007 权利时停止对应安装。已有安装无需重装。
 
-[安装与本地使用](https://github.com/axajn01-glitch/videoenging-community/blob/v1.6.6-rc.23-direct.11/installer/INSTALL.md) · [许可清单](installer/licenses/DELIVERY/README.md) · [安装验证范围](https://github.com/axajn01-glitch/videoenging-community/blob/v1.6.6-rc.23-direct.11/docs/management/STATUS.md#rc23-direct11) · [问题反馈](https://github.com/axajn01-glitch/videoenging-community/issues/new)
+[安装与本地使用](https://github.com/axajn01-glitch/videoenging-community/blob/launcher-v1.0.0-preview.1/installer/launcher/INSTALL.md) · [许可清单](installer/licenses/DELIVERY/README.md) · [安装验证范围](https://github.com/axajn01-glitch/videoenging-community/blob/launcher-v1.0.0-preview.1/docs/management/STATUS.md#launcher-1) · [问题反馈](https://github.com/axajn01-glitch/videoenging-community/issues/new)
 
 ## 使用前请读
 
