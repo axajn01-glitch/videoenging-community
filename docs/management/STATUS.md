@@ -2,6 +2,13 @@
 
 <a id="next"></a>
 
+<a id="launcher-1"></a>
+## 2026-12-22 · 独立预览启动器 1.0.0
+
+**新增需求**　一个 Windows x64 EXE 打开安装、查新和复用入口。内置公开 direct.11 的原始 ZIP，源码 ca9cf90c995d1e3790f778dafead07c9ef9fbc1f，清单 SHA-256 为 2122eaf5bf899a95138ca1a3ad11dcf570a5022afadb41b62572346cfde12dfa。保持原安装锁、授权和生成自检。单文件引导、更新选择和资源来源另行验证。[使用说明](../../installer/launcher/INSTALL.md) · [构建边界](../../installer/BUILD.md#launcher)
+
+**工程复核**　已使用真实预览发布取得 direct.11，按两个已知偏移接续 ZIP，复核完整校验值。发现旧版在大于 2 GiB 的模型断点预检中误选 32 位 Min 重载，使用 64 位长度修复。独立窗口、移动介质目录和共享路径的文件复用采用隔离测试。后续版本使用合成清单验证，未在全新电脑执行全量联网部署或 GPU 生成。未改变原有 A1–A7 验收结论。
+
 <a id="rc23-direct11"></a>
 ## 2026-12-21 · rc.23 direct.11 Windows 自动安装专项
 

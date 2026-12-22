@@ -2,7 +2,13 @@
 
 Windows 本地 AI 视频引擎。用中文构思分镜、生成首帧与视频、处理声音和剪辑，也能单独重拍一个镜头并恢复旧项目。
 
-## 1.6.6-rc.23 · Windows 自动安装候选包
+## Windows x64 单文件启动器 1.0.0 · 预发布版
+
+**[下载 videoenging-Setup.exe](https://github.com/axajn01-glitch/videoenging-community/releases/download/launcher-v1.0.0-preview.1/videoenging-Setup.exe)** · [首次安装与旧目录复用](installer/launcher/INSTALL.md)
+
+双击即可。联网时自动检查并获取同一预览通道的兼容新版。确认安装位置、许可和使用权后安装，生成自检通过后点击「启动软件」。已有下载请选回原安装目录。换电脑可选择移动硬盘或已连接的 Windows 共享目录作来源。离线时保留本地版本和原入口。
+
+## 内置 1.6.6-rc.23 direct.11 · ZIP 备用方式
 
 direct.11 使用岩灰·冰蓝安装窗口。完整解压后双击 Setup.exe，选择安装位置，核对地区与使用权、阅读并确认协议，点击「立即安装」。需要微软系统组件时，先授权并完成微软窗口中的确认。自检通过后点击「启动软件」。
 

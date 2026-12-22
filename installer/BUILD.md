@@ -1,5 +1,21 @@
 # 构建 videoenging 1.6.6-rc.23 · Windows x64
 
+<a id="launcher"></a>
+## 单文件启动器 1.0.0
+
+启动器、安装介质、已激活工作台分别核对。本发布从公开 direct.11 提交 ca9cf90c995d1e3790f778dafead07c9ef9fbc1f 建立独立提交。构建环境使用 Windows x64、.NET Framework 4.8 自带的 64 位 csc、Git 和 Python 3.11+。取得该预发布版原始五件放入独立目录，保留文件名，核对 SHA256-DIRECT.txt 的 SHA-256 为 e5455f7dafd32b373be68c4920edb00f1c34da1036237f178be04094ee1a685d。
+
+```powershell
+$commit = git rev-parse HEAD
+python -IBX utf8 installer/launcher/build.py --assets $originalFive --commit $commit --output $newFolder > $buildReceipt
+```
+
+- 构建器检查干净工作树、父提交、允许变动的文件与内置介质指纹。单 EXE 内含原始预览 ZIP、窗口、工作进程及导入逻辑。仅为该完整清单绑定原分段计数函数的 64 位修订，比较整个原文件以确保无额外替换。原始 ZIP 未变。另产出源码、许可、说明及外层校验表。编译器会生成新的 PE 标识，每次独立核对实际 EXE 哈希。
+- 启动器以当前用户权限运行，工作目录为 %LOCALAPPDATA%\videoenging-launcher\preview。首次释放后逐文件复核。通过独立互斥量避免重复打开。安装进程仍持有原目录和通道锁，自检成功才激活。公用开始菜单、正式工作台和项目路径不由启动器改写。
+- 查新读取官方仓库最近 100 项 Releases 中符合 vX.Y.Z-rc.N-direct.M 的非草稿预发布版，按五段数字比较。锁定官方域名、SHA-256、Git 标签提交、原生入口、格式、模型、运行依赖与许可。选中的 ZIP 通过核验和独立暂存后，按当前 Windows 用户保护本地选择记录。断网时不能声称已是最新版。改变 direct 协议或原件锁时须另行审查和升级启动器。
+- 主流程先运行 tools/maintenance.py --base 和 tools/release_gate.py --scenario development 核对启动器提交。在原始 direct.11 干净检出复核原始两版介质及五件和已核验的远端记录。两个 source_commit 不得互换。执行 tests/test-package.ps1，传入 -Exe、-Build、-Scratch、-Report。将 Updates.cs 与 tests/UpdatesTests.cs 用 x64 csc 编译，引用 System.Web.Extensions.dll 与 System.IO.Compression.dll，传入原版 Windows ZIP 和临时父目录执行。实际运行启动器，验证窗口、未授权状态和重新预检。最后按 installer/launcher/verify.py --help 输入对应报告核对外层五件和可选草稿记录。
+- 仅在获准后发布独立预览标签。回读主分支 README、远端 EXE、清单及附件。ZIP 备用入口仍使用原验收记录。下方章节仅用于历史内置 ZIP 的构建，重现原件要切换到原提交。
+
 ## 从 rc.1 公开预览包构建 direct.11 自动安装候选包
 
 使用本版本的干净 Git 检出、Python 3.11 或更高版本和 Git。先从 [rc.1 发布页](https://github.com/axajn01-glitch/videoenging-community/releases/tag/v1.6.6-rc.1) 取得原版 Windows ZIP 和 notices ZIP，按旧校验表确认后放入 $previous。保留旧文件。$out 须为空或尚不存在。构建过程离线完成，不执行安装、不下载生产模型。

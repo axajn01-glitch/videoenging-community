@@ -746,7 +746,7 @@ function Get-VETrustedModelBytes($Item,$Roots,$Ranges,[long]$Current) {
                 for ($index=0; $index*16 -lt $digests.Length; $index++) {
                     Test-VEUserPause
                     $offset=[long]$index*16MB
-                    $length=[int][math]::Min(16MB,[long]$Item.bytes-$offset)
+                    $length=[int][math]::Min([long]16MB,[long]$Item.bytes-$offset)
                     if ($length -le 0 -or $stream.Length -lt $offset+$length) { break }
                     if ($matched[$index] -or $offset+$length -le $Current) { continue }
                     $stream.Position=$offset

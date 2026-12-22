@@ -14,6 +14,8 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 # Only reviewed non-generating tests may run. Never discover the whole test tree.
 CHECKS = {
+    "launcher": "installer/launcher/tests/test-compile.ps1 installer/launcher/tests/test-import.ps1 "
+                "installer/launcher/tests/test-shell.ps1",
     "automation": "tests/test_maintenance.py",
     "gate": "tests/test_release_gate.py",
     "terms": "tests/test_terms.py tests/test_safety.py",
@@ -39,6 +41,7 @@ CHECKS = {
 }
 # These are review scopes, never automatic approval of hardware, licenses or user judgments.
 IMPACT = {
+    "launcher": "A1 permissions direct-sources user-flow distribution licenses",
     "automation": "", "gate": "distribution", "delta": "distribution", "delivery": "distribution licenses",
     "fetch": "A1 direct-sources", "setup": "A1 permissions", "switch": "A1 A5 workspace",
     "download": "A1 07-C", "profile": "A1 8GB 07-B",
@@ -48,6 +51,9 @@ IMPACT = {
     "creation": "A2 A3 A4 A6 output-quality",
 }
 RULES = [
+    (r"^installer/launcher/(?:Launcher\.cs|Updates\.cs|app\.manifest|(?:Import|Host|Shell|setup)\.ps1|build\.py|verify\.py|tests/(?:UpdatesTests\.cs|test-package\.ps1))$",
+     "launcher setup switch fetch profile download terms delivery gate"),
+    (r"^installer/launcher/INSTALL\.md$", "launcher delivery"),
     (r"^(?:installer/uninstall-entry\.ps1|tools/uninstall/Uninstall-VIDEOENGINE\.(?:ps1|cmd))$", "setup switch delivery gate"),
     (r"^(?:tools/maintenance\.py|\.gitignore|\.gitattributes|\.github/workflows/[^/]+\.ya?ml)$", "automation gate"),
     (r"^tools/release_gate\.py$", "gate"),
@@ -372,6 +378,9 @@ def command(test, extra=()):
 # These PowerShell scripts predate JSON output. Require their actual final
 # assertions, not merely a zero exit code and a line of text.
 PS_MARKERS = {
+    "installer/launcher/tests/test-compile.ps1": r"Launcher compilation passed",
+    "installer/launcher/tests/test-import.ps1": r"Import checks passed: [1-9]\d*",
+    "installer/launcher/tests/test-shell.ps1": r"Launcher shell checks passed: [1-9]\d*",
     "installer/tests/test-setup.ps1": r"Installer checks passed: [1-9]\d*",
     "installer/tests/test-setup-ui.ps1": r"WinForms inspect passed\.",
     "installer/tests/test-recovery.ps1": r"Recovery checks passed: [1-9]\d*",
